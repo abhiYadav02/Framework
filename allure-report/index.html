@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html dir="ltr" lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Allure Report</title>
+    <link rel="icon" href="favicon.ico">
+    <link rel="stylesheet" type="text/css" href="styles.css">
+    <link rel="stylesheet" type="text/css" href="plugin/screen-diff/styles.css">
+</head>
+<body>
+<div style="
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+  padding:8px 10px;
+  border-bottom:1px solid #444;
+  min-height:60px;
+">
+  <!-- Logo Left -->
+  <a href="https://inapp.com/" target="_blank"
+     style="
+       position:absolute;
+       left:10px;
+       top:50%;
+       transform:translateY(-50%);
+       display:flex;
+       align-items:center;
+     ">
+    <img
+      src="https://inapp.com/wp-content/uploads/2021/08/InApp@25-Logo.svg"
+      alt="InApp Logo"
+      style="height:40px; width:auto; display:block;"
+    />
+  </a>
+  <!-- Center Title -->
+  <h3 style="
+    margin:0;
+    font-size:18px;
+    text-align:center;
+  ">
+    TMS Automation Report
+  </h3>
+</div>
+
+    <div id="alert"></div>
+    <div id="content">
+        <span class="spinner">
+            <span class="spinner__circle"></span>
+        </span>
+    </div>
+    <div id="popup"></div>
+    <script src="app.js"></script>
+    <script src="plugin/behaviors/index.js"></script>
+    <script src="plugin/packages/index.js"></script>
+    <script src="plugin/screen-diff/index.js"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-FVWC4GKEYS"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-FVWC4GKEYS', {
+          'allureVersion': '2.36.0',
+          'reportUuid': 'd3803be8-244b-4a13-ad31-178384977070',
+          'single_file': false
+        });
+    </script>
+</body>
+</html>

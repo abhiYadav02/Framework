@@ -1,0 +1,649 @@
+import { Page, Locator, expect } from '@playwright/test';
+import logger from '../config/looger-config';
+import { timeouts } from '../config/timeouts-config';
+
+export class WebActionUtil {
+    public page: Page;
+
+    public constructor(page: Page) {
+        this.page = page;
+    }
+
+    //================== Singleton Implementation ==================//
+    public static instance: WebActionUtil;
+
+    /**
+     * Returns the singleton instance of WebActionUtil.
+     * @param page The Playwright Page object.
+     * @returns The singleton instance of WebActionUtil.
+     */
+    public static getInstance(page: Page): WebActionUtil {
+        if (!WebActionUtil.instance) {
+            WebActionUtil.instance = new WebActionUtil(page);
+        }
+        return WebActionUtil.instance;
+    }
+
+    //================== Navigation Methods ==================//
+
+    /**
+     * Navigates to the specified URL.
+     * @param url The URL to navigate to.
+     */
+    public async goto(url: string): Promise<void> {
+        try {
+            logger.info(`Navigating to URL: ${url}`);
+            await this.waitForPageLoad();
+            await this.page.goto(url);
+            logger.info(`Successfully navigated to URL: ${url}`);
+        } catch (error) {
+            logger.error(`Failed to navigate to URL: ${url}. Error: ${error}`);
+            throw error;
+        }
+    }
+
+    /**
+     * Refreshes the current page.
+     */
+    public async refreshPage(): Promise<void> {
+        try {
+            logger.info(`Refreshing the page`);
+            await this.page.reload();
+            await this.waitForPageLoad();
+            logger.info(`Successfully refreshed the page`);
+        } catch (error) {
+            logger.error(`Failed to refresh the page. Error: ${error}`);
+            throw error;
+        }
+    }
+
+    /**
+     * Gets the current page URL.
+     * @returns The current page URL.
+     */
+    public async getUrl(): Promise<string> {
+        try {
+            logger.info(`Getting the current page URL`);
+            const currentUrl = this.page.url();
+            logger.info(`Current page URL: ${currentUrl}`);
+            return currentUrl;
+        } catch (error) {
+            logger.error(`Failed to get the current page URL. Error: ${error}`);
+            throw error;
+        }
+    }
+
+    //================== Wait Methods ==================//
+    /**
+     * Waits for the given locator to be visible on the page.
+     * @param locator The locator of the element to wait for. 
+     */
+    public async waitForElementVisible(locator: Locator) {
+        {
+            try {
+                logger.info(`Waiting for element to be visible: ${locator}`);
+                await locator.waitFor({ state: 'visible', timeout: timeouts.large });
+                logger.info(`Element is now visible: ${locator}`);
+            } catch (error) {
+                logger.error(`Element did not become visible: ${locator}. Error: ${error}`);
+                throw error;
+            }
+        }
+    }
+
+    /**
+     * Waits for the given locator to be hidden on the page.
+     * @param locator The locator of the element to wait for. 
+     */
+    public async waitForElementHidden(locator: Locator) {
+        {
+            try {
+                logger.info(`Waiting for element to be hidden: ${locator}`);
+                await locator.waitFor({ state: 'hidden', timeout: timeouts.medium });
+                logger.info(`Element is now hidden: ${locator}`);
+            } catch (error) {
+                logger.error(`Element did not become hidden: ${locator}. Error: ${error}`);
+                throw error;
+            }
+        }
+    }
+
+    /**
+     * Waits for a specified timeout duration.
+     * @param timeout The duration to wait in milliseconds. 
+     * @returns A promise that resolves after the timeout. 
+     */
+    public async waitForTimeout(timeout: number) {
+        logger.info(`Waiting for timeout: ${timeout} ms`);
+        return new Promise((resolve) => setTimeout(resolve, timeout));
+    }
+
+    /**
+     * Waits for the page to load completely by checking the network idle state.
+     */
+    public async waitForPageLoad() {
+        try {
+            logger.info(`Waiting for page to load completely`);
+            await this.page.waitForLoadState('networkidle', { timeout: timeouts.huge });
+            logger.info(`Page has loaded completely`);
+        } catch (error) {
+            logger.error(`Page did not load completely. Error: ${error}`);
+            throw error;
+        }
+    }
+
+    /**
+     * Waits for navigation to complete.
+     */
+    public async waitForNavigation() {
+        try {
+            logger.info(`Waiting for navigation to complete`);
+            await this.page.waitForURL(() => true, { timeout: timeouts.huge, waitUntil: 'load' });
+            logger.info(`Navigation has completed`);
+        } catch (error) {
+            logger.error(`Navigation did not complete. Error: ${error}`);
+            throw error;
+        }
+    }
+
+    /**
+     * Waits for the URL to match the specified value.
+     * @param url The URL to wait for.
+     */
+    public async waitForUrl(url: string) {
+        try {
+            logger.info(`Waiting for URL to be: ${url}`);
+            await this.page.waitForURL(url, { timeout: timeouts.medium });
+            logger.info(`URL is now: ${url}`);
+        } catch (error) {
+            logger.error(`URL did not become: ${url}. Error: ${error}`);
+            throw error;
+        }
+    }
+
+    /**
+     * Waits for the given selector to be present in the DOM. 
+     * @param selector The selector to wait for. 
+     */
+    public async waitForSelector(selector: string) {
+        try {
+            logger.info(`Waiting for selector: ${selector}`);
+            await this.page.waitForSelector(selector, { timeout: timeouts.medium });
+            logger.info(`Selector is now available: ${selector}`);
+        } catch (error) {
+            logger.error(`Selector did not become available: ${selector}. Error: ${error}`);
+            throw error;
+        }
+    }
+
+    //================== Action Methods ==================//
+    /**
+     * Clicks on the given locator after ensuring it is visible.
+     * @param locator The locator of the element to click.
+     */
+    public async click(locator: Locator) {
+        try {
+            logger.info(`Attempting to click element: ${locator}`);
+            await this.waitForElementVisible(locator);
+            await locator.click();
+            logger.info(`Successfully clicked element: ${locator}`);
+        } catch (error) {
+            logger.error(`Failed to click element: ${locator}. Error: ${error}`);
+            throw error;
+        }
+    }
+
+    /**
+     * Double-clicks on the given locator after ensuring it is visible. 
+     * @param locator The locator of the element to double-click. 
+     */
+    public async doubleClick(locator: Locator) {
+        try {
+            logger.info(`Attempting to double-click element: ${locator}`);
+            await this.waitForElementVisible(locator);
+            await locator.dblclick();
+            logger.info(`Successfully double-clicked element: ${locator}`);
+        } catch (error) {
+            logger.error(`Failed to double-click element: ${locator}. Error: ${error}`);
+            throw error;
+        }
+    }
+
+    /**
+     * Types text into the given locator after ensuring it is visible.
+     * @param locator The locator of the element to type into.
+     * @param value The text to type. 
+     */
+    public async typeText(locator: Locator, value: string) {
+        try {
+            logger.info(`Attempting to type "${value}" into element: ${locator}`);
+            await this.waitForElementVisible(locator);
+            await locator.fill(value);
+            logger.info(`Successfully typed into element: ${locator}`);
+        } catch (error) {
+            logger.error(`Failed to type into element: ${locator}. Error: ${error}`);
+            throw error;
+        }
+    }
+
+    /**
+     * Gets the text content of the given locator. 
+     * @param locator The locator of the element to get text from. 
+     * @returns The text content of the element. 
+     */
+    public async getText(locator: Locator): Promise<string> {
+        try {
+            logger.info(`Attempting to get text from element: ${locator}`);
+            const text = await locator.textContent() || '';
+            logger.info(`Successfully got text from element: ${locator}`);
+            return text;
+        } catch (error) {
+            logger.error(`Failed to get text from element: ${locator}. Error: ${error}`);
+            throw error;
+        }
+    }
+
+    /**
+     * Gets the value of a specified attribute from the given locator.
+     * @param locator The locator of the element to get the attribute from. 
+     * @param attributeName The name of the attribute to retrieve. 
+     * @returns The value of the specified attribute. 
+     */
+    public async getAttribute(locator: Locator, attributeName: string): Promise<string | null> {
+        try {
+            logger.info(`Attempting to get attribute "${attributeName}" from element: ${locator}`);
+            const attributeValue = await locator.getAttribute(attributeName);
+            logger.info(`Successfully got attribute "${attributeName}" from element: ${locator}`);
+            return attributeValue;
+        } catch (error) {
+            logger.error(`Failed to get attribute "${attributeName}" from element: ${locator}. Error: ${error}`);
+            throw error;
+        }
+    }
+
+    /**
+     * Scrolls to the given locator on the page. 
+     * @param locator The locator of the element to scroll to. 
+     */
+    public async scrollToElement(locator: Locator) {
+        try {
+            logger.info(`Scrolling to element: ${locator}`);
+            await locator.scrollIntoViewIfNeeded();
+            logger.info(`Successfully scrolled to element: ${locator}`);
+        } catch (error) {
+            logger.error(`Failed to scroll to element: ${locator}. Error: ${error}`);
+            throw error;
+        }
+    }
+
+    /**
+     * Hovers over the given locator on the page.
+     * @param locator The locator of the element to hover over. 
+     */
+    public async hoverOverElement(locator: Locator) {
+        try {
+            logger.info(`Hovering over element: ${locator}`);
+            await this.waitForElementVisible(locator);
+            await locator.hover();
+            logger.info(`Successfully hovered over element: ${locator}`);
+        } catch (error) {
+            logger.error(`Failed to hover over element: ${locator}. Error: ${error}`);
+            throw error;
+        }
+    }
+
+    /**
+     * Clears any existing text and types new text into the given locator.
+     * @param locator The locator of the element to clear and type into. 
+     * @param value The text to type after clearing.
+     */
+    public async clearAndTypeText(locator: Locator, value: string) {
+        try {
+            logger.info(`Clearing text from element: ${locator}`);
+            await this.waitForElementVisible(locator);
+            await locator.fill('');
+            logger.info(`Typing "${value}" into element: ${locator}`);
+            await locator.pressSequentially(value);
+            logger.info(`Successfully cleared text from element: ${locator}`);
+        } catch (error) {
+            logger.error(`Failed to clear text from element: ${locator}. Error: ${error}`);
+            throw error;
+        }
+    }
+
+    /**
+     * Presses a specified key on the given locator. 
+     * @param locator The locator of the element to press the key on. 
+     * @param key The key to press (e.g., 'Enter', 'Tab'). 
+     */
+    public async pressKey(locator: Locator, key: string) {
+        try {
+            logger.info(`Pressing key "${key}" on element: ${locator}`);
+            await this.waitForElementVisible(locator);
+            await locator.press(key);
+            logger.info(`Successfully pressed key "${key}" on element: ${locator}`);
+        } catch (error) {
+            logger.error(`Failed to press key "${key}" on element: ${locator}. Error: ${error}`);
+            throw error;
+        }
+    }
+
+    /**
+    * Checks a checkbox or radio button.
+    * @param locator The locator of the checkbox/radio element.
+    */
+    public async check(locator: Locator) {
+        try {
+            logger.info(`Checking element: ${locator}`);
+            await this.waitForElementVisible(locator);
+            await locator.check();
+            logger.info(`Successfully checked element: ${locator}`);
+        } catch (error) {
+            logger.error(`Failed to check element: ${locator}. Error: ${error}`);
+            throw error;
+        }
+    }
+
+    /**
+     * Unchecks a checkbox.
+     * @param locator The locator of the checkbox element.
+     */
+    public async uncheck(locator: Locator) {
+        try {
+            logger.info(`Unchecking element: ${locator}`);
+            await this.waitForElementVisible(locator);
+            await locator.uncheck();
+            logger.info(`Successfully unchecked element: ${locator}`);
+        } catch (error) {
+            logger.error(`Failed to uncheck element: ${locator}. Error: ${error}`);
+            throw error;
+        }
+    }
+
+    /**
+     * Checks if an element is visible.
+     * @param locator The locator of the element to check.
+     * @returns True if the element is visible, false otherwise.
+     */
+    public async isVisible(locator: Locator): Promise<boolean> {
+        try {
+            logger.info(`Checking if element is visible: ${locator}`);
+            const isVisible = await locator.isVisible();
+            logger.info(`Element visibility status: ${isVisible} for ${locator}`);
+            return isVisible;
+        } catch (error) {
+            logger.error(`Failed to check visibility for element: ${locator}. Error: ${error}`);
+            throw error;
+        }
+    }
+
+    /**
+     * Checks if an element is enabled.
+     * @param locator The locator of the element to check.
+     * @returns True if the element is enabled, false otherwise.
+     */
+    public async isEnabled(locator: Locator): Promise<boolean> {
+        try {
+            logger.info(`Checking if element is enabled: ${locator}`);
+            const isEnabled = await locator.isEnabled();
+            logger.info(`Element enabled status: ${isEnabled} for ${locator}`);
+            return isEnabled;
+        } catch (error) {
+            logger.error(`Failed to check enabled status for element: ${locator}. Error: ${error}`);
+            throw error;
+        }
+    }
+
+    /**
+     * Checks if a checkbox or radio button is checked.
+     * @param locator The locator of the element to check.
+     * @returns True if the element is checked, false otherwise.
+     */
+    public async isChecked(locator: Locator): Promise<boolean> {
+        try {
+            logger.info(`Checking if element is checked: ${locator}`);
+            const isChecked = await locator.isChecked();
+            logger.info(`Element checked status: ${isChecked} for ${locator}`);
+            return isChecked;
+        } catch (error) {
+            logger.error(`Failed to check checked status for element: ${locator}. Error: ${error}`);
+            throw error;
+        }
+    }
+
+    /**
+     * Gets the count of elements matching the locator.
+     * @param locator The locator of the elements to count.
+     * @returns The count of matching elements.
+     */
+    public async getElementCount(locator: Locator): Promise<number> {
+        try {
+            logger.info(`Getting count of elements: ${locator}`);
+            const count = await locator.count();
+            logger.info(`Element count: ${count} for ${locator}`);
+            return count;
+        } catch (error) {
+            logger.error(`Failed to get element count: ${locator}. Error: ${error}`);
+            throw error;
+        }
+    }
+
+    /**
+     * Uploads a file to a file input element.
+     * @param locator The locator of the file input element.
+     * @param filePath The path to the file to upload.
+     */
+    public async uploadFile(locator: Locator, filePath: string) {
+        try {
+            logger.info(`Uploading file "${filePath}" to element: ${locator}`);
+            await this.waitForElementVisible(locator);
+            await locator.setInputFiles(filePath);
+            logger.info(`Successfully uploaded file "${filePath}" to element: ${locator}`);
+        } catch (error) {
+            logger.error(`Failed to upload file "${filePath}" to element: ${locator}. Error: ${error}`);
+            throw error;
+        }
+    }
+
+    /**
+     * Right-clicks on the given locator.
+     * @param locator The locator of the element to right-click.
+     */
+    public async rightClick(locator: Locator) {
+        try {
+            logger.info(`Right-clicking element: ${locator}`);
+            await this.waitForElementVisible(locator);
+            await locator.click({ button: 'right' });
+            logger.info(`Successfully right-clicked element: ${locator}`);
+        } catch (error) {
+            logger.error(`Failed to right-click element: ${locator}. Error: ${error}`);
+            throw error;
+        }
+    }
+
+    /**
+     * Performs a drag and drop operation.
+     * @param sourceLocator The locator of the element to drag.
+     * @param targetLocator The locator of the element to drop to.
+     */
+    public async dragAndDrop(sourceLocator: Locator, targetLocator: Locator) {
+        try {
+            logger.info(`Dragging element ${sourceLocator} to ${targetLocator}`);
+            await this.waitForElementVisible(sourceLocator);
+            await this.waitForElementVisible(targetLocator);
+            await sourceLocator.dragTo(targetLocator);
+            logger.info(`Successfully dragged element ${sourceLocator} to ${targetLocator}`);
+        } catch (error) {
+            logger.error(`Failed to drag element ${sourceLocator} to ${targetLocator}. Error: ${error}`);
+            throw error;
+        }
+    }
+
+    /**
+     * Switches to an iframe.
+     * @param locator The locator of the iframe element.
+     * @returns The frame locator.
+     */
+    public async switchToFrame(locator: Locator) {
+        try {
+            logger.info(`Switching to iframe: ${locator}`);
+            await this.waitForElementVisible(locator);
+            const frame = await locator.contentFrame();
+            logger.info(`Successfully switched to iframe: ${locator}`);
+            return frame;
+        } catch (error) {
+            logger.error(`Failed to switch to iframe: ${locator}. Error: ${error}`);
+            throw error;
+        }
+    }
+
+    /**
+     * Gets the input value of an element.
+     * @param locator The locator of the input element.
+     * @returns The input value.
+     */
+    public async getInputValue(locator: Locator): Promise<string> {
+        try {
+            logger.info(`Getting input value from element: ${locator}`);
+            await this.waitForElementVisible(locator);
+            const value = await locator.inputValue();
+            logger.info(`Successfully got input value from element: ${locator}`);
+            return value;
+        } catch (error) {
+            logger.error(`Failed to get input value from element: ${locator}. Error: ${error}`);
+            throw error;
+        }
+    }
+
+    //================== Assertion Methods ==================//
+
+    /**
+     * Asserts that the given locator is visible on the page.
+     * @param locator The locator of the element to assert visibility. 
+     */
+    public async expectElementVisible(locator: Locator) {
+        try {
+            logger.info(`Asserting element is visible: ${locator}`);
+            await expect(locator).toBeVisible();
+            logger.info(`Assertion passed: Element is visible: ${locator}`);
+        } catch (error) {
+            logger.error(`Assertion failed: Element is not visible: ${locator}. Error: ${error}`);
+            throw error;
+        }
+    }
+
+    /**
+     * Asserts that the given locator is hidden on the page.
+     * @param locator The locator of the element to assert hidden state. 
+     */
+    public async expectElementHidden(locator: Locator) {
+        try {
+            logger.info(`Asserting element is hidden: ${locator}`);
+            await expect(locator).toBeHidden();
+            logger.info(`Assertion passed: Element is hidden: ${locator}`);
+        } catch (error) {
+            logger.error(`Assertion failed: Element is not hidden: ${locator}. Error: ${error}`);
+            throw error;
+        }
+    }
+
+    /**
+ * Asserts that the text of the given locator equals the expected text.
+ * @param locator The locator of the element.
+ * @param expectedText The expected text value.
+ */
+    public async expectTextEquals(locator: Locator, expectedText: string): Promise<void> {
+        try {
+            logger.info(`Asserting element text equals expected value`);
+            await this.waitForElementVisible(locator);
+            await expect(locator).toHaveText(expectedText);
+            logger.info(`Assertion passed: Element text matches "${expectedText}"`);
+        } catch (error) {
+            logger.error(`Text assertion failed. Expected: "${expectedText}". Error: ${error}`);
+            throw error;
+        }
+    }
+
+    /**
+     * Asserts that the text of the given locator does not equal the unexpected text.
+     * @param locator The locator of the element.
+     * @param unexpectedText The unexpected text value.
+     */
+    public async expectTextNotEquals(locator: Locator, unexpectedText: string): Promise<void> {
+        try {
+            logger.info(`Asserting element text does not equal unexpected value`);
+            await this.waitForElementVisible(locator);
+            await expect(locator).not.toHaveText(unexpectedText);
+            logger.info(`Assertion passed: Element text does not match "${unexpectedText}"`);
+        } catch (error) {
+            logger.error(`Text inequality assertion failed. Unexpected: "${unexpectedText}". Error: ${error}`);
+            throw error;
+        }
+    }
+
+    /**
+     * Asserts that the text of the given locator contains the expected substring.
+     * @param locator The locator of the element.
+     * @param expectedSubstring The expected substring.
+     */
+    public async expectTextContains(locator: Locator, expectedSubstring: string): Promise<void> {
+        try {
+            logger.info(`Asserting element text contains expected substring`);
+            await expect(locator).toBeVisible();
+            await expect(locator).toContainText(expectedSubstring);
+            logger.info(`Assertion passed: Element text contains "${expectedSubstring}"`);
+        } catch (error) {
+            logger.error(`Text containment assertion failed. Expected substring: "${expectedSubstring}". Error: ${error}`);
+            throw error;
+        }
+    }
+
+    /**
+     * Asserts that the text of the given locator does not contain the unexpected substring.
+     * @param locator The locator of the element.
+     * @param unexpectedSubstring The unexpected substring.
+     */
+    public async expectTextNotContains(locator: Locator, unexpectedSubstring: string): Promise<void> {
+        try {
+            logger.info(`Asserting element text does not contain unexpected substring`);
+            await expect(locator).toBeVisible();
+            await expect(locator).not.toContainText(unexpectedSubstring);
+            logger.info(`Assertion passed: Element text does not contain "${unexpectedSubstring}"`);
+        } catch (error) {
+            logger.error(`Text non-containment assertion failed. Unexpected substring: "${unexpectedSubstring}". Error: ${error}`);
+            throw error;
+        }
+    }
+
+    /**
+     * Asserts that the current URL equals the expected URL.
+     * @param expectedUrl The expected URL.
+     */
+    public async expectUrlEquals(expectedUrl: string): Promise<void> {
+        try {
+            logger.info(`Asserting current URL equals expected URL`);
+            await this.waitForNavigation();
+            await expect(this.page).toHaveURL(expectedUrl);
+            logger.info(`Assertion passed: Current URL matches "${expectedUrl}"`);
+        } catch (error) {
+            logger.error(`URL equality assertion failed. Expected URL: "${expectedUrl}". Error: ${error}`);
+            throw error;
+        }
+    }
+
+    /**
+     * Asserts that the current URL contains the expected substring.
+     * @param expectedSubstring The expected substring.
+     */
+    public async expectUrlContains(expectedSubstring: string): Promise<void> {
+        try {
+            logger.info(`Asserting current URL contains expected substring`);
+            await this.waitForNavigation();
+            await expect(this.page).toHaveURL(new RegExp(expectedSubstring));
+            logger.info(`Assertion passed: Current URL contains "${expectedSubstring}"`);
+        } catch (error) {
+            logger.error(`URL containment assertion failed. Expected substring: "${expectedSubstring}". Error: ${error}`);
+            throw error;
+        }
+    }
+}

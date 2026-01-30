@@ -1,0 +1,1 @@
+[{"values":["stage"],"name":"ENV"},{"values":["https://stage.servicefactor.com/login"],"name":"BASE_URL"},{"values":["firefox"],"name":"BROWSER"},{"values":["false"],"name":"HEADLESS"},{"values":["2026-01-30T10:11:39.147Z"],"name":"Execution"},{"values":["win32"],"name":"OS"},{"values":["v22.22.0"],"name":"NODE_VERSION"}]
