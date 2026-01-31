@@ -2,7 +2,6 @@ import { defineConfig, devices } from "@playwright/test";
 import { timeouts } from "./src/config/timeouts-config";
 import path from "path";
 import dotenv from "dotenv";
-import { ConfigUtil } from "./src/config/config";
 import { desktopBrowsers, mobileBrowsers } from './src/config/browser-config';
 
 const ENV = process.env.ENV;
@@ -34,7 +33,7 @@ const projects = allProjects.filter(project =>
  */
 export default defineConfig({
   testDir: "./tests",
-  testMatch: ["**/regression/**/*.ts"],
+  testMatch: ["/**/*.ts"],
   /* Run tests in files in parallel */
   fullyParallel: true,
   /* Fail the build on CI if you accidentally left test.only in the source code. */
@@ -42,7 +41,7 @@ export default defineConfig({
   /* Retry on CI only */
   retries: process.env.CI ? 2 : 0,
   /* Opt out of parallel tests on CI. */
-  workers: process.env.CI ? 1 : undefined,
+  workers: process.env.CI ? 2 : undefined,
 
   timeout: timeouts.huge,
 

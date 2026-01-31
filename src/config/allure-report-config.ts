@@ -9,11 +9,11 @@ export function writeAllureEnvironment() {
     }
 
     const envData = `
-ENV=${process.env.ENV || 'QA'}
+ENV=${process.env.ENV}
 BASE_URL=${process.env.BASE_URL}
 BROWSER=${process.env.BROWSERS}
 HEADLESS=${process.env.HEADLESS}
-Execution=${new Date().toISOString()}
+Execution Time = ${Date.now()}
 OS=${process.platform}
 NODE_VERSION=${process.version}
   `;
