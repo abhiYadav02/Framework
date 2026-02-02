@@ -1,63 +1,69 @@
-# 🚚 TMS Service Factor Automation Framework
+# 🚚 TMS Service Factor – Automation Framework
 
 ## 📌 Overview
-This repository contains the **TMS (Transportation Management System) – Service Factor** test automation framework built using **Playwright with TypeScript**.  
-The framework is designed to support reliable end-to-end UI automation with a clean, scalable, and maintainable structure.
+This repository contains the **TMS (Transportation Management System) – Service Factor**
+test automation framework built using **Playwright with TypeScript**.
+
+The framework is designed with **scalability, stability, and maintainability** in mind,
+following industry best practices such as:
+- Page Object Model (POM)
+- Centralized configuration management
+- Environment-based execution
+- Parallel-safe shared utilities
+- Rich reporting with Allure
 
 ---
 
 ## 🛠 Technology Stack
-- Playwright Test Runner
-- TypeScript
-- Node.js
-- Allure Reporting
-- Dotenv (Environment Configuration)
-- Git
+- **Playwright Test Runner**
+- **TypeScript**
+- **Node.js (v18+)**
+- **Allure Reporting**
+- **dotenv (Environment Management)**
+- **Git**
 
 ---
 
 ## 📂 Project Structure
 
-```
 TMS_SERVICE_FACTOR/
 ├── README.md
-├── dist/                 # Compiled TypeScript files
-├── logs/                 # Execution logs
-├── reports/              # Test execution reports
-├── allure-report/        # Generated Allure reports
-├── allure-results/       # Allure results directory
-├── node_modules/         # Node.js dependencies
-├── package.json          # npm package configuration
-├── playwright.config.ts  # Playwright configuration file
-├── tsconfig.json         # TypeScript configuration file
-├── test-results/         # Test results and logs
-├── scripts/              # Scripts for report generation and other tasks
-├── factory/              # Factory files for test data and objects
-├── tests/                # Test scenarios
-├── .gitignore            # Git ignore file
+├── playwright.config.ts # Playwright configuration
+├── package.json
+├── tsconfig.json
+├── allure-results/ # Allure raw results
+├── allure-report/ # Generated Allure report
+├── test-results/ # Playwright test artifacts
+├── logs/ # Execution logs
+├── tests/ # Test specs
 └── src/
-    ├── config/        # Environment and configuration files
-    ├── pages/         # Page Object Model (POM)
-    ├── tests/         # Test scenarios
-    └── utils/         # Reusable utilities and helpers
-```
+├── config/ # Environment & framework configs
+│ ├── env/ # dev.env, stage.env, etc.
+│ ├── browser-config.ts
+│ ├── timeouts-config.ts
+│ ├── config.ts # Env loader & validator
+│ ├── global-config.ts # Global setup
+│ └── allure-report-config.ts
+├── pages/
+│ ├── locators/ # Page locators
+│ └── actions/ # Page actions (business logic)
+├── fixtures/ # Playwright fixtures
+└── utils/
+  └── WebActionUtil.ts # Shared UI actions (Singleton)
 
+  
 ---
 
 ## 🚀 Getting Started
 
 ### ✅ Prerequisites
+Ensure the following are installed:
 
-Ensure the following are installed before setting up the framework:
-
-- **Node.js (v18 or higher)**
-- **npm (comes with Node.js)**
-- **Playwright Test Runner**
-- **TypeScript**
+- **Node.js v18 or higher**
+- **npm**
 - **Git**
-- **VS Code (recommended)**
-- **Allure Commandline (optional)**
-- Supported OS: Windows, macOS, Linux
+- **VS Code** (recommended)
+- **Allure Commandline** (optional, for report viewing)
 
 ---
 
@@ -68,62 +74,109 @@ git clone https://github.com/Team-Management-Systems/sf-automation.git
 cd TMS_SERVICE_FACTOR
 npm install
 npx playwright install
-```
 
----
+🌍 Environment Configuration
 
-## ▶️ Running Tests
+Environment files are located under:
 
-```bash
+src/config/env/
+
+
+Example: dev.env
+
+BASE_URL=https://dev.example.com
+BROWSERS=chromium
+HEADLESS=true
+
+Supported environments
+
+dev
+
+stage
+
+prod (if configured)
+
+By default, the framework runs with:
+
+ENV=dev
+
+▶️ Running Tests
+Run all tests
 npx playwright test
+
+Run in headed mode
 npx playwright test --headed
-npx playwright test tests/regression/example.spec.ts
-```
 
----
+Run a specific test
+npx playwright test tests/regression/login/login.spec.ts
 
-## 🌍 Environment Configuration
+Run with specific browsers
+BROWSERS=chromium,firefox npx playwright test
 
-- Environment files are located under `src/config/`
-- `.env` files are managed using `dotenv`
+🧪 Framework Design Highlights
+✔ Page Object Model (POM)
 
----
+Locators: Element definitions only
 
-## 📊 Reporting (Allure)
+Actions: Business workflows
 
-```bash
-npm run report
-allure generate ./allure-results --clean -o ./allure-report
-allure open ./allure-report
-```
+Clean separation of concerns
 
----
+✔ WebActionUtil (Shared Utility)
 
-## 🧪 Framework Features
+Singleton-based shared UI actions
 
-- Page Object Model (POM)
-- Cross-browser execution
-- Environment-based execution
-- Reusable utilities
-- Allure reporting support
+Initialized once per test via fixture
 
----
+Parallel-safe with fail-fast validation
 
-## 🤝 Contributing
+✔ Fixtures
 
-1. Create a feature branch
-2. Commit changes with meaningful messages
-3. Push changes and raise a Pull Request
+Centralized lifecycle management
 
----
+Page initialization handled in one place
 
-## 📜 License
+Clean dependency injection into tests
+
+✔ Configuration Layer
+
+Single source of truth for env variables
+
+Safe loading order
+
+Typed browser & timeout configs
+
+📊 Reporting (Allure)
+Generate and open report
+allure generate allure-results --clean -o allure-report
+allure open allure-report
+
+
+Allure automatically captures:
+
+Test steps
+
+Screenshots on failure
+
+Environment metadata
+
+🤝 Contribution Guidelines
+
+Create a feature branch
+
+Follow existing coding standards
+
+Write clean, readable commits
+
+Raise a Pull Request for review
+
+📜 License
+
 Internal / Company Use Only
 
----
+👤 Author
 
-## ⭐ Author
 TMS Automation Team
 Shrikant Khairnar
 Test Analyst
-shrikanth.hk@inapp.com
+📧 shrikanth.hk@inapp.com

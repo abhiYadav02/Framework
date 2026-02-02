@@ -2,24 +2,24 @@ import fs from 'fs';
 import path from 'path';
 
 export function writeAllureEnvironment() {
-    const resultsDir = path.join(process.cwd(), 'allure-results');
+  const resultsDir = path.join(process.cwd(), 'allure-results');
 
-    if (!fs.existsSync(resultsDir)) {
-        fs.mkdirSync(resultsDir, { recursive: true });
-    }
+  if (!fs.existsSync(resultsDir)) {
+    fs.mkdirSync(resultsDir, { recursive: true });
+  }
 
-    const envData = `
+  const envData = `
 ENV=${process.env.ENV}
 BASE_URL=${process.env.BASE_URL}
 BROWSER=${process.env.BROWSERS}
 HEADLESS=${process.env.HEADLESS}
-Execution Time = ${Date.now()}
+Execution_Time = ${new Date().toISOString()}
 OS=${process.platform}
 NODE_VERSION=${process.version}
-  `;
+`;
 
-    fs.writeFileSync(
-        path.join(resultsDir, 'environment.properties'),
-        envData.trim()
-    );
+  fs.writeFileSync(
+    path.join(resultsDir, 'environment.properties'),
+    envData.trim()
+  );
 }

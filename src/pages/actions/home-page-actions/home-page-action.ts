@@ -2,15 +2,22 @@ import { Page } from "@playwright/test";
 import logger from "../../../config/looger-config";
 import { WebActionUtil } from "../../../utils/WebActionUtil";
 import { HomePageLocators } from "../../locators/home-page-locator";
+import { CommonPageAction } from "../common-page-action";
 
 
 export class HomePageActions {
-    private readonly locators: HomePageLocators;
     private readonly actions: WebActionUtil;
+    private readonly locators: HomePageLocators;
+    private readonly commonPageAction: CommonPageAction;
 
+    /**
+     * Constructor for HomePageActions
+     * @param page The Playwright Page object
+     */
     constructor(page: Page) {
+        this.actions = WebActionUtil.getInstance();
         this.locators = new HomePageLocators(page);
-        this.actions = WebActionUtil.getInstance(page);
+        this.commonPageAction = new CommonPageAction(page);
     }
 
     /**
@@ -26,6 +33,14 @@ export class HomePageActions {
      * Navigates to the Customers section by clicking on the Customers block.
      */
     public async navigateToCustomersSection(): Promise<void> {
-        await this.actions.click(this.locators.blockByTitle('Customers'));
+        await this.commonPageAction.clickElementByTitle('Customers');
+    }
+
+    /**
+     * Performs logout by clicking on the user block and then the logout option.
+     */
+    public async performLogout(): Promise<void> {
+        await this.actions.click(this.locators.web_user_block);
+        await this.actions.click(this.locators.logout);
     }
 }

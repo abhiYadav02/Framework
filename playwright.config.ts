@@ -1,17 +1,12 @@
-import { defineConfig, devices } from "@playwright/test";
-import { timeouts } from "./src/config/timeouts-config";
-import path from "path";
-import dotenv from "dotenv";
+import { defineConfig } from '@playwright/test';
+import { timeouts } from './src/config/timeouts-config';
 import { desktopBrowsers, mobileBrowsers } from './src/config/browser-config';
+import { ConfigUtil } from './src/config/config';
 
-const ENV = process.env.ENV;
-
-const envFile = path.join(__dirname, `src/config/env/${ENV}.env`);
-
-dotenv.config({ path: envFile });
+ConfigUtil.init();
 
 const selectedBrowsers =
-  process.env.BROWSERS?.split(',').map(b => b.trim().toLowerCase()) ?? ['chromium'];
+  ConfigUtil.getEnvVar('BROWSERS', 'chromium').split(',').map(b => b.trim().toLowerCase());
 
 const allProjects = [
   { name: 'chromium', use: desktopBrowsers.chromium },
@@ -32,15 +27,15 @@ const projects = allProjects.filter(project =>
  * See https://playwright.dev/docs/test-configuration.
  */
 export default defineConfig({
-  testDir: "./tests",
-  testMatch: ["/**/*.ts"],
+  testDir: './tests',
+  testMatch: ['**/*.ts'],
+
   /* Run tests in files in parallel */
   fullyParallel: true,
-  /* Fail the build on CI if you accidentally left test.only in the source code. */
-  forbidOnly: !!process.env.CI,
-  /* Retry on CI only */
+
+/* Fail the build on CI if you accidentally left test.only in the source code. */  forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
-  /* Opt out of parallel tests on CI. */
+ /* Opt out of parallel tests on CI. */
   workers: process.env.CI ? 2 : undefined,
 
   timeout: timeouts.huge,
@@ -49,18 +44,18 @@ export default defineConfig({
 
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
   reporter: [
-    ["list"],
+    ['list'],
     [
-      "html",
+      'html',
       {
-        outputFolder: "report/html-report",
-        open: "never",
+        outputFolder: 'report/html-report',
+        open: 'never',
       },
     ],
     [
-      "allure-playwright",
+      'allure-playwright',
       {
-        outputFolder: "./report/allure-results",
+        outputFolder: 'allure-results',
         open: false,
       },
     ],
@@ -68,7 +63,6 @@ export default defineConfig({
 
   /* Configure projects for major browsers */
   projects,
-
 
   /* Run your local dev server before starting the tests */
   // webServer: {

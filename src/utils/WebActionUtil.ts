@@ -3,25 +3,46 @@ import logger from '../config/looger-config';
 import { timeouts } from '../config/timeouts-config';
 
 export class WebActionUtil {
-    public page: Page;
+    private static instance: WebActionUtil;
+    public page!: Page;
 
-    public constructor(page: Page) {
+    /**
+     * Private constructor to prevent direct instantiation of the WebActionUtil class.
+     * This enforces the singleton pattern or utility class pattern where instances
+     * should not be created directly.
+     * @private
+     */
+    private constructor() { }
+
+    /**
+     * Gets the singleton instance of WebActionUtil.
+     * @returns The WebActionUtil instance.
+     */
+    public static getInstance(): WebActionUtil {
+        if (!WebActionUtil.instance) {
+            WebActionUtil.instance = new WebActionUtil();
+        }
+        return WebActionUtil.instance;
+    }
+
+    /**
+     * Initializes the WebActionUtil with the given Page object.
+     * @param page The Playwright Page object.
+     */
+    public init(page: Page) {
         this.page = page;
     }
 
-    //================== Singleton Implementation ==================//
-    public static instance: WebActionUtil;
-
     /**
-     * Returns the singleton instance of WebActionUtil.
-     * @param page The Playwright Page object.
-     * @returns The singleton instance of WebActionUtil.
+     * Ensures that the Page object is initialized.
      */
-    public static getInstance(page: Page): WebActionUtil {
-        if (!WebActionUtil.instance) {
-            WebActionUtil.instance = new WebActionUtil(page);
+    private ensurePage(): void {
+        if (!this.page) {
+            throw new Error(
+                'WebActionUtil not initialized. ' +
+                'Did you forget to call WebActionUtil.init(page) in the page fixture?'
+            );
         }
-        return WebActionUtil.instance;
     }
 
     //================== Navigation Methods ==================//
@@ -31,10 +52,11 @@ export class WebActionUtil {
      * @param url The URL to navigate to.
      */
     public async goto(url: string): Promise<void> {
+        this.ensurePage();
         try {
             logger.info(`Navigating to URL: ${url}`);
-            await this.waitForPageLoad();
             await this.page.goto(url);
+            await this.waitForPageLoad();
             logger.info(`Successfully navigated to URL: ${url}`);
         } catch (error) {
             logger.error(`Failed to navigate to URL: ${url}. Error: ${error}`);
@@ -46,6 +68,7 @@ export class WebActionUtil {
      * Refreshes the current page.
      */
     public async refreshPage(): Promise<void> {
+        this.ensurePage();
         try {
             logger.info(`Refreshing the page`);
             await this.page.reload();
@@ -62,6 +85,7 @@ export class WebActionUtil {
      * @returns The current page URL.
      */
     public async getUrl(): Promise<string> {
+        this.ensurePage();
         try {
             logger.info(`Getting the current page URL`);
             const currentUrl = this.page.url();
@@ -99,7 +123,7 @@ export class WebActionUtil {
         {
             try {
                 logger.info(`Waiting for element to be hidden: ${locator}`);
-                await locator.waitFor({ state: 'hidden', timeout: timeouts.medium });
+                await locator.waitFor({ state: 'hidden', timeout: timeouts.large });
                 logger.info(`Element is now hidden: ${locator}`);
             } catch (error) {
                 logger.error(`Element did not become hidden: ${locator}. Error: ${error}`);
@@ -122,6 +146,7 @@ export class WebActionUtil {
      * Waits for the page to load completely by checking the network idle state.
      */
     public async waitForPageLoad() {
+        this.ensurePage();
         try {
             logger.info(`Waiting for page to load completely`);
             await this.page.waitForLoadState('networkidle', { timeout: timeouts.huge });

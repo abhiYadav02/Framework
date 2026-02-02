@@ -6,6 +6,6 @@ test("Login and Logout Test", async ({ loginPage, homePage }) => {
   await loginPage.performLogin(ConfigUtil.getEnvVar("USER"), ConfigUtil.getEnvVar("PASSWORD"));
   await loginPage.verifyErrorMessageDisplayed();
   await homePage.verifyHomePageLoaded();
-  await loginPage.performLogout();
+  await homePage.performLogout();
   await loginPage.verifyLoginPageLoaded();
 });
