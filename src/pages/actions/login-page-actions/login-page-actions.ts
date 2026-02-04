@@ -13,11 +13,12 @@ export class LoginPageAction {
   }
 
   /**
-   * Navigates to the login page.
+   * Navigates to the login page and verifies the URL and login button state.
    */
   public async navigateToLoginPage(): Promise<void> {
     await this.actions.goto('/');
     await this.actions.expectUrlContains('/login');
+    await this.actions.isDisabled(this.locators.loginBtn);
   }
 
   /**
@@ -39,7 +40,7 @@ export class LoginPageAction {
     try {
       await this.locators.errorMsg.waitFor({ state: 'visible', timeout: 4000 });
       popupAppeared = true;
-    } catch {}
+    } catch { }
     if (popupAppeared) {
       await this.actions.waitForElementHidden(this.locators.errorMsg);
       await this.actions.click(this.locators.loginBtn);

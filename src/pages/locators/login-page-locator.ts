@@ -2,6 +2,9 @@ import { Page, Locator } from '@playwright/test';
 import { locatorUtils } from '../../utils/LocatorUtils';
 
 
+/**
+ * Locators for the Login page.
+ */
 export class LoginPageLocators {
     public readonly username: Locator;
     public readonly password: Locator;
@@ -13,6 +16,10 @@ export class LoginPageLocators {
     public readonly privacyPolicyLink: Locator;
     public readonly logout: Locator;
 
+    /**
+     * Initializes locators for the Login page.
+     * @param page  The Playwright Page object.
+     */
     constructor(page: Page) {
         this.username = locatorUtils.getLocator(page, '#email');
         this.password = locatorUtils.getLocator(page, '#pwd');

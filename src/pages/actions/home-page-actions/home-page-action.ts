@@ -4,6 +4,9 @@ import { WebActionUtil } from "../../../utils/WebActionUtil";
 import { HomePageLocators } from "../../locators/home-page-locator";
 import { CommonPageAction } from "../common-page-action";
 
+/**
+ * Actions for the Home page.
+ */
 
 export class HomePageActions {
     private readonly actions: WebActionUtil;
@@ -33,7 +36,7 @@ export class HomePageActions {
      * Navigates to the Customers section by clicking on the Customers block.
      */
     public async navigateToCustomersSection(): Promise<void> {
-        await this.commonPageAction.clickElementByTitle('Customers');
+        await this.commonPageAction.clickElementByDivText('Customers');
     }
 
     /**

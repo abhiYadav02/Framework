@@ -5,71 +5,156 @@ import { faker } from '@faker-js/faker';
  */
 export class FakerUtil {
 
+    /**
+     * Generates a random first name.
+     * @returns A fake first name.(eg: "John")
+     */
     public static getFirstName(): string {
         const firstName = faker.person.firstName();
         return firstName;
     }
 
+    /**
+     * Generates a random last name.
+     * @returns A fake last name.(eg: "Doe")
+     */
     public static getLastName(): string {
         const lastName = faker.person.lastName();
         return lastName;
     }
 
+    /**
+     * Generates a random full name.
+     * @returns A fake full name.(eg: "John Doe")
+     */
     public static getFullName(): string {
         const fullName = faker.person.fullName();
         return fullName;
     }
 
+    /**
+     * Generates a random email address.
+     * @returns A fake email address.(eg: "john.doe@example.com")
+     */
     public static getEmail(): string {
         const email = faker.internet.email().toLowerCase();
         return email;
     }
 
+    /**
+     * Generates a random password.
+     * @returns A fake password.(eg: "P@ssw0rd!")
+     */
     public static getPassword(): string {
         const password = faker.internet.password();
         return password;
     }
 
+    /**
+     * Generates a random phone number.
+     * @returns A fake phone number.(eg: "(123) 456-7890")
+     */
     public static getPhoneNumber(): string {
         const phoneNumber = faker.phone.number();
         return phoneNumber;
     }
 
+    /**
+     * Generates a random address line 1.
+     * @returns A fake address line 1.(eg: "123 Main St")
+     */
     public static getAddressLine1(): string {
         const addressLine1 = faker.location.streetAddress();
         return addressLine1;
     }
 
+    /**
+     * Generates a random address line 2.
+     * @returns A fake address line 2.(eg: "Apt 4B")
+     */
     public static getAddressLine2(): string {
         const addressLine2 = faker.location.secondaryAddress();
         return addressLine2;
     }
 
+    /**
+     * Generates a random site note.
+     * @returns A fake site note.(eg: "This is a sample site note.")
+     */
+    public static getSiteNote(): string {
+        const siteNote = faker.lorem.sentence();
+        return siteNote;
+    }
+     
+    /**
+     * Generates a random address.
+     * @returns A fake address.(eg: "456 Elm St, Springfield, IL 62704")
+     */
     public static getAddress(): string {
         const address = faker.location.streetAddress();
         return address;
     }
 
+    /**
+     * Generates a random mobile number.
+     * @returns A fake mobile number.(eg: "(987) 654-3210")
+     */
+    public static getMobileNumber(): string {
+        const mobileNumber = faker.phone.number();
+        return mobileNumber;
+    }
+
+    /**
+     * Generates a random city name.
+     * @returns A fake city name.(eg: "Springfield")
+     */
     public static getCity(): string {
         const city = faker.location.city();
         return city;
     }
 
+    /**
+     * Generates a random ZIP code.
+     * @returns A fake ZIP code.(eg: "62704")
+     */
     public static getZipCode(): string {
         const zipCode = faker.location.zipCode();
         return zipCode;
     }
 
+    /**
+     * Generates a random US state code.
+     * @returns A fake US state code (e.g., "CA", "NY").
+     */
+    public static getStateCode(): string {
+        const state = faker.location.state();
+        return state;
+    }
+
+    /**
+     * Generates a random company name.
+     * @returns A fake company name.
+     */
     public static getCompanyName(): string {
         const companyName = faker.company.name();
         return companyName;
     }
 
+    /**
+     * Generates a random job title.
+     * @returns A fake job title.(eg: "Software Engineer")
+     */
     public static getJobTitle(): string {
         const jobTitle = faker.person.jobTitle();
         return jobTitle;
     }
 
+    /**
+     * Generates a random number between the specified min and max values.
+     * @param min   The minimum number (inclusive).
+     * @param max   The maximum number (inclusive).
+     * @returns A random number between min and max.(eg: 42 if min=1 and max=100)
+     */
     public static getRandomNumber(min: number, max: number): number {
         const randomNumber = faker.number.int({ min, max });
         return randomNumber;

@@ -1,0 +1,195 @@
+import { expect, Page } from "@playwright/test";
+import { WebActionUtil } from "../../../utils/WebActionUtil";
+import { AddCustomerPageLocators } from "../../locators/add-customer-page-locator";
+import { CommonPageAction } from "../common-page-action";
+import { timeouts } from "../../../config/timeouts-config";
+
+/**
+ * Actions for the Add Customer page.
+ */
+export class AddCustomerPageAction {
+    private actions: WebActionUtil;
+    private locators: AddCustomerPageLocators;
+    private commonPageAction: CommonPageAction;
+
+    /**
+     * Constructor for AddCustomerPageAction
+     * @param page The Playwright Page object
+     */
+    constructor(page: Page) {
+        this.actions = WebActionUtil.getInstance();
+        this.locators = new AddCustomerPageLocators(page);
+        this.commonPageAction = new CommonPageAction(page);
+    }
+
+    /**
+     * Verifies that the Customers page is loaded by checking the URL.
+     */
+    public async verifyCustomersPageLoaded(): Promise<void> {
+        await this.actions.expectUrlContains('customer/list');
+    }
+
+    /**
+     * Clicks the "Add Customer" button and verifies navigation to the add customer page.
+     */
+    public async clickAddCustomerButton(): Promise<void> {
+        await this.commonPageAction.clickButtonByText('Add');
+        await this.actions.waitForPageLoad();
+        await this.actions.expectUrlContains('customer/add');
+    }
+
+    /**
+     * Verifies that the display name is auto-populated correctly.
+     * @param expectedDisplayName The expected display name format (e.g., "LastName, FirstName", company name).
+     */
+    public async verifyDisplayNameAutoPopulated(expectedDisplayName: string): Promise<void> {
+        const actualDisplayNameEl = await this.locators.displayNameInput;
+        await this.actions.expectInputValueEquals(actualDisplayNameEl, expectedDisplayName);
+    }
+
+    /**
+     * Fills the first name and last name fields and verifies the display name auto-population.
+     * @param firstName The first name of the customer.
+     * @param lastName The last name of the customer.
+     */
+    public async fillFirstAndLastName(firstName: string, lastName: string): Promise<void> {
+        await this.actions.typeText(this.locators.firstNameInput, firstName);
+        await this.actions.typeText(this.locators.lastNameInput, lastName);
+        await this.verifyDisplayNameAutoPopulated(`${lastName}, ${firstName}`);
+    }
+
+    /**
+     * Fills the company name field and verifies the display name auto-population.
+     * @param companyName The company name of the customer.
+     */
+    public async fillCompanyName(companyName: string): Promise<void> {
+        await this.actions.typeText(this.locators.companyNameInput, companyName);
+        await this.verifyDisplayNameAutoPopulated(companyName);
+    }
+
+    /**
+     * Fills the customer type field.
+     * @param customerType The customer type to select.
+     */
+    public async fillCustomerType(customerType: string): Promise<void> {
+        await this.actions.typeText(this.locators.customerTypeInput, customerType);
+        await this.commonPageAction.clickSpanByText(customerType);
+    }
+
+    /**
+     * Fills the Site Information section with the provided details.
+     * @param addressLine1 The first line of the address.
+     * @param addressLine2 The second line of the address.
+     * @param city The city of the site.
+     * @param state The state code of the site.
+     * @param zip The ZIP code of the site.
+     * @param siteText Additional site notes or information.
+     * @param zone The zone of the site.
+     * @param leadSource The lead source for the customer.
+     * @param taxGroup The tax group for the customer.
+     * @param markup The markup value for the customer.
+     * @param laborRateType The labor rate type for the customer.
+     * @param salesRep The sales representative for the customer.
+     */
+    public async fillSiteInformationSection(
+        addressLine1: string,
+        addressLine2: string,
+        city: string,
+        state: string,
+        zip: string,
+        zone: string,
+        siteText: string,
+        leadSource: string,
+        taxGroup: string,
+        markup: string,
+        laborRateType: string,
+        salesRep: string
+    ): Promise<void> {
+        await this.actions.typeText(this.locators.addressLine1Input, addressLine1);
+        await this.actions.typeText(this.locators.addressLine2Input, addressLine2);
+        await this.actions.typeText(this.locators.cityInput, city);
+        await this.actions.typeText(this.locators.stateCodeInput, state);
+        await this.actions.typeText(this.locators.zipInput, zip);
+        await this.actions.typeText(this.locators.zoneInput.nth(0), zone);
+        await this.commonPageAction.clickSpanByText(zone);
+        await this.actions.typeText(this.locators.siteNoteTextarea, siteText);
+        await this.actions.typeText(this.locators.leadSourceInput, leadSource);
+        await this.commonPageAction.clickSpanByText(leadSource);
+        await this.actions.typeText(this.locators.taxGroupInput, taxGroup);
+        await this.commonPageAction.clickSpanByText(taxGroup);
+        await this.actions.typeText(this.locators.markupInput, markup);
+        await this.commonPageAction.clickSpanByText(markup);
+        await this.actions.typeText(this.locators.laborRateTypeInput, laborRateType);
+        await this.commonPageAction.clickSpanByText(laborRateType);
+        await this.actions.typeText(this.locators.salesRepInput, salesRep);
+        await this.commonPageAction.clickSpanByText(salesRep);
+    }
+
+    /**
+     * Verifies that the "Same as Billing Address" toggle is set to "Yes" and that billing address fields are populated correctly.
+     */
+    public async verifySameAsBillingAddressToggleYes(): Promise<void> {
+        if (!await this.actions.isChecked(this.locators.sameAsBillingAddressToggle)) {
+            await this.actions.click(this.locators.sameAsBillingAddressToggle);
+        }
+        await this.actions.click(this.locators.billingAddressSection);
+        await this.actions.expectInputValueEquals(this.locators.billingAddressLine1Input, await this.actions.getInputValue(this.locators.addressLine1Input));
+        await this.actions.expectInputValueEquals(this.locators.billingAddressLine2Input, await this.actions.getInputValue(this.locators.addressLine2Input));
+        await this.actions.expectInputValueEquals(this.locators.billingCityInput, await this.actions.getInputValue(this.locators.cityInput));
+        await this.actions.expectInputValueEquals(this.locators.billingStateCodeInput, await this.actions.getInputValue(this.locators.stateCodeInput));
+        await this.actions.expectInputValueEquals(this.locators.billingZipInput, await this.actions.getInputValue(this.locators.zipInput));
+    }
+
+    /**
+     * Checks the contact type options (SMS, Phone, Email) and verifies that the corresponding primary contact fields are marked as required.
+     */
+    public async checkContactTypeOptions(): Promise<void> {
+        await this.actions.click(this.locators.contactTypeSmsCheckbox);
+        await this.actions.expectElementVisible(this.locators.primaryMobileLabelRequired);
+        await this.actions.click(this.locators.contactTypePhoneCheckbox);
+        await this.actions.expectElementVisible(this.locators.primaryPhoneLabelRequired);
+        await this.actions.click(this.locators.contactTypeEmailCheckbox);
+        await this.actions.expectElementVisible(this.locators.primaryEmailLabelRequired);
+    }
+
+    /**
+     * Fills the Primary Contact Information section.
+     * @param primaryMobile The primary mobile number.
+     * @param primaryPhone The primary phone number.
+     * @param primaryEmail The primary email address.
+     */
+    public async fillPrimaryContactInformation(
+        primaryMobile: string,
+        primaryPhone: string,
+        primaryEmail: string
+    ): Promise<void> {
+        await this.actions.typeText(this.locators.primaryMobileInput, primaryMobile);
+        await this.actions.typeText(this.locators.primaryPhoneInput, primaryPhone);
+        await this.actions.typeText(this.locators.primaryEmailInput, primaryEmail);
+    }
+
+    /**
+     * Verifies that the Primary Contact fields are auto-filled from the Billing Address fields.
+     */
+    public async verifyPrimaryContactAutoFilledFromBillingAddress(): Promise<void> {
+        await this.actions.expectInputValueEquals(this.locators.primaryMobileInput, await this.actions.getInputValue(this.locators.billingMobileInput));
+        await this.actions.expectInputValueEquals(this.locators.primaryPhoneInput, await this.actions.getInputValue(this.locators.billingPhoneInput));
+        await this.actions.expectInputValueEquals(this.locators.primaryEmailInput, await this.actions.getInputValue(this.locators.billingEmailInput));
+    }
+
+    /**
+     * Clicks the Save button to save the new customer.
+     */
+    public async clickSaveButton(): Promise<void> {
+        await this.actions.click(this.locators.saveButton);
+        await this.actions.waitForPageLoad();
+    }
+
+    /**
+     * Clicks the Cancel button to cancel adding a new customer.
+     */
+    public async clickCancelButton(): Promise<void> {
+        await this.actions.click(this.locators.cancelButton);
+        await this.actions.waitForPageLoad();
+    }
+}

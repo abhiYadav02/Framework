@@ -6,6 +6,7 @@ import { ConfigUtil } from '../config/config';
 import logger, { setLoggerForScenario } from '../config/looger-config';
 import { WebActionUtil } from '../utils/WebActionUtil';
 import { CommonPageAction } from '../pages/actions/common-page-action';
+import { AddCustomerPageAction } from '../pages/actions/add-customer-actions/add-customer-action';
 
 /**
  * Custom test fixtures
@@ -15,6 +16,7 @@ type MyFixtures = {
   homePage: HomePageActions;
   config: ConfigUtil;
   commonPage: CommonPageAction;
+  addCustomerPage: AddCustomerPageAction;
 };
 
 /**
@@ -43,6 +45,10 @@ export const test = base.extend<MyFixtures>({
 
   commonPage: async ({ page }, use) => {
     await use(new CommonPageAction(page));
+  },
+
+  addCustomerPage: async ({ page }, use) => {
+    await use(new AddCustomerPageAction(page));
   }
 });
 

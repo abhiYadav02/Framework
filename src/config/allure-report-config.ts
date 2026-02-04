@@ -1,6 +1,9 @@
 import fs from 'fs';
 import path from 'path';
 
+/**
+ * Writes environment properties to the Allure results directory.
+ */
 export function writeAllureEnvironment() {
   const resultsDir = path.join(process.cwd(), 'allure-results');
 

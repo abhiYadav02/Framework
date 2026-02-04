@@ -9,7 +9,6 @@ class LocatorUtils {
      * @returns 
      */
     public getLocator(page: Page, selector: string): Locator {
-        console.log(`Getting locator for selector: ${selector}`);
         return page.locator(selector);
     }
 
@@ -21,7 +20,6 @@ class LocatorUtils {
      * @returns A Playwright Locator.
      */
     public getElementByRole(page: Page, role: Parameters<Page['getByRole']>[0], name?: string): Locator {
-        console.log(`Getting element by role: ${role}${name ? `, name: ${name}` : ''}`);
         if (name) {
             return page.getByRole(role, { name });
         }
@@ -35,7 +33,6 @@ class LocatorUtils {
      * @returns A Playwright Locator.
      */
     public getElementByText(page: Page, text: string): Locator {
-        console.log(`Getting element by text: ${text}`);
         return page.getByText(text);
     }
 
@@ -46,7 +43,6 @@ class LocatorUtils {
      * @returns A Playwright Locator. 
      */
     public getElementByTestId(page: Page, testId: string): Locator {
-        console.log(`Getting element by test ID: ${testId}`);
         return page.getByTestId(testId);
     }
 
@@ -57,7 +53,6 @@ class LocatorUtils {
      * @returns A Playwright Locator.
      */
     public getElementByPlaceholder(page: Page, placeholder: string): Locator {
-        console.log(`Getting element by placeholder: ${placeholder}`);
         return page.getByPlaceholder(placeholder);
     }
 
@@ -68,7 +63,6 @@ class LocatorUtils {
      * @returns A Playwright Locator.
      */
     public getElementByLabel(page: Page, label: string): Locator {
-        console.log(`Getting element by label: ${label}`);
         return page.getByLabel(label);
     }
 
@@ -79,7 +73,6 @@ class LocatorUtils {
      * @returns A Playwright Locator.
      */
     public getElementByAltText(page: Page, altText: string): Locator {
-        console.log(`Getting element by alt text: ${altText}`);
         return page.getByAltText(altText);
     }
 
@@ -90,7 +83,6 @@ class LocatorUtils {
      * @returns A Playwright Locator.
      */
     public getElementByTitle(page: Page, title: string): Locator {
-        console.log(`Getting element by title: ${title}`);
         return page.getByTitle(title);
     }
 
@@ -101,8 +93,17 @@ class LocatorUtils {
      * @returns A Playwright Locator.
      */
     public getElementByTextContains(page: Page, text: string): Locator {
-        console.log(`Getting element by text contains: ${text}`);
         return page.getByText(text, { exact: false });
+    }
+
+    /**
+     * Returns a Locator for a button with the specified text.
+     * @param page - Playwright Page instance.
+     * @param text - The text of the button.
+     * @returns A Playwright Locator.
+     */
+    public getElemnentByButtonText(page: Page, text: string): Locator {
+        return page.getByRole('button', { name: text });
     }
 }
 

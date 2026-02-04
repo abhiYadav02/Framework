@@ -1,0 +1,18 @@
+import { Locator, Page } from "@playwright/test";
+import { locatorUtils } from "../../utils/LocatorUtils";
+
+export class CommonPageLocator {
+    public readonly titleLocator: (title: string) => Locator;
+    public readonly containsTextLocator: (text: string) => Locator;
+    public readonly buttonLocator: (buttonText: string) => Locator;
+    public readonly divTextLocator: (divText: string) => Locator;
+    public readonly spanTextLocator: (spanText: string) => Locator;
+
+    constructor(page: Page) {
+        this.titleLocator = (title: string) => locatorUtils.getElementByTitle(page, title);
+        this.containsTextLocator = (text: string) => locatorUtils.getElementByTextContains(page, text);
+        this.buttonLocator = (buttonText: string) => locatorUtils.getElementByRole(page, 'button', buttonText);
+        this.divTextLocator = (divText: string) => locatorUtils.getLocator(page, `//div[text()="${divText}"]`);
+        this.spanTextLocator = (spanText: string) => locatorUtils.getLocator(page, `//span[text()="${spanText}"]`);
+    }
+}

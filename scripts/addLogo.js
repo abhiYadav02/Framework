@@ -10,8 +10,6 @@ const logoDest = path.join(process.cwd(), 'allure-report', 'logo.png');
 // Copy logo
 fs.copyFileSync(logoSrc, logoDest);
 
-console.log('Logo copied to Allure Report');
-
 // Inject logo in HTML
 const indexFile = path.join(process.cwd(), 'allure-report', 'index.html');
 
@@ -57,5 +55,3 @@ const logoHTML = `
 html = html.replace('<body>', `<body>${logoHTML}`);
 
 fs.writeFileSync(indexFile, html);
-
-console.log('Logo injected into report UI');

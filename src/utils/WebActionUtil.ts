@@ -1,6 +1,8 @@
 import { Page, Locator, expect } from '@playwright/test';
 import logger from '../config/looger-config';
 import { timeouts } from '../config/timeouts-config';
+import { step } from 'allure-js-commons';
+import { th } from '@faker-js/faker';
 
 export class WebActionUtil {
     private static instance: WebActionUtil;
@@ -54,13 +56,17 @@ export class WebActionUtil {
     public async goto(url: string): Promise<void> {
         this.ensurePage();
         try {
-            logger.info(`Navigating to URL: ${url}`);
-            await this.page.goto(url);
-            await this.waitForPageLoad();
-            logger.info(`Successfully navigated to URL: ${url}`);
+            await step(`Navigate to URL: ${url}`, async () => {
+                logger.info(`Navigating to URL: ${url}`);
+                await this.page.goto(url);
+                await this.waitForPageLoad();
+                logger.info(`Successfully navigated to URL: ${url}`);
+            });
         } catch (error) {
-            logger.error(`Failed to navigate to URL: ${url}. Error: ${error}`);
-            throw error;
+            await step(`Failed to navigate to URL: ${url}. Error: ${error}`, async () => {
+                logger.error(`Failed to navigate to URL: ${url}. Error: ${error}`);
+                throw error;
+            });
         }
     }
 
@@ -70,13 +76,17 @@ export class WebActionUtil {
     public async refreshPage(): Promise<void> {
         this.ensurePage();
         try {
-            logger.info(`Refreshing the page`);
-            await this.page.reload();
-            await this.waitForPageLoad();
-            logger.info(`Successfully refreshed the page`);
+            await step(`Refresh the current page`, async () => {
+                logger.info(`Refreshing the page`);
+                await this.page.reload();
+                await this.waitForPageLoad();
+                logger.info(`Successfully refreshed the page`);
+            });
         } catch (error) {
-            logger.error(`Failed to refresh the page. Error: ${error}`);
-            throw error;
+            await step(`Failed to refresh the page. Error: ${error}`, async () => {
+                logger.error(`Failed to refresh the page. Error: ${error}`);
+                throw error;
+            });
         }
     }
 
@@ -87,12 +97,17 @@ export class WebActionUtil {
     public async getUrl(): Promise<string> {
         this.ensurePage();
         try {
-            logger.info(`Getting the current page URL`);
-            const currentUrl = this.page.url();
-            logger.info(`Current page URL: ${currentUrl}`);
-            return currentUrl;
+            return await step(`Getting the current page URL`, async () => {
+                logger.info(`Getting the current page URL`);
+                const currentUrl = this.page.url();
+                logger.info(`Current page URL: ${currentUrl}`);
+                return currentUrl;
+            });
         } catch (error) {
-            logger.error(`Failed to get the current page URL. Error: ${error}`);
+            await step(`Failed to get the current page URL. Error: ${error}`, async () => {
+                logger.error(`Failed to get the current page URL. Error: ${error}`);
+                throw error;
+            });
             throw error;
         }
     }
@@ -103,15 +118,17 @@ export class WebActionUtil {
      * @param locator The locator of the element to wait for. 
      */
     public async waitForElementVisible(locator: Locator) {
-        {
-            try {
+        try {
+            await step(`Wait for element to be visible: ${locator}`, async () => {
                 logger.info(`Waiting for element to be visible: ${locator}`);
                 await locator.waitFor({ state: 'visible', timeout: timeouts.large });
                 logger.info(`Element is now visible: ${locator}`);
-            } catch (error) {
+            });
+        } catch (error) {
+            await step(`Element did not become visible: ${locator}. Error: ${error}`, async () => {
                 logger.error(`Element did not become visible: ${locator}. Error: ${error}`);
                 throw error;
-            }
+            });
         }
     }
 
@@ -120,15 +137,17 @@ export class WebActionUtil {
      * @param locator The locator of the element to wait for. 
      */
     public async waitForElementHidden(locator: Locator) {
-        {
-            try {
+        try {
+            await step(`Wait for element to be hidden: ${locator}`, async () => {
                 logger.info(`Waiting for element to be hidden: ${locator}`);
                 await locator.waitFor({ state: 'hidden', timeout: timeouts.large });
                 logger.info(`Element is now hidden: ${locator}`);
-            } catch (error) {
+            });
+        } catch (error) {
+            await step(`Element did not become hidden: ${locator}. Error: ${error}`, async () => {
                 logger.error(`Element did not become hidden: ${locator}. Error: ${error}`);
                 throw error;
-            }
+            });
         }
     }
 
@@ -138,8 +157,10 @@ export class WebActionUtil {
      * @returns A promise that resolves after the timeout. 
      */
     public async waitForTimeout(timeout: number) {
-        logger.info(`Waiting for timeout: ${timeout} ms`);
-        return new Promise((resolve) => setTimeout(resolve, timeout));
+        await step(`Waiting for timeout: ${timeout} ms`, async () => {
+            logger.info(`Waiting for timeout: ${timeout} ms`);
+            return new Promise((resolve) => setTimeout(resolve, timeout));
+        });
     }
 
     /**
@@ -148,12 +169,16 @@ export class WebActionUtil {
     public async waitForPageLoad() {
         this.ensurePage();
         try {
-            logger.info(`Waiting for page to load completely`);
-            await this.page.waitForLoadState('networkidle', { timeout: timeouts.huge });
-            logger.info(`Page has loaded completely`);
+            await step(`Waiting for page to load completely`, async () => {
+                logger.info(`Waiting for page to load completely`);
+                await this.page.waitForLoadState('networkidle', { timeout: timeouts.huge });
+                logger.info(`Page has loaded completely`);
+            });
         } catch (error) {
-            logger.error(`Page did not load completely. Error: ${error}`);
-            throw error;
+            await step(`Page did not load completely. Error: ${error}`, async () => {
+                logger.error(`Page did not load completely. Error: ${error}`);
+                throw error;
+            });
         }
     }
 
@@ -162,12 +187,16 @@ export class WebActionUtil {
      */
     public async waitForNavigation() {
         try {
-            logger.info(`Waiting for navigation to complete`);
-            await this.page.waitForURL(() => true, { timeout: timeouts.huge, waitUntil: 'load' });
-            logger.info(`Navigation has completed`);
+            await step(`Waiting for navigation to complete`, async () => {
+                logger.info(`Waiting for navigation to complete`);
+                await this.page.waitForURL(() => true, { timeout: timeouts.huge, waitUntil: 'load' });
+                logger.info(`Navigation has completed`);
+            });
         } catch (error) {
-            logger.error(`Navigation did not complete. Error: ${error}`);
-            throw error;
+            await step(`Navigation did not complete. Error: ${error}`, async () => {
+                logger.error(`Navigation did not complete. Error: ${error}`);
+                throw error;
+            });
         }
     }
 
@@ -177,12 +206,16 @@ export class WebActionUtil {
      */
     public async waitForUrl(url: string) {
         try {
-            logger.info(`Waiting for URL to be: ${url}`);
-            await this.page.waitForURL(url, { timeout: timeouts.medium });
-            logger.info(`URL is now: ${url}`);
+            await step(`Waiting for URL to be: ${url}`, async () => {
+                logger.info(`Waiting for URL to be: ${url}`);
+                await this.page.waitForURL(url, { timeout: timeouts.medium });
+                logger.info(`URL is now: ${url}`);
+            });
         } catch (error) {
-            logger.error(`URL did not become: ${url}. Error: ${error}`);
-            throw error;
+            await step(`URL did not become: ${url}. Error: ${error}`, async () => {
+                logger.error(`URL did not become: ${url}. Error: ${error}`);
+                throw error;
+            });
         }
     }
 
@@ -192,12 +225,16 @@ export class WebActionUtil {
      */
     public async waitForSelector(selector: string) {
         try {
-            logger.info(`Waiting for selector: ${selector}`);
-            await this.page.waitForSelector(selector, { timeout: timeouts.medium });
-            logger.info(`Selector is now available: ${selector}`);
+            await step(`Waiting for selector: ${selector}`, async () => {
+                logger.info(`Waiting for selector: ${selector}`);
+                await this.page.waitForSelector(selector, { timeout: timeouts.medium });
+                logger.info(`Selector is now available: ${selector}`);
+            });
         } catch (error) {
-            logger.error(`Selector did not become available: ${selector}. Error: ${error}`);
-            throw error;
+            await step(`Selector did not become available: ${selector}. Error: ${error}`, async () => {
+                logger.error(`Selector did not become available: ${selector}. Error: ${error}`);
+                throw error;
+            });
         }
     }
 
@@ -208,13 +245,18 @@ export class WebActionUtil {
      */
     public async click(locator: Locator) {
         try {
-            logger.info(`Attempting to click element: ${locator}`);
-            await this.waitForElementVisible(locator);
-            await locator.click();
-            logger.info(`Successfully clicked element: ${locator}`);
+            await step(`Clicking element: ${locator}`, async () => {
+                logger.info(`Attempting to click element: ${locator}`);
+                await this.waitForElementVisible(locator);
+                await locator.scrollIntoViewIfNeeded();
+                await locator.click();
+                logger.info(`Successfully clicked element: ${locator}`);
+            });
         } catch (error) {
-            logger.error(`Failed to click element: ${locator}. Error: ${error}`);
-            throw error;
+            await step(`Failed to click element: ${locator}. Error: ${error}`, async () => {
+                logger.error(`Failed to click element: ${locator}. Error: ${error}`);
+                throw error;
+            });
         }
     }
 
@@ -224,13 +266,17 @@ export class WebActionUtil {
      */
     public async doubleClick(locator: Locator) {
         try {
-            logger.info(`Attempting to double-click element: ${locator}`);
-            await this.waitForElementVisible(locator);
-            await locator.dblclick();
-            logger.info(`Successfully double-clicked element: ${locator}`);
+            await step(`Double-clicking element: ${locator}`, async () => {
+                logger.info(`Attempting to double-click element: ${locator}`);
+                await this.waitForElementVisible(locator);
+                await locator.dblclick();
+                logger.info(`Successfully double-clicked element: ${locator}`);
+            });
         } catch (error) {
-            logger.error(`Failed to double-click element: ${locator}. Error: ${error}`);
-            throw error;
+            await step(`Failed to double-click element: ${locator}. Error: ${error}`, async () => {
+                logger.error(`Failed to double-click element: ${locator}. Error: ${error}`);
+                throw error;
+            });
         }
     }
 
@@ -241,13 +287,17 @@ export class WebActionUtil {
      */
     public async typeText(locator: Locator, value: string) {
         try {
-            logger.info(`Attempting to type "${value}" into element: ${locator}`);
-            await this.waitForElementVisible(locator);
-            await locator.fill(value);
-            logger.info(`Successfully typed into element: ${locator}`);
+            await step(`Typing "${value}" into element: ${locator}`, async () => {
+                logger.info(`Attempting to type "${value}" into element: ${locator}`);
+                await this.waitForElementVisible(locator);
+                await locator.fill(value);
+                logger.info(`Successfully typed into element: ${locator}`);
+            });
         } catch (error) {
-            logger.error(`Failed to type into element: ${locator}. Error: ${error}`);
-            throw error;
+            await step(`Failed to type into element: ${locator}. Error: ${error}`, async () => {
+                logger.error(`Failed to type into element: ${locator}. Error: ${error}`);
+                throw error;
+            });
         }
     }
 
@@ -258,12 +308,17 @@ export class WebActionUtil {
      */
     public async getText(locator: Locator): Promise<string> {
         try {
-            logger.info(`Attempting to get text from element: ${locator}`);
-            const text = await locator.textContent() || '';
-            logger.info(`Successfully got text from element: ${locator}`);
-            return text;
+            return await step(`Getting text from element: ${locator}`, async () => {
+                logger.info(`Attempting to get text from element: ${locator}`);
+                const text = await locator.textContent() || '';
+                logger.info(`Successfully got text from element: ${locator}`);
+                return text;
+            });
         } catch (error) {
-            logger.error(`Failed to get text from element: ${locator}. Error: ${error}`);
+            await step(`Failed to get text from element: ${locator}. Error: ${error}`, async () => {
+                logger.error(`Failed to get text from element: ${locator}. Error: ${error}`);
+                throw error;
+            });
             throw error;
         }
     }
@@ -276,12 +331,17 @@ export class WebActionUtil {
      */
     public async getAttribute(locator: Locator, attributeName: string): Promise<string | null> {
         try {
-            logger.info(`Attempting to get attribute "${attributeName}" from element: ${locator}`);
-            const attributeValue = await locator.getAttribute(attributeName);
-            logger.info(`Successfully got attribute "${attributeName}" from element: ${locator}`);
-            return attributeValue;
+            return await step(`Getting attribute "${attributeName}" from element: ${locator}`, async () => {
+                logger.info(`Attempting to get attribute "${attributeName}" from element: ${locator}`);
+                const attributeValue = await locator.getAttribute(attributeName);
+                logger.info(`Successfully got attribute "${attributeName}" from element: ${locator}`);
+                return attributeValue;
+            });
         } catch (error) {
-            logger.error(`Failed to get attribute "${attributeName}" from element: ${locator}. Error: ${error}`);
+            await step(`Failed to get attribute "${attributeName}" from element: ${locator}. Error: ${error}`, async () => {
+                logger.error(`Failed to get attribute "${attributeName}" from element: ${locator}. Error: ${error}`);
+                throw error;
+            });
             throw error;
         }
     }
@@ -292,12 +352,16 @@ export class WebActionUtil {
      */
     public async scrollToElement(locator: Locator) {
         try {
-            logger.info(`Scrolling to element: ${locator}`);
-            await locator.scrollIntoViewIfNeeded();
-            logger.info(`Successfully scrolled to element: ${locator}`);
+            await step(`Scrolling to element: ${locator}`, async () => {
+                logger.info(`Scrolling to element: ${locator}`);
+                await locator.scrollIntoViewIfNeeded();
+                logger.info(`Successfully scrolled to element: ${locator}`);
+            });
         } catch (error) {
-            logger.error(`Failed to scroll to element: ${locator}. Error: ${error}`);
-            throw error;
+            await step(`Failed to scroll to element: ${locator}. Error: ${error}`, async () => {
+                logger.error(`Failed to scroll to element: ${locator}. Error: ${error}`);
+                throw error;
+            });
         }
     }
 
@@ -307,13 +371,17 @@ export class WebActionUtil {
      */
     public async hoverOverElement(locator: Locator) {
         try {
-            logger.info(`Hovering over element: ${locator}`);
-            await this.waitForElementVisible(locator);
-            await locator.hover();
-            logger.info(`Successfully hovered over element: ${locator}`);
+            await step(`Hovering over element: ${locator}`, async () => {
+                logger.info(`Hovering over element: ${locator}`);
+                await this.waitForElementVisible(locator);
+                await locator.hover();
+                logger.info(`Successfully hovered over element: ${locator}`);
+            });
         } catch (error) {
-            logger.error(`Failed to hover over element: ${locator}. Error: ${error}`);
-            throw error;
+            await step(`Failed to hover over element: ${locator}. Error: ${error}`, async () => {
+                logger.error(`Failed to hover over element: ${locator}. Error: ${error}`);
+                throw error;
+            });
         }
     }
 
@@ -324,15 +392,19 @@ export class WebActionUtil {
      */
     public async clearAndTypeText(locator: Locator, value: string) {
         try {
-            logger.info(`Clearing text from element: ${locator}`);
-            await this.waitForElementVisible(locator);
-            await locator.fill('');
-            logger.info(`Typing "${value}" into element: ${locator}`);
-            await locator.pressSequentially(value);
-            logger.info(`Successfully cleared text from element: ${locator}`);
+            await step(`Clearing and typing text into element: ${locator}`, async () => {
+                logger.info(`Clearing text from element: ${locator}`);
+                await this.waitForElementVisible(locator);
+                await locator.fill('');
+                logger.info(`Typing "${value}" into element: ${locator}`);
+                await locator.pressSequentially(value);
+                logger.info(`Successfully cleared text from element: ${locator}`);
+            });
         } catch (error) {
-            logger.error(`Failed to clear text from element: ${locator}. Error: ${error}`);
-            throw error;
+            await step(`Failed to clear and type text into element: ${locator}. Error: ${error}`, async () => {
+                logger.error(`Failed to clear text from element: ${locator}. Error: ${error}`);
+                throw error;
+            });
         }
     }
 
@@ -343,13 +415,17 @@ export class WebActionUtil {
      */
     public async pressKey(locator: Locator, key: string) {
         try {
-            logger.info(`Pressing key "${key}" on element: ${locator}`);
-            await this.waitForElementVisible(locator);
-            await locator.press(key);
-            logger.info(`Successfully pressed key "${key}" on element: ${locator}`);
+            await step(`Pressing key "${key}" on element: ${locator}`, async () => {
+                logger.info(`Pressing key "${key}" on element: ${locator}`);
+                await this.waitForElementVisible(locator);
+                await locator.press(key);
+                logger.info(`Successfully pressed key "${key}" on element: ${locator}`);
+            });
         } catch (error) {
-            logger.error(`Failed to press key "${key}" on element: ${locator}. Error: ${error}`);
-            throw error;
+            await step(`Failed to press key "${key}" on element: ${locator}. Error: ${error}`, async () => {
+                logger.error(`Failed to press key "${key}" on element: ${locator}. Error: ${error}`);
+                throw error;
+            });
         }
     }
 
@@ -359,13 +435,17 @@ export class WebActionUtil {
     */
     public async check(locator: Locator) {
         try {
-            logger.info(`Checking element: ${locator}`);
-            await this.waitForElementVisible(locator);
-            await locator.check();
-            logger.info(`Successfully checked element: ${locator}`);
+            await step(`Checking element: ${locator}`, async () => {
+                logger.info(`Checking element: ${locator}`);
+                await this.waitForElementVisible(locator);
+                await locator.check();
+                logger.info(`Successfully checked element: ${locator}`);
+            });
         } catch (error) {
-            logger.error(`Failed to check element: ${locator}. Error: ${error}`);
-            throw error;
+            await step(`Failed to check element: ${locator}. Error: ${error}`, async () => {
+                logger.error(`Failed to check element: ${locator}. Error: ${error}`);
+                throw error;
+            });
         }
     }
 
@@ -375,13 +455,17 @@ export class WebActionUtil {
      */
     public async uncheck(locator: Locator) {
         try {
-            logger.info(`Unchecking element: ${locator}`);
-            await this.waitForElementVisible(locator);
-            await locator.uncheck();
-            logger.info(`Successfully unchecked element: ${locator}`);
+            await step(`Unchecking element: ${locator}`, async () => {
+                logger.info(`Unchecking element: ${locator}`);
+                await this.waitForElementVisible(locator);
+                await locator.uncheck();
+                logger.info(`Successfully unchecked element: ${locator}`);
+            });
         } catch (error) {
-            logger.error(`Failed to uncheck element: ${locator}. Error: ${error}`);
-            throw error;
+            await step(`Failed to uncheck element: ${locator}. Error: ${error}`, async () => {
+                logger.error(`Failed to uncheck element: ${locator}. Error: ${error}`);
+                throw error;
+            });
         }
     }
 
@@ -392,12 +476,17 @@ export class WebActionUtil {
      */
     public async isVisible(locator: Locator): Promise<boolean> {
         try {
-            logger.info(`Checking if element is visible: ${locator}`);
-            const isVisible = await locator.isVisible();
-            logger.info(`Element visibility status: ${isVisible} for ${locator}`);
-            return isVisible;
+            return await step(`Checking if element is visible: ${locator}`, async () => {
+                logger.info(`Checking if element is visible: ${locator}`);
+                const isVisible = await locator.isVisible();
+                logger.info(`Element visibility status: ${isVisible} for ${locator}`);
+                return isVisible;
+            });
         } catch (error) {
-            logger.error(`Failed to check visibility for element: ${locator}. Error: ${error}`);
+            await step(`Failed to check visibility for element: ${locator}. Error: ${error}`, async () => {
+                logger.error(`Failed to check visibility for element: ${locator}. Error: ${error}`);
+                throw error;
+            });
             throw error;
         }
     }
@@ -409,12 +498,39 @@ export class WebActionUtil {
      */
     public async isEnabled(locator: Locator): Promise<boolean> {
         try {
-            logger.info(`Checking if element is enabled: ${locator}`);
-            const isEnabled = await locator.isEnabled();
-            logger.info(`Element enabled status: ${isEnabled} for ${locator}`);
-            return isEnabled;
+            return await step(`Checking if element is enabled: ${locator}`, async () => {
+                logger.info(`Checking if element is enabled: ${locator}`);
+                const isEnabled = await locator.isEnabled();
+                logger.info(`Element enabled status: ${isEnabled} for ${locator}`);
+                return isEnabled;
+            });
         } catch (error) {
-            logger.error(`Failed to check enabled status for element: ${locator}. Error: ${error}`);
+            await step(`Failed to check enabled status for element: ${locator}. Error: ${error}`, async () => {
+                logger.error(`Failed to check enabled status for element: ${locator}. Error: ${error}`);
+                throw error;
+            });
+            throw error;
+        }
+    }
+
+    /**
+     * Checks if an element is disabled.
+     * @param locator The locator of the element to check.
+     * @returns True if the element is disabled, false otherwise.
+     */
+    public async isDisabled(locator: Locator): Promise<boolean> {
+        try {
+            return await step(`Checking if element is disabled: ${locator}`, async () => {
+                logger.info(`Checking if element is disabled: ${locator}`);
+                const isDisabled = !(await locator.isEnabled());
+                logger.info(`Element disabled status: ${isDisabled} for ${locator}`);
+                return isDisabled;
+            });
+        } catch (error) {
+            await step(`Failed to check disabled status for element: ${locator}. Error: ${error}`, async () => {
+                logger.error(`Failed to check disabled status for element: ${locator}. Error: ${error}`);
+                throw error;
+            });
             throw error;
         }
     }
@@ -426,12 +542,17 @@ export class WebActionUtil {
      */
     public async isChecked(locator: Locator): Promise<boolean> {
         try {
-            logger.info(`Checking if element is checked: ${locator}`);
-            const isChecked = await locator.isChecked();
-            logger.info(`Element checked status: ${isChecked} for ${locator}`);
-            return isChecked;
+            return await step(`Checking if element is checked: ${locator}`, async () => {
+                logger.info(`Checking if element is checked: ${locator}`);
+                const isChecked = await locator.isChecked();
+                logger.info(`Element checked status: ${isChecked} for ${locator}`);
+                return isChecked;
+            });
         } catch (error) {
-            logger.error(`Failed to check checked status for element: ${locator}. Error: ${error}`);
+            await step(`Failed to check checked status for element: ${locator}. Error: ${error}`, async () => {
+                logger.error(`Failed to check checked status for element: ${locator}. Error: ${error}`);
+                throw error;
+            });
             throw error;
         }
     }
@@ -443,12 +564,17 @@ export class WebActionUtil {
      */
     public async getElementCount(locator: Locator): Promise<number> {
         try {
-            logger.info(`Getting count of elements: ${locator}`);
-            const count = await locator.count();
-            logger.info(`Element count: ${count} for ${locator}`);
-            return count;
+            return await step(`Getting count of elements: ${locator}`, async () => {
+                logger.info(`Getting count of elements: ${locator}`);
+                const count = await locator.count();
+                logger.info(`Element count: ${count} for ${locator}`);
+                return count;
+            });
         } catch (error) {
-            logger.error(`Failed to get element count: ${locator}. Error: ${error}`);
+            await step(`Failed to get element count: ${locator}. Error: ${error}`, async () => {
+                logger.error(`Failed to get element count: ${locator}. Error: ${error}`);
+                throw error;
+            });
             throw error;
         }
     }
@@ -460,12 +586,17 @@ export class WebActionUtil {
      */
     public async uploadFile(locator: Locator, filePath: string) {
         try {
-            logger.info(`Uploading file "${filePath}" to element: ${locator}`);
-            await this.waitForElementVisible(locator);
-            await locator.setInputFiles(filePath);
-            logger.info(`Successfully uploaded file "${filePath}" to element: ${locator}`);
+            return await step(`Uploading file "${filePath}" to element: ${locator}`, async () => {
+                logger.info(`Uploading file "${filePath}" to element: ${locator}`);
+                await this.waitForElementVisible(locator);
+                await locator.setInputFiles(filePath);
+                logger.info(`Successfully uploaded file "${filePath}" to element: ${locator}`);
+            });
         } catch (error) {
-            logger.error(`Failed to upload file "${filePath}" to element: ${locator}. Error: ${error}`);
+            await step(`Failed to upload file "${filePath}" to element: ${locator}. Error: ${error}`, async () => {
+                logger.error(`Failed to upload file "${filePath}" to element: ${locator}. Error: ${error}`);
+                throw error;
+            });
             throw error;
         }
     }
@@ -476,12 +607,17 @@ export class WebActionUtil {
      */
     public async rightClick(locator: Locator) {
         try {
-            logger.info(`Right-clicking element: ${locator}`);
-            await this.waitForElementVisible(locator);
-            await locator.click({ button: 'right' });
-            logger.info(`Successfully right-clicked element: ${locator}`);
+            return await step(`Right-clicking element: ${locator}`, async () => {
+                logger.info(`Right-clicking element: ${locator}`);
+                await this.waitForElementVisible(locator);
+                await locator.click({ button: 'right' });
+                logger.info(`Successfully right-clicked element: ${locator}`);
+            });
         } catch (error) {
-            logger.error(`Failed to right-click element: ${locator}. Error: ${error}`);
+            await step(`Failed to right-click element: ${locator}. Error: ${error}`, async () => {
+                logger.error(`Failed to right-click element: ${locator}. Error: ${error}`);
+                throw error;
+            });
             throw error;
         }
     }
@@ -493,13 +629,18 @@ export class WebActionUtil {
      */
     public async dragAndDrop(sourceLocator: Locator, targetLocator: Locator) {
         try {
-            logger.info(`Dragging element ${sourceLocator} to ${targetLocator}`);
-            await this.waitForElementVisible(sourceLocator);
-            await this.waitForElementVisible(targetLocator);
-            await sourceLocator.dragTo(targetLocator);
-            logger.info(`Successfully dragged element ${sourceLocator} to ${targetLocator}`);
+            return await step(`Dragging element ${sourceLocator} to ${targetLocator}`, async () => {
+                logger.info(`Dragging element ${sourceLocator} to ${targetLocator}`);
+                await this.waitForElementVisible(sourceLocator);
+                await this.waitForElementVisible(targetLocator);
+                await sourceLocator.dragTo(targetLocator);
+                logger.info(`Successfully dragged element ${sourceLocator} to ${targetLocator}`);
+            });
         } catch (error) {
-            logger.error(`Failed to drag element ${sourceLocator} to ${targetLocator}. Error: ${error}`);
+            await step(`Failed to drag element ${sourceLocator} to ${targetLocator}. Error: ${error}`, async () => {
+                logger.error(`Failed to drag element ${sourceLocator} to ${targetLocator}. Error: ${error}`);
+                throw error;
+            });
             throw error;
         }
     }
@@ -511,13 +652,18 @@ export class WebActionUtil {
      */
     public async switchToFrame(locator: Locator) {
         try {
-            logger.info(`Switching to iframe: ${locator}`);
-            await this.waitForElementVisible(locator);
-            const frame = await locator.contentFrame();
-            logger.info(`Successfully switched to iframe: ${locator}`);
-            return frame;
+            return await step(`Switching to iframe: ${locator}`, async () => {
+                logger.info(`Switching to iframe: ${locator}`);
+                await this.waitForElementVisible(locator);
+                const frame = await locator.contentFrame();
+                logger.info(`Successfully switched to iframe: ${locator}`);
+                return frame;
+            });
         } catch (error) {
-            logger.error(`Failed to switch to iframe: ${locator}. Error: ${error}`);
+            await step(`Failed to switch to iframe: ${locator}. Error: ${error}`, async () => {
+                logger.error(`Failed to switch to iframe: ${locator}. Error: ${error}`);
+                throw error;
+            });
             throw error;
         }
     }
@@ -529,13 +675,18 @@ export class WebActionUtil {
      */
     public async getInputValue(locator: Locator): Promise<string> {
         try {
-            logger.info(`Getting input value from element: ${locator}`);
-            await this.waitForElementVisible(locator);
-            const value = await locator.inputValue();
-            logger.info(`Successfully got input value from element: ${locator}`);
-            return value;
+            return await step(`Getting input value from element: ${locator}`, async () => {
+                logger.info(`Getting input value from element: ${locator}`);
+                await this.waitForElementVisible(locator);
+                const value = await locator.inputValue();
+                logger.info(`Successfully got input value from element: ${locator}`);
+                return value;
+            });
         } catch (error) {
-            logger.error(`Failed to get input value from element: ${locator}. Error: ${error}`);
+            await step(`Failed to get input value from element: ${locator}. Error: ${error}`, async () => {
+                logger.error(`Failed to get input value from element: ${locator}. Error: ${error}`);
+                throw error;
+            });
             throw error;
         }
     }
@@ -543,17 +694,41 @@ export class WebActionUtil {
     //================== Assertion Methods ==================//
 
     /**
+     * Asserts that two values are equal using toBe() matcher.
+     * @param actual The actual value to compare.
+     * @param expected The expected value.
+     */
+    public async expectToBe(actual: any, expected: any): Promise<void> {
+        try {
+            await step(`Asserting that actual value equals expected value`, async () => {
+                logger.info(`Asserting that actual value equals expected value`);
+                expect(actual).toBe(expected);
+                logger.info(`Assertion passed: Actual value "${actual}" matches expected value "${expected}"`);
+            });
+        } catch (error) {
+            await step(`Value equality assertion failed. Expected: "${expected}", Actual: "${actual}". Error: ${error}`, async () => {
+                logger.error(`Value equality assertion failed. Expected: "${expected}", Actual: "${actual}". Error: ${error}`);
+                throw error;
+            });
+        }
+    }
+
+    /**
      * Asserts that the given locator is visible on the page.
      * @param locator The locator of the element to assert visibility. 
      */
     public async expectElementVisible(locator: Locator) {
         try {
-            logger.info(`Asserting element is visible: ${locator}`);
-            await expect(locator).toBeVisible();
-            logger.info(`Assertion passed: Element is visible: ${locator}`);
+            await step(`Asserting element is visible: ${locator}`, async () => {
+                logger.info(`Asserting element is visible: ${locator}`);
+                await expect(locator).toBeVisible();
+                logger.info(`Assertion passed: Element is visible: ${locator}`);
+            });
         } catch (error) {
-            logger.error(`Assertion failed: Element is not visible: ${locator}. Error: ${error}`);
-            throw error;
+            await step(`Assertion failed: Element is not visible: ${locator}. Error: ${error}`, async () => {
+                logger.error(`Assertion failed: Element is not visible: ${locator}. Error: ${error}`);
+                throw error;
+            });
         }
     }
 
@@ -563,12 +738,16 @@ export class WebActionUtil {
      */
     public async expectElementHidden(locator: Locator) {
         try {
+            await step(`Asserting element is hidden: ${locator}`, async () => {
             logger.info(`Asserting element is hidden: ${locator}`);
             await expect(locator).toBeHidden();
             logger.info(`Assertion passed: Element is hidden: ${locator}`);
+            });
         } catch (error) {
-            logger.error(`Assertion failed: Element is not hidden: ${locator}. Error: ${error}`);
-            throw error;
+            await step(`Assertion failed: Element is not hidden: ${locator}. Error: ${error}`, async () => {
+                logger.error(`Assertion failed: Element is not hidden: ${locator}. Error: ${error}`);
+                throw error;
+            });
         }
     }
 
@@ -579,13 +758,36 @@ export class WebActionUtil {
  */
     public async expectTextEquals(locator: Locator, expectedText: string): Promise<void> {
         try {
-            logger.info(`Asserting element text equals expected value`);
-            await this.waitForElementVisible(locator);
-            await expect(locator).toHaveText(expectedText);
-            logger.info(`Assertion passed: Element text matches "${expectedText}"`);
+            await step(`Asserting element text equals expected value`, async () => {
+                logger.info(`Asserting element text equals expected value`);
+                await expect(locator).toHaveText(expectedText);
+                logger.info(`Assertion passed: Element text matches "${expectedText}"`);
+            });
         } catch (error) {
-            logger.error(`Text assertion failed. Expected: "${expectedText}". Error: ${error}`);
-            throw error;
+            await step(`Text equality assertion failed. Expected: "${expectedText}". Error: ${error}`, async () => {
+                logger.error(`Text assertion failed. Expected: "${expectedText}". Error: ${error}`);
+                throw error;
+            });
+        }
+    }
+
+    /**
+     * Asserts that the input value of the given locator equals the expected value.
+     * @param locator The locator of the input element.
+     * @param expectedValue The expected input value.
+     */
+    public async expectInputValueEquals(locator: Locator, expectedValue: string): Promise<void> {
+        try {
+            await step(`Asserting input value equals expected value "${expectedValue}"`, async () => {
+                logger.info(`Asserting input value equals expected value`);
+                await expect(locator).toHaveValue(expectedValue);
+                logger.info(`Assertion passed: Input value matches "${expectedValue}"`);
+            });
+        } catch (error) {
+            await step(`Input value assertion failed. Expected: "${expectedValue}". Error: ${error}`, async () => {
+                logger.error(`Input value assertion failed. Expected: "${expectedValue}". Error: ${error}`);
+                throw error;
+            });
         }
     }
 
@@ -596,13 +798,17 @@ export class WebActionUtil {
      */
     public async expectTextNotEquals(locator: Locator, unexpectedText: string): Promise<void> {
         try {
+            await step(`Asserting element text does not equal unexpected value`, async () => {
             logger.info(`Asserting element text does not equal unexpected value`);
             await this.waitForElementVisible(locator);
             await expect(locator).not.toHaveText(unexpectedText);
             logger.info(`Assertion passed: Element text does not match "${unexpectedText}"`);
+            });
         } catch (error) {
-            logger.error(`Text inequality assertion failed. Unexpected: "${unexpectedText}". Error: ${error}`);
-            throw error;
+            await step(`Text inequality assertion failed. Unexpected: "${unexpectedText}". Error: ${error}`, async () => {
+                logger.error(`Text inequality assertion failed. Unexpected: "${unexpectedText}". Error: ${error}`);
+                throw error;
+            });
         }
     }
 
@@ -613,13 +819,17 @@ export class WebActionUtil {
      */
     public async expectTextContains(locator: Locator, expectedSubstring: string): Promise<void> {
         try {
+            await step(`Asserting element text contains expected substring "${expectedSubstring}"`, async () => {
             logger.info(`Asserting element text contains expected substring`);
             await expect(locator).toBeVisible();
             await expect(locator).toContainText(expectedSubstring);
             logger.info(`Assertion passed: Element text contains "${expectedSubstring}"`);
+            });
         } catch (error) {
+            await step(`Text containment assertion failed. Expected substring: "${expectedSubstring}". Error: ${error}`, async () => {
             logger.error(`Text containment assertion failed. Expected substring: "${expectedSubstring}". Error: ${error}`);
             throw error;
+            });
         }
     }
 
@@ -630,13 +840,17 @@ export class WebActionUtil {
      */
     public async expectTextNotContains(locator: Locator, unexpectedSubstring: string): Promise<void> {
         try {
+            await step(`Asserting element text does not contain unexpected substring "${unexpectedSubstring}"`, async () => {
             logger.info(`Asserting element text does not contain unexpected substring`);
             await expect(locator).toBeVisible();
             await expect(locator).not.toContainText(unexpectedSubstring);
             logger.info(`Assertion passed: Element text does not contain "${unexpectedSubstring}"`);
+            });
         } catch (error) {
+            await step(`Text non-containment assertion failed. Unexpected substring: "${unexpectedSubstring}". Error: ${error}`, async () => {
             logger.error(`Text non-containment assertion failed. Unexpected substring: "${unexpectedSubstring}". Error: ${error}`);
             throw error;
+            });
         }
     }
 
@@ -646,13 +860,17 @@ export class WebActionUtil {
      */
     public async expectUrlEquals(expectedUrl: string): Promise<void> {
         try {
-            logger.info(`Asserting current URL equals expected URL`);
-            await this.waitForNavigation();
-            await expect(this.page).toHaveURL(expectedUrl);
-            logger.info(`Assertion passed: Current URL matches "${expectedUrl}"`);
+            await step(`Verify current URL equals "${expectedUrl}"`, async () => {
+                logger.info(`Asserting current URL equals expected URL`);
+                await this.waitForNavigation();
+                await expect(this.page).toHaveURL(expectedUrl);
+                logger.info(`Assertion passed: Current URL matches "${expectedUrl}"`);
+            });
         } catch (error) {
-            logger.error(`URL equality assertion failed. Expected URL: "${expectedUrl}". Error: ${error}`);
-            throw error;
+            await step(`URL equality assertion failed. Expected URL: "${expectedUrl}". Error: ${error}`, async () => {
+                logger.error(`URL equality assertion failed. Expected URL: "${expectedUrl}". Error: ${error}`);
+                throw error;
+            });
         }
     }
 
@@ -662,13 +880,19 @@ export class WebActionUtil {
      */
     public async expectUrlContains(expectedSubstring: string): Promise<void> {
         try {
-            logger.info(`Asserting current URL contains expected substring`);
-            await this.waitForNavigation();
-            await expect(this.page).toHaveURL(new RegExp(expectedSubstring));
-            logger.info(`Assertion passed: Current URL contains "${expectedSubstring}"`);
+            await step(`Verify current URL contains "${expectedSubstring}"`, async () => {
+                logger.info(`Asserting current URL contains expected substring`);
+                await this.waitForNavigation();
+                await expect(this.page).toHaveURL(new RegExp(expectedSubstring));
+                logger.info(`Assertion passed: Current URL contains "${expectedSubstring}"`);
+            });
+
         } catch (error) {
-            logger.error(`URL containment assertion failed. Expected substring: "${expectedSubstring}". Error: ${error}`);
-            throw error;
+            await step(`URL containment assertion failed. Expected substring: "${expectedSubstring}". Error: ${error}`, async () => {
+                logger.error(`URL containment assertion failed. Expected substring: "${expectedSubstring}". Error: ${error}`);
+                throw error;
+            });
+
         }
     }
 }
