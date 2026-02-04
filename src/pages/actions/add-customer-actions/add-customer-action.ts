@@ -27,6 +27,7 @@ export class AddCustomerPageAction {
      */
     public async verifyCustomersPageLoaded(): Promise<void> {
         await this.actions.expectUrlContains('customer/list');
+        await this.actions.expectElementHidden(this.locators.saveButton);
     }
 
     /**
@@ -144,11 +145,17 @@ export class AddCustomerPageAction {
      * Checks the contact type options (SMS, Phone, Email) and verifies that the corresponding primary contact fields are marked as required.
      */
     public async checkContactTypeOptions(): Promise<void> {
-        await this.actions.click(this.locators.contactTypeSmsCheckbox);
+        if (!await this.actions.isChecked(this.locators.contactTypeSmsCheckbox)) {
+            await this.actions.click(this.locators.contactTypeSmsCheckbox);
+        }
         await this.actions.expectElementVisible(this.locators.primaryMobileLabelRequired);
-        await this.actions.click(this.locators.contactTypePhoneCheckbox);
+        if (!await this.actions.isChecked(this.locators.contactTypePhoneCheckbox)) {
+            await this.actions.click(this.locators.contactTypePhoneCheckbox);
+        }
         await this.actions.expectElementVisible(this.locators.primaryPhoneLabelRequired);
-        await this.actions.click(this.locators.contactTypeEmailCheckbox);
+        if (!await this.actions.isChecked(this.locators.contactTypeEmailCheckbox)) {
+            await this.actions.click(this.locators.contactTypeEmailCheckbox);
+        }
         await this.actions.expectElementVisible(this.locators.primaryEmailLabelRequired);
     }
 
@@ -191,5 +198,12 @@ export class AddCustomerPageAction {
     public async clickCancelButton(): Promise<void> {
         await this.actions.click(this.locators.cancelButton);
         await this.actions.waitForPageLoad();
+    }
+
+    /**
+     * Verifies that validation messages for primary contact information are displayed.
+     */
+    public async verifyPrimaryContactValidationMessagesDisplayed(): Promise<void> {
+        await this.actions.expectElementVisible(this.locators.primaryContactRequiredError);
     }
 }

@@ -45,6 +45,7 @@ export class AddCustomerPageLocators {
     public readonly primaryEmailLabelRequired: Locator;
     public readonly saveButton: Locator;
     public readonly cancelButton: Locator;
+    public readonly primaryContactRequiredError: Locator;
 
 
     /**
@@ -92,5 +93,6 @@ export class AddCustomerPageLocators {
         this.primaryEmailLabelRequired = locatorUtils.getLocator(page, '//h3[contains(text(),"Contact Information")]/following::label[contains(text(),"Email")]/child::span[text()="*"]');
         this.saveButton = locatorUtils.getLocator(page, '//button[@type="submit"]');
         this.cancelButton = locatorUtils.getLocator(page, '//button[@type="button" and contains(text(),"Cancel")]');
+        this.primaryContactRequiredError = locatorUtils.getLocator(page, '//div[text()="Error"]/following-sibling::div[text()="Primary contact is required"]');
     }
 }

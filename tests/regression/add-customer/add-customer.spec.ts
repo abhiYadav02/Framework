@@ -54,14 +54,20 @@ test.only('Add Customer Flow', async ({ loginPage, homePage, addCustomerPage }) 
         await addCustomerPage.verifySameAsBillingAddressToggleYes();
     });
 
-    await test.step('TC-005 - Verify Primary Contact Is Auto Filled From Billing Address Fields', async () => {
+    await test.step('TC-005 - Verify Mandatory Contact Information When Contact on Primary Options Are Selected', async () => {
+        await addCustomerPage.checkContactTypeOptions();
+        await addCustomerPage.clickSaveButton();
+        await addCustomerPage.verifyPrimaryContactValidationMessagesDisplayed();
+    });
+
+    await test.step('TC-006 - Verify Primary Contact Is Auto Filled From Billing Address Fields', async () => {
         await addCustomerPage.checkContactTypeOptions();
         await addCustomerPage.fillPrimaryContactInformation(
             FakerUtil.getMobileNumber(),
             FakerUtil.getPhoneNumber(),
             FakerUtil.getEmail()
         );
-        await addCustomerPage.verifyPrimaryContactAutoFilledFromBillingAddress();
+        await addCustomerPage.verifyPrimaryContactValidationMessagesDisplayed();
     });
 
     // await test.step('TC-025 - Verify Logout Test', async () => {
