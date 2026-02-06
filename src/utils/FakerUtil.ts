@@ -85,7 +85,7 @@ export class FakerUtil {
         const siteNote = faker.lorem.sentence();
         return siteNote;
     }
-     
+
     /**
      * Generates a random address.
      * @returns A fake address.(eg: "456 Elm St, Springfield, IL 62704")
@@ -158,5 +158,14 @@ export class FakerUtil {
     public static getRandomNumber(min: number, max: number): number {
         const randomNumber = faker.number.int({ min, max });
         return randomNumber;
+    }
+
+    /**
+     * Generates a random contact type name or description.
+     * @returns A fake contact type (e.g., "Billing Contact", "Primary Contact", "Secondary Contact", "Technical Contact").
+     */
+    public static getNameOrDescription(): string {
+        const contactTypes = ['Billing Contact', 'Primary Contact', 'Secondary Contact', 'Technical Contact', 'Support Contact', 'Sales Contact'];
+        return faker.helpers.arrayElement(contactTypes);
     }
 }

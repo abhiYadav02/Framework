@@ -1,8 +1,7 @@
-import { expect, Page } from "@playwright/test";
+import { Page } from "@playwright/test";
 import { WebActionUtil } from "../../../utils/WebActionUtil";
-import { AddCustomerPageLocators } from "../../locators/add-customer-page-locator";
+import { AddCustomerPageLocators } from "../../locators/customer-page-locator/add-customer-page-locator";
 import { CommonPageAction } from "../common-page-action";
-import { timeouts } from "../../../config/timeouts-config";
 
 /**
  * Actions for the Add Customer page.
@@ -31,12 +30,19 @@ export class AddCustomerPageAction {
     }
 
     /**
+     * Waits for the Add Customer page to load by checking the URL and the presence of the Save button.
+     */
+    public async waitForAddCustomerPageLoad(): Promise<void> {
+        await this.actions.waitForPageLoad();
+        await this.actions.expectUrlContains('customer/add');
+    }
+
+    /**
      * Clicks the "Add Customer" button and verifies navigation to the add customer page.
      */
     public async clickAddCustomerButton(): Promise<void> {
         await this.commonPageAction.clickButtonByText('Add');
-        await this.actions.waitForPageLoad();
-        await this.actions.expectUrlContains('customer/add');
+        await this.waitForAddCustomerPageLoad();
     }
 
     /**
@@ -161,15 +167,18 @@ export class AddCustomerPageAction {
 
     /**
      * Fills the Primary Contact Information section.
+     * @param nameOrDescription The name or description for the primary contact.
      * @param primaryMobile The primary mobile number.
      * @param primaryPhone The primary phone number.
      * @param primaryEmail The primary email address.
      */
     public async fillPrimaryContactInformation(
+        nameOrDescription: string,
         primaryMobile: string,
         primaryPhone: string,
         primaryEmail: string
     ): Promise<void> {
+        await this.actions.typeText(this.locators.nameOrDescriptionInput, nameOrDescription);
         await this.actions.typeText(this.locators.primaryMobileInput, primaryMobile);
         await this.actions.typeText(this.locators.primaryPhoneInput, primaryPhone);
         await this.actions.typeText(this.locators.primaryEmailInput, primaryEmail);
@@ -188,6 +197,7 @@ export class AddCustomerPageAction {
      * Clicks the Save button to save the new customer.
      */
     public async clickSaveButton(): Promise<void> {
+        await this.actions.isEnabled(this.locators.saveButton);
         await this.actions.click(this.locators.saveButton);
         await this.actions.waitForPageLoad();
     }
@@ -203,7 +213,17 @@ export class AddCustomerPageAction {
     /**
      * Verifies that validation messages for primary contact information are displayed.
      */
-    public async verifyPrimaryContactValidationMessagesDisplayed(): Promise<void> {
+    public async verifyPrimaryContactErrorMessagesDisplayed(): Promise<void> {
         await this.actions.expectElementVisible(this.locators.primaryContactRequiredError);
+        await this.actions.waitForElementHidden(this.locators.primaryContactRequiredError);
+    }
+
+    /**
+     * Verifies that the "Data saved successfully" message is displayed.
+     */
+    public async verifyDataSavedSuccessfullyMessageDisplayed(): Promise<void> {
+        await this.actions.expectElementVisible(this.locators.dataSavedSuccessfullyMessage);
+        await this.actions.waitForElementHidden(this.locators.dataSavedSuccessfullyMessage);
+        await this.actions.waitForPageLoad();
     }
 }

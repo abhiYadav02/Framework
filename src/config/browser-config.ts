@@ -3,14 +3,12 @@ import { ConfigUtil } from './config';
 
 ConfigUtil.init();
 
-const isCI = !!process.env.CI;
-
 /**
  * COMMON OPTIONS (shared across all browsers)
  */
 const commonUse: PlaywrightTestConfig['use'] = {
   baseURL: ConfigUtil.getEnvVar('BASE_URL'),
-  headless: ConfigUtil.getEnvVar('HEADLESS', 'true') === 'true',
+  headless: ConfigUtil.getEnvVar('HEADLESS') === 'true',
   screenshot: 'only-on-failure',
   video: 'retain-on-failure',
   trace: 'on-first-retry',
@@ -23,7 +21,7 @@ export const desktopBrowsers = {
   chromium: {
     ...commonUse,
     browserName: 'chromium' as const,
-    headless: isCI,
+    headless: ConfigUtil.getEnvVar('HEADLESS') === 'true',
     viewport: null,
     launchOptions: {
       args: ['--start-maximized'],
@@ -34,7 +32,7 @@ export const desktopBrowsers = {
     ...commonUse,
     browserName: 'chromium' as const,
     channel: 'chrome',
-    headless: isCI,
+    headless: ConfigUtil.getEnvVar('HEADLESS') === 'true',
     viewport: null,
     launchOptions: {
       args: ['--start-maximized'],
@@ -44,14 +42,14 @@ export const desktopBrowsers = {
   firefox: {
     ...commonUse,
     browserName: 'firefox' as const,
-    headless: isCI,
+    headless: ConfigUtil.getEnvVar('HEADLESS') === 'true',
     viewport: { width: 1520, height: 760 },
   },
 
   webkit: {
     ...commonUse,
     browserName: 'webkit' as const,
-    headless: isCI,
+    headless: ConfigUtil.getEnvVar('HEADLESS') === 'true',
     viewport: { width: 1520, height: 760 },
   },
 };

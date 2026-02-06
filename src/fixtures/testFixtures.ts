@@ -7,6 +7,8 @@ import logger, { setLoggerForScenario } from '../config/looger-config';
 import { WebActionUtil } from '../utils/WebActionUtil';
 import { CommonPageAction } from '../pages/actions/common-page-action';
 import { AddCustomerPageAction } from '../pages/actions/add-customer-actions/add-customer-action';
+import { CustomerDetailsPageAction } from '../pages/actions/add-customer-actions/customer-details-action';
+import { CustomerListPageAction } from '../pages/actions/add-customer-actions/customer-list-action';
 
 /**
  * Custom test fixtures
@@ -17,6 +19,8 @@ type MyFixtures = {
   config: ConfigUtil;
   commonPage: CommonPageAction;
   addCustomerPage: AddCustomerPageAction;
+  customerDetailsPage: CustomerDetailsPageAction;
+  customerListPage: CustomerListPageAction;
 };
 
 /**
@@ -49,6 +53,14 @@ export const test = base.extend<MyFixtures>({
 
   addCustomerPage: async ({ page }, use) => {
     await use(new AddCustomerPageAction(page));
+  },
+
+  customerDetailsPage: async ({ page }, use) => {
+    await use(new CustomerDetailsPageAction(page));
+  },
+
+  customerListPage: async ({ page }, use) => {
+    await use(new CustomerListPageAction(page));
   }
 });
 

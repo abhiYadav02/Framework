@@ -7,6 +7,7 @@ export class CommonPageLocator {
     public readonly buttonLocator: (buttonText: string) => Locator;
     public readonly divTextLocator: (divText: string) => Locator;
     public readonly spanTextLocator: (spanText: string) => Locator;
+    public readonly backButton: Locator;
 
     constructor(page: Page) {
         this.titleLocator = (title: string) => locatorUtils.getElementByTitle(page, title);
@@ -14,5 +15,6 @@ export class CommonPageLocator {
         this.buttonLocator = (buttonText: string) => locatorUtils.getElementByRole(page, 'button', buttonText);
         this.divTextLocator = (divText: string) => locatorUtils.getLocator(page, `//div[text()="${divText}"]`);
         this.spanTextLocator = (spanText: string) => locatorUtils.getLocator(page, `//span[text()="${spanText}"]`);
+        this.backButton = locatorUtils.getLocator(page, '//a[contains(text(),"Back")]');
     }
 }

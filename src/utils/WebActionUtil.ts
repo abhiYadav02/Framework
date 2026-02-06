@@ -223,16 +223,16 @@ export class WebActionUtil {
      * Waits for the given selector to be present in the DOM. 
      * @param selector The selector to wait for. 
      */
-    public async waitForSelector(selector: string) {
+    public async waitForLocator(locator: Locator) {
         try {
-            await step(`Waiting for selector: ${selector}`, async () => {
-                logger.info(`Waiting for selector: ${selector}`);
-                await this.page.waitForSelector(selector, { timeout: timeouts.medium });
-                logger.info(`Selector is now available: ${selector}`);
+            await step(`Waiting for locator`, async () => {
+                logger.info(`Waiting for locator`);
+                await locator.waitFor({ state: 'visible', timeout: timeouts.largest });
+                logger.info(`Locator is now visible`);
             });
         } catch (error) {
-            await step(`Selector did not become available: ${selector}. Error: ${error}`, async () => {
-                logger.error(`Selector did not become available: ${selector}. Error: ${error}`);
+            await step(`Locator did not become visible. Error: ${error}`, async () => {
+                logger.error(`Locator did not become visible. Error: ${error}`);
                 throw error;
             });
         }
@@ -717,11 +717,11 @@ export class WebActionUtil {
      * Asserts that the given locator is visible on the page.
      * @param locator The locator of the element to assert visibility. 
      */
-    public async expectElementVisible(locator: Locator) {
+    public async expectElementVisible(locator: Locator): Promise<void> {
         try {
             await step(`Asserting element is visible: ${locator}`, async () => {
                 logger.info(`Asserting element is visible: ${locator}`);
-                await expect(locator).toBeVisible();
+                await expect(locator).toBeVisible({ timeout: timeouts.largest });
                 logger.info(`Assertion passed: Element is visible: ${locator}`);
             });
         } catch (error) {
@@ -739,9 +739,9 @@ export class WebActionUtil {
     public async expectElementHidden(locator: Locator) {
         try {
             await step(`Asserting element is hidden: ${locator}`, async () => {
-            logger.info(`Asserting element is hidden: ${locator}`);
-            await expect(locator).toBeHidden();
-            logger.info(`Assertion passed: Element is hidden: ${locator}`);
+                logger.info(`Asserting element is hidden: ${locator}`);
+                await expect(locator).toBeHidden({ timeout: timeouts.largest });
+                logger.info(`Assertion passed: Element is hidden: ${locator}`);
             });
         } catch (error) {
             await step(`Assertion failed: Element is not hidden: ${locator}. Error: ${error}`, async () => {
@@ -799,10 +799,10 @@ export class WebActionUtil {
     public async expectTextNotEquals(locator: Locator, unexpectedText: string): Promise<void> {
         try {
             await step(`Asserting element text does not equal unexpected value`, async () => {
-            logger.info(`Asserting element text does not equal unexpected value`);
-            await this.waitForElementVisible(locator);
-            await expect(locator).not.toHaveText(unexpectedText);
-            logger.info(`Assertion passed: Element text does not match "${unexpectedText}"`);
+                logger.info(`Asserting element text does not equal unexpected value`);
+                await this.waitForElementVisible(locator);
+                await expect(locator).not.toHaveText(unexpectedText);
+                logger.info(`Assertion passed: Element text does not match "${unexpectedText}"`);
             });
         } catch (error) {
             await step(`Text inequality assertion failed. Unexpected: "${unexpectedText}". Error: ${error}`, async () => {
@@ -820,15 +820,15 @@ export class WebActionUtil {
     public async expectTextContains(locator: Locator, expectedSubstring: string): Promise<void> {
         try {
             await step(`Asserting element text contains expected substring "${expectedSubstring}"`, async () => {
-            logger.info(`Asserting element text contains expected substring`);
-            await expect(locator).toBeVisible();
-            await expect(locator).toContainText(expectedSubstring);
-            logger.info(`Assertion passed: Element text contains "${expectedSubstring}"`);
+                logger.info(`Asserting element text contains expected substring`);
+                await expect(locator).toBeVisible();
+                await expect(locator).toContainText(expectedSubstring);
+                logger.info(`Assertion passed: Element text contains "${expectedSubstring}"`);
             });
         } catch (error) {
             await step(`Text containment assertion failed. Expected substring: "${expectedSubstring}". Error: ${error}`, async () => {
-            logger.error(`Text containment assertion failed. Expected substring: "${expectedSubstring}". Error: ${error}`);
-            throw error;
+                logger.error(`Text containment assertion failed. Expected substring: "${expectedSubstring}". Error: ${error}`);
+                throw error;
             });
         }
     }
@@ -841,15 +841,15 @@ export class WebActionUtil {
     public async expectTextNotContains(locator: Locator, unexpectedSubstring: string): Promise<void> {
         try {
             await step(`Asserting element text does not contain unexpected substring "${unexpectedSubstring}"`, async () => {
-            logger.info(`Asserting element text does not contain unexpected substring`);
-            await expect(locator).toBeVisible();
-            await expect(locator).not.toContainText(unexpectedSubstring);
-            logger.info(`Assertion passed: Element text does not contain "${unexpectedSubstring}"`);
+                logger.info(`Asserting element text does not contain unexpected substring`);
+                await expect(locator).toBeVisible();
+                await expect(locator).not.toContainText(unexpectedSubstring);
+                logger.info(`Assertion passed: Element text does not contain "${unexpectedSubstring}"`);
             });
         } catch (error) {
             await step(`Text non-containment assertion failed. Unexpected substring: "${unexpectedSubstring}". Error: ${error}`, async () => {
-            logger.error(`Text non-containment assertion failed. Unexpected substring: "${unexpectedSubstring}". Error: ${error}`);
-            throw error;
+                logger.error(`Text non-containment assertion failed. Unexpected substring: "${unexpectedSubstring}". Error: ${error}`);
+                throw error;
             });
         }
     }

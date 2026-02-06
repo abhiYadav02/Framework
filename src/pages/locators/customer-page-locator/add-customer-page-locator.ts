@@ -1,5 +1,5 @@
 import { Locator, Page } from "@playwright/test";
-import { locatorUtils } from "../../utils/LocatorUtils";
+import { locatorUtils } from "../../../utils/LocatorUtils";
 
 /**
  * Locators for the Add Customer page.
@@ -46,7 +46,7 @@ export class AddCustomerPageLocators {
     public readonly saveButton: Locator;
     public readonly cancelButton: Locator;
     public readonly primaryContactRequiredError: Locator;
-
+    public readonly dataSavedSuccessfullyMessage: Locator;
 
     /**
      * Initializes locators for the Add Customer page.
@@ -94,5 +94,6 @@ export class AddCustomerPageLocators {
         this.saveButton = locatorUtils.getLocator(page, '//button[@type="submit"]');
         this.cancelButton = locatorUtils.getLocator(page, '//button[@type="button" and contains(text(),"Cancel")]');
         this.primaryContactRequiredError = locatorUtils.getLocator(page, '//div[text()="Error"]/following-sibling::div[text()="Primary contact is required"]');
+        this.dataSavedSuccessfullyMessage = locatorUtils.getLocator(page, '//div[text()="Success"]/following-sibling::div[text()="Data saved successfully"]');
     }
 }

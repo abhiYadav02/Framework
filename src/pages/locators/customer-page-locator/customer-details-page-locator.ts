@@ -1,0 +1,21 @@
+import { Locator, Page } from "@playwright/test";
+import { locatorUtils } from "../../../utils/LocatorUtils";
+
+/**
+ * Locators for the Customer Details page.
+ */
+export class CustomerDetailsPageLocators {
+    public readonly newWorkOrderButton: Locator;
+    public readonly displayNameTitle: (displayTitle: string) => Locator;
+    public readonly addressSpan: Locator;
+
+    /**
+     * Initializes locators for the Customer Details page.
+     * @param page The Playwright Page object.
+     */
+    constructor(page: Page) {
+        this.newWorkOrderButton = locatorUtils.getLocator(page, '//button[contains(text(),"New Work Order")]');
+        this.displayNameTitle = (displayTitle: string) => locatorUtils.getLocator(page, `//div[contains(@class,"customer-address")]/descendant::h3[contains(text(),"${displayTitle}")]`);
+        this.addressSpan = locatorUtils.getLocator(page, '//div[contains(@class,"pointer address")]/descendant::span');
+    }
+}
