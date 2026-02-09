@@ -57,9 +57,34 @@ export class CommonPageAction {
   }
 
   /**
+   * Clicks a label element identified by its text.
+   * @param labelText The text of the label to click.
+   */
+  public async clickLabelByText(labelText: string): Promise<void> {
+    const locator = this.locators.labelLocator(labelText);
+    await this.actions.click(locator);
+  }
+
+  /**
    * Clicks the back button on the page.
    */
   public async backButtonClick(): Promise<void> {
     await this.actions.click(this.locators.backButton);
+  }
+
+  /**
+   * Clicks the confirmation "Yes" button in a confirmation dialog.
+   * This is a common action that can be used across different pages when confirming an action.
+   */
+  public async clickConfirmationYesButton(): Promise<void> {
+    await this.actions.click(this.locators.confirmationYesButton);
+  }
+
+  /**
+   * Clicks the edit button on the page. This is commonly used on details pages to switch to edit mode.
+    * It is added here in the common page action since it can be used across multiple pages that have an edit button with the same locator.
+   */
+  public async clickEditButton(): Promise<void> {
+    await this.actions.click(this.locators.editButton);
   }
 }

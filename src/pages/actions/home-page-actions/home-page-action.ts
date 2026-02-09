@@ -45,5 +45,6 @@ export class HomePageActions {
     public async performLogout(): Promise<void> {
         await this.actions.click(this.locators.web_user_block);
         await this.actions.click(this.locators.logout);
+        await this.commonPageAction.clickConfirmationYesButton();
     }
 }

@@ -8,6 +8,9 @@ export class CommonPageLocator {
     public readonly divTextLocator: (divText: string) => Locator;
     public readonly spanTextLocator: (spanText: string) => Locator;
     public readonly backButton: Locator;
+    public readonly labelLocator: (labelText: string) => Locator;
+    public readonly confirmationYesButton: Locator;
+    public readonly editButton: Locator;
 
     constructor(page: Page) {
         this.titleLocator = (title: string) => locatorUtils.getElementByTitle(page, title);
@@ -16,5 +19,8 @@ export class CommonPageLocator {
         this.divTextLocator = (divText: string) => locatorUtils.getLocator(page, `//div[text()="${divText}"]`);
         this.spanTextLocator = (spanText: string) => locatorUtils.getLocator(page, `//span[text()="${spanText}"]`);
         this.backButton = locatorUtils.getLocator(page, '//a[contains(text(),"Back")]');
+        this.labelLocator = (labelText: string) => locatorUtils.getLocator(page, `//label[text()="${labelText}"]`);
+        this.confirmationYesButton = locatorUtils.getLocator(page, '//button/child::span[text()="Yes"]');
+        this.editButton = locatorUtils.getLocator(page, '//button[contains(@class,"edit-cstr-btn")]');
     }
 }

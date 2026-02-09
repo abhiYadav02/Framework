@@ -15,7 +15,7 @@ export class CustomerDetailsPageLocators {
      */
     constructor(page: Page) {
         this.newWorkOrderButton = locatorUtils.getLocator(page, '//button[contains(text(),"New Work Order")]');
-        this.displayNameTitle = (displayTitle: string) => locatorUtils.getLocator(page, `//div[contains(@class,"customer-address")]/descendant::h3[contains(text(),"${displayTitle}")]`);
+        this.displayNameTitle = (displayTitle: string) => locatorUtils.getLocator(page, `//div[contains(@class,"customer-profile")]/preceding::span[contains(normalize-space(),"${displayTitle}")]`);
         this.addressSpan = locatorUtils.getLocator(page, '//div[contains(@class,"pointer address")]/descendant::span');
     }
 }

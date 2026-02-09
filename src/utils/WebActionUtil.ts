@@ -133,6 +133,28 @@ export class WebActionUtil {
     }
 
     /**
+     * Waits for the given locator to be enabled and clickable on the page.
+     * @param locator The locator of the element to wait for.
+     */
+    public async waitForElementClickable(locator: Locator) {
+        try {
+            await step(`Wait for element to be clickable: ${locator}`, async () => {
+                logger.info(`Waiting for element to be clickable: ${locator}`);
+                await locator.waitFor({ state: 'visible', timeout: timeouts.large });
+                await expect(locator).toBeEnabled({ timeout: timeouts.large });
+                await locator.waitFor({ state: 'attached', timeout: timeouts.large });
+                logger.info(`Element is now clickable: ${locator}`);
+            });
+        } catch (error) {
+            await step(`Element did not become clickable: ${locator}. Error: ${error}`, async () => {
+                logger.error(`Element did not become clickable: ${locator}. Error: ${error}`);
+                throw error;
+            });
+        }
+    }
+
+
+    /**
      * Waits for the given locator to be hidden on the page.
      * @param locator The locator of the element to wait for. 
      */
@@ -296,6 +318,26 @@ export class WebActionUtil {
         } catch (error) {
             await step(`Failed to type into element: ${locator}. Error: ${error}`, async () => {
                 logger.error(`Failed to type into element: ${locator}. Error: ${error}`);
+                throw error;
+            });
+        }
+    }
+
+    /**
+     * Clears any existing text and types new text into the given locator.
+     * @param locator The locator of the element to clear and type into.
+     */
+    public async clearInput(locator: Locator) {
+        try {
+            await step(`Clearing input element: ${locator}`, async () => {
+                logger.info(`Attempting to clear input element: ${locator}`);
+                await this.waitForElementVisible(locator);
+                await locator.fill('');
+                logger.info(`Successfully cleared input element: ${locator}`);
+            });
+        } catch (error) {
+            await step(`Failed to clear input element: ${locator}. Error: ${error}`, async () => {
+                logger.error(`Failed to clear input element: ${locator}. Error: ${error}`);
                 throw error;
             });
         }
@@ -746,6 +788,44 @@ export class WebActionUtil {
         } catch (error) {
             await step(`Assertion failed: Element is not hidden: ${locator}. Error: ${error}`, async () => {
                 logger.error(`Assertion failed: Element is not hidden: ${locator}. Error: ${error}`);
+                throw error;
+            });
+        }
+    }
+
+    /**
+     * Asserts that the given checkbox or radio button is checked.
+     * @param locator The locator of the checkbox/radio element.
+     */
+    public async expectToBeChecked(locator: Locator): Promise<void> {
+        try {
+            await step(`Asserting element is checked: ${locator}`, async () => {
+                logger.info(`Asserting element is checked: ${locator}`);
+                await expect(locator).toBeChecked();
+                logger.info(`Assertion passed: Element is checked: ${locator}`);
+            });
+        } catch (error) {
+            await step(`Assertion failed: Element is not checked: ${locator}. Error: ${error}`, async () => {
+                logger.error(`Assertion failed: Element is not checked: ${locator}. Error: ${error}`);
+                throw error;
+            });
+        }
+    }
+
+    /**
+     * Asserts that the given checkbox or radio button is not checked.
+     * @param locator The locator of the checkbox/radio element.
+     */
+    public async expectedNotToBeChecked(locator: Locator): Promise<void> {
+        try {
+            await step(`Asserting element is not checked: ${locator}`, async () => {
+                logger.info(`Asserting element is not checked: ${locator}`);
+                await expect(locator).not.toBeChecked();
+                logger.info(`Assertion passed: Element is not checked: ${locator}`);
+            });
+        } catch (error) {
+            await step(`Assertion failed: Element is checked: ${locator}. Error: ${error}`, async () => {
+                logger.error(`Assertion failed: Element is checked: ${locator}. Error: ${error}`);
                 throw error;
             });
         }

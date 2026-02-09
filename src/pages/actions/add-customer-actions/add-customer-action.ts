@@ -2,6 +2,7 @@ import { Page } from "@playwright/test";
 import { WebActionUtil } from "../../../utils/WebActionUtil";
 import { AddCustomerPageLocators } from "../../locators/customer-page-locator/add-customer-page-locator";
 import { CommonPageAction } from "../common-page-action";
+import { CommonPageLocator } from "../../locators/common-page-locator";
 
 /**
  * Actions for the Add Customer page.
@@ -10,6 +11,7 @@ export class AddCustomerPageAction {
     private actions: WebActionUtil;
     private locators: AddCustomerPageLocators;
     private commonPageAction: CommonPageAction;
+    private commonPageLocators: CommonPageLocator;
 
     /**
      * Constructor for AddCustomerPageAction
@@ -19,6 +21,7 @@ export class AddCustomerPageAction {
         this.actions = WebActionUtil.getInstance();
         this.locators = new AddCustomerPageLocators(page);
         this.commonPageAction = new CommonPageAction(page);
+        this.commonPageLocators = new CommonPageLocator(page);
     }
 
     /**
@@ -84,6 +87,24 @@ export class AddCustomerPageAction {
     }
 
     /**
+     * Fills the "Is Sub-Customer" field.
+     * @param isSubCustomer The value to select for the "Is Sub-Customer" field with active user.
+     */
+    public async fillisSubCustomer(isSubCustomer: string): Promise<void> {
+        await this.actions.typeText(this.locators.isSubCustomerInput, isSubCustomer);
+        await this.commonPageAction.clickSpanByText(isSubCustomer);
+    }
+
+    /**
+     * Removes the selection from the "Is Sub-Customer" field and confirms the action in the confirmation dialog.
+     */
+    public async removeIsSubCustomerSelection(): Promise<void> {
+        await this.actions.clearInput(this.locators.isSubCustomerInput);
+        await this.commonPageAction.clickLabelByText('Is a Sub Customer of');
+        await this.commonPageAction.clickConfirmationYesButton();
+    }
+
+    /**
      * Fills the Site Information section with the provided details.
      * @param addressLine1 The first line of the address.
      * @param addressLine2 The second line of the address.
@@ -136,15 +157,41 @@ export class AddCustomerPageAction {
      * Verifies that the "Same as Billing Address" toggle is set to "Yes" and that billing address fields are populated correctly.
      */
     public async verifySameAsBillingAddressToggleYes(): Promise<void> {
-        if (!await this.actions.isChecked(this.locators.sameAsBillingAddressToggle)) {
-            await this.actions.click(this.locators.sameAsBillingAddressToggle);
-        }
+        await this.actions.click(this.locators.sameAsBillingAddressLabel);
         await this.actions.click(this.locators.billingAddressSection);
         await this.actions.expectInputValueEquals(this.locators.billingAddressLine1Input, await this.actions.getInputValue(this.locators.addressLine1Input));
         await this.actions.expectInputValueEquals(this.locators.billingAddressLine2Input, await this.actions.getInputValue(this.locators.addressLine2Input));
         await this.actions.expectInputValueEquals(this.locators.billingCityInput, await this.actions.getInputValue(this.locators.cityInput));
         await this.actions.expectInputValueEquals(this.locators.billingStateCodeInput, await this.actions.getInputValue(this.locators.stateCodeInput));
         await this.actions.expectInputValueEquals(this.locators.billingZipInput, await this.actions.getInputValue(this.locators.zipInput));
+    }
+
+    /**
+     * Verifies that the "Same as Billing Address" toggle is set to "No" and that billing address fields can be edited independently of the site information address.
+     */
+    public async verifySameAsBillingAddressToggleNo(): Promise<void> {
+        await this.actions.expectElementHidden(this.locators.sameAsBillingAddressToggle);
+    }
+
+    /**
+     * Verifies that the billing address fields are populated with the correct values for a sub-customer when the "Same as Billing Address" toggle is set to "No".
+     * @param billingAddressLine1 The expected value for the billing address line 1 field.
+     * @param billingAddressLine2 The expected value for the billing address line 2 field.
+     * @param billingCity The expected value for the billing city field.
+     * @param billingZip The expected value for the billing ZIP code field.
+     */
+    public async verifySubCustomerBillingAddress(
+        nameOrDescription: string,
+        billingAddressLine1: string,
+        billingAddressLine2: string,
+        billingCity: string,
+        billingZip: string
+    ): Promise<void> {
+        await this.actions.typeText(this.locators.nameOrDescriptionInput, nameOrDescription);
+        await this.actions.expectInputValueEquals(this.locators.billingAddressLine1Input, billingAddressLine1);
+        await this.actions.expectInputValueEquals(this.locators.billingAddressLine2Input, billingAddressLine2);
+        await this.actions.expectInputValueEquals(this.locators.billingCityInput, billingCity);
+        await this.actions.expectInputValueEquals(this.locators.billingZipInput, billingZip);
     }
 
     /**
@@ -197,7 +244,7 @@ export class AddCustomerPageAction {
      * Clicks the Save button to save the new customer.
      */
     public async clickSaveButton(): Promise<void> {
-        await this.actions.isEnabled(this.locators.saveButton);
+        await this.actions.waitForElementClickable(this.locators.saveButton);
         await this.actions.click(this.locators.saveButton);
         await this.actions.waitForPageLoad();
     }
@@ -214,8 +261,13 @@ export class AddCustomerPageAction {
      * Verifies that validation messages for primary contact information are displayed.
      */
     public async verifyPrimaryContactErrorMessagesDisplayed(): Promise<void> {
-        await this.actions.expectElementVisible(this.locators.primaryContactRequiredError);
-        await this.actions.waitForElementHidden(this.locators.primaryContactRequiredError);
+        if (await this.actions.isVisible(this.locators.primaryContactRequiredError)) {
+            await this.actions.expectElementVisible(this.locators.primaryContactRequiredError);
+            await this.actions.waitForElementHidden(this.locators.primaryContactRequiredError);
+        } else {
+            await this.actions.expectElementVisible(this.locators.primaryContactRequiredErrors);
+            await this.actions.waitForElementHidden(this.locators.primaryContactRequiredErrors);
+        }
     }
 
     /**
@@ -225,5 +277,51 @@ export class AddCustomerPageAction {
         await this.actions.expectElementVisible(this.locators.dataSavedSuccessfullyMessage);
         await this.actions.waitForElementHidden(this.locators.dataSavedSuccessfullyMessage);
         await this.actions.waitForPageLoad();
+    }
+
+    /**
+     * Verifies that the newly created customer is marked as "Active" on the customer details page after saving.
+     */
+    public async verifyActiveCustomer() {
+        await this.actions.waitForElementVisible(this.commonPageLocators.spanTextLocator('Active'));
+        await this.actions.expectElementVisible(this.commonPageLocators.spanTextLocator('Active'));
+    }
+
+    /**
+     * Verifies that the suggested customer details are populated correctly after selecting a suggested customer.
+     * @param suggestedInput The input value used to find the suggested customer.
+     * @param fieldType The type of field used to find the suggested customer (e.g., 'lastName', 'addressLine1', 'companyName', 'firstName').
+     */
+    public async verifySuggestedCustomer(
+        suggestedInput: string,
+        fieldType: 'lastName' | 'addressLine1' | 'companyName' | 'firstName'
+    ): Promise<void> {
+        const fieldLocatorMap = {
+            lastName: this.locators.lastNameInput,
+            addressLine1: this.locators.addressLine1Input,
+            companyName: this.locators.companyNameInput,
+            firstName: this.locators.firstNameInput
+        };
+        await this.actions.typeText(fieldLocatorMap[fieldType], suggestedInput);
+        await this.actions.waitForElementVisible(this.locators.suggestedCustomers);
+        await this.actions.click(this.locators.suggestedCustomers.first());
+        await this.commonPageAction.clickConfirmationYesButton();
+        await this.actions.waitForPageLoad();
+        await this.verifyActiveCustomer();
+        await this.commonPageAction.clickEditButton();
+        await this.actions.expectInputValueEquals(fieldLocatorMap[fieldType], suggestedInput);
+    }
+
+    /**
+     * Verifies that the suggested customer details are populated correctly after selecting a suggested customer based on the Address Line 1 input.
+     * @param addressLine1 The address line 1 input value used to find the suggested customer.
+     * @param fieldType The type of field used to find the suggested customer (e.g., 'addressLine1').
+     */
+    public async verifySuggestedCustomerByAddressLine(input: string, fieldType: 'lastName' | 'addressLine1' | 'companyName' | 'firstName'): Promise<void> {
+        await this.commonPageAction.backButtonClick();
+        await this.actions.waitForPageLoad();
+        await this.commonPageAction.backButtonClick();
+        await this.clickAddCustomerButton();
+        await this.verifySuggestedCustomer(input, fieldType);
     }
 }

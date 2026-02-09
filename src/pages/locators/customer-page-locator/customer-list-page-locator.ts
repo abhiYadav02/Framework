@@ -13,7 +13,7 @@ export class CustomerListPageLocators {
      * @param page The Playwright Page object.
      */
     constructor(page: Page) {
-        this.customerRowByName = (customerName: string) => locatorUtils.getLocator(page, `//tr/descendant::td/descendant::a/child::span[text()="${customerName}"]`);
+        this.customerRowByName = (customerName: string) => locatorUtils.getLocator(page, `//tr//a[contains(@class,"customer-name")]//span[normalize-space()='${customerName}']`);
         this.searchInput = locatorUtils.getLocator(page, 'input[placeholder="Search By Name, Address"]');
     }
 }

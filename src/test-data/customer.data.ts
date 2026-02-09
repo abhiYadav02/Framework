@@ -10,7 +10,8 @@ export interface CustomerData {
   addressLine1?: string;
   addressLine2?: string;
   city?: string;
-  state?: string;
+  stateCode?: string;
+  stateName?: string;
   zipCode?: string;
 }
 
@@ -30,7 +31,8 @@ export function createCustomerData(
     addressLine1: FakerUtil.getAddressLine1(),
     addressLine2: FakerUtil.getAddressLine2(),
     city: FakerUtil.getCity(),
-    state: FakerUtil.getStateCode(),
+    stateCode: FakerUtil.getStateCode(),
+    stateName: FakerUtil.getStateName(),
     zipCode: FakerUtil.getZipCode(),
     ...overrides,
   };

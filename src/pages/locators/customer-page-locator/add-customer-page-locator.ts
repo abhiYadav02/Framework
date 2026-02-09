@@ -24,6 +24,7 @@ export class AddCustomerPageLocators {
     public readonly laborRateTypeInput: Locator;
     public readonly salesRepInput: Locator;
     public readonly sameAsBillingAddressToggle: Locator;
+    public readonly sameAsBillingAddressLabel: Locator;
     public readonly billingAddressSection: Locator;
     public readonly billingAddressLine1Input: Locator;
     public readonly billingAddressLine2Input: Locator;
@@ -46,7 +47,9 @@ export class AddCustomerPageLocators {
     public readonly saveButton: Locator;
     public readonly cancelButton: Locator;
     public readonly primaryContactRequiredError: Locator;
+    public readonly primaryContactRequiredErrors: Locator;
     public readonly dataSavedSuccessfullyMessage: Locator;
+    public readonly suggestedCustomers: Locator;
 
     /**
      * Initializes locators for the Add Customer page.
@@ -72,6 +75,7 @@ export class AddCustomerPageLocators {
         this.laborRateTypeInput = locatorUtils.getLocator(page, "//label[contains(text(),'Labor Rate Type')]/parent::*//input");
         this.salesRepInput = locatorUtils.getLocator(page, "//label[contains(text(),'Sales Rep')]/parent::*//input");
         this.sameAsBillingAddressToggle = locatorUtils.getLocator(page, '//input[@formcontrolname="same_as_billing_address" and @id="myonoffswitch2"]');
+        this.sameAsBillingAddressLabel = locatorUtils.getLocator(page, '//input[@formcontrolname="same_as_billing_address" and @id="myonoffswitch2"]/following::label[@class="onoffswitch-label"]');
         this.billingAddressSection = locatorUtils.getLocator(page, '//div[contains(text(),"Billing Address")]');
         this.billingAddressLine1Input = locatorUtils.getLocator(page, '//div[contains(text(),"Billing Address")]/following::input[@placeholder="Address Line 1"]');
         this.billingAddressLine2Input = locatorUtils.getLocator(page, '//div[contains(text(),"Billing Address")]/following::input[@placeholder="Address Line 2"]');
@@ -94,6 +98,8 @@ export class AddCustomerPageLocators {
         this.saveButton = locatorUtils.getLocator(page, '//button[@type="submit"]');
         this.cancelButton = locatorUtils.getLocator(page, '//button[@type="button" and contains(text(),"Cancel")]');
         this.primaryContactRequiredError = locatorUtils.getLocator(page, '//div[text()="Error"]/following-sibling::div[text()="Primary contact is required"]');
+        this.primaryContactRequiredErrors = locatorUtils.getLocator(page, `(//div[text()='Error'])[last()]`);
         this.dataSavedSuccessfullyMessage = locatorUtils.getLocator(page, '//div[text()="Success"]/following-sibling::div[text()="Data saved successfully"]');
+        this.suggestedCustomers = locatorUtils.getLocator(page, '//h1[text()="Suggested Customers"]/following::div/child::div[contains(@class,"suggested-customer")]');
     }
 }

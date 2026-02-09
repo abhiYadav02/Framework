@@ -127,7 +127,16 @@ export class FakerUtil {
      * @returns A fake US state code (e.g., "CA", "NY").
      */
     public static getStateCode(): string {
-        const state = faker.location.state();
+        const state = faker.location.state({ abbreviated: true });
+        return state;
+    }
+
+    /**
+     * Generates a random US state name.
+     * @returns A fake US state name (e.g., "California", "New York").
+     */
+    public static getStateName(): string {
+        const state = faker.location.state({ abbreviated: false });
         return state;
     }
 
