@@ -8,7 +8,7 @@ import { CustomerJsonStore } from "../../../src/test-data/CustomerJsonStore";
 let testData: Record<string, any>[];
 let customerData: CustomerData;
 
-test('Add Customer Flow', async ({ loginPage, homePage, addCustomerPage, customerDetailsPage, customerListPage }) => {
+test('Add Customer Flow - 1', async ({ loginPage, homePage, addCustomerPage, customerDetailsPage, customerListPage }) => {
 
     customerData = createCustomerData();
     testData = await readExcelFile('src/test-data/Add Customer Data.xlsx', 'Add Customer');
@@ -110,18 +110,83 @@ test('Add Customer Flow', async ({ loginPage, homePage, addCustomerPage, custome
     });
 });
 
-test('TC-012 - Verify customer suggestions on Last Name and Address Line 1 input', async ({ loginPage, homePage, addCustomerPage }) => {
+test('Add Customer Flow -2', async ({ loginPage, homePage, addCustomerPage, customerListPage }) => {
 
     const customer = CustomerJsonStore.getLatestCustomer();
 
-    await loginPage.navigateToLoginPage();
-    await loginPage.performLogin(ConfigUtil.getEnvVar('USER'), ConfigUtil.getEnvVar('PASSWORD'));
-    await loginPage.verifyErrorMessageDisplayed();
-    await homePage.verifyHomePageLoaded();
-    await homePage.navigateToCustomersSection();
-    await addCustomerPage.verifyCustomersPageLoaded();
-    await addCustomerPage.clickAddCustomerButton();
-    await addCustomerPage.verifySuggestedCustomer(customer.lastName!, 'lastName');
-    await addCustomerPage.verifySuggestedCustomerByAddressLine(customer.addressLine1!, 'addressLine1');
+    await test.step('TC-012 - Verify Print and Export functionality', async () => {
+        await loginPage.navigateToLoginPage();
+        await loginPage.performLogin(ConfigUtil.getEnvVar('USER'), ConfigUtil.getEnvVar('PASSWORD'));
+        await loginPage.verifyErrorMessageDisplayed();
+        await homePage.verifyHomePageLoaded();
+        await homePage.navigateToCustomersSection();
+        await addCustomerPage.verifyCustomersPageLoaded();
+        await customerListPage.verifyPrintFunctionality();
+        await customerListPage.verifyExportFunctionality();
+    });
+
+    await test.step('TC-013 - Verify customer suggestions on Last Name and Address Line 1 input', async () => {
+        await addCustomerPage.clickAddCustomerButton();
+        await addCustomerPage.verifySuggestedCustomer(customer.lastName!, 'lastName');
+        await addCustomerPage.verifySuggestedCustomerByAddressLine(customer.addressLine1!, 'addressLine1');
+    });
 });
 
+test('Add Customer Flow -3', async ({ loginPage, homePage, addCustomerPage, customerDetailsPage, workorderPage }) => {
+
+    customerData = createCustomerData();
+    testData = await readExcelFile('src/test-data/Add Customer Data.xlsx', 'Add Customer');
+
+    await test.step('TC-014 - Verify that “PO Number” is mandatory for work order creation when “Purchase Order Required” is set to “Yes”',
+        async () => {
+            await loginPage.navigateToLoginPage();
+            await loginPage.performLogin(ConfigUtil.getEnvVar('USER'), ConfigUtil.getEnvVar('PASSWORD'));
+            await loginPage.verifyErrorMessageDisplayed();
+            await homePage.verifyHomePageLoaded();
+            await homePage.navigateToCustomersSection();
+            await addCustomerPage.verifyCustomersPageLoaded();
+            await addCustomerPage.clickAddCustomerButton();
+            await addCustomerPage.fillFirstAndLastName(customerData.firstName!, customerData.lastName!);
+            await addCustomerPage.fillCompanyName(customerData.companyName!);
+            await addCustomerPage.fillCustomerType(testData[0]["Customer_Type"]);
+            await addCustomerPage.fillSiteInformationSection(
+                customerData.addressLine1!,
+                customerData.addressLine2!,
+                customerData.city!,
+                customerData.stateName!,
+                customerData.zipCode!,
+                testData[0]["Zone"],
+                FakerUtil.getSiteNote(),
+                testData[0]["Lead_Source"],
+                testData[0]["Tax_Group"],
+                testData[0]["Markup"],
+                testData[0]["Labor_Rate_Type"],
+                testData[0]["Sales_Rep"]
+            );
+            await addCustomerPage.clickOnPurchaseOrderRequiredToggle();
+            await addCustomerPage.checkContactTypeOptions();
+            await addCustomerPage.fillPrimaryContactInformation(
+                FakerUtil.getNameOrDescription(),
+                customerData.mobileNumber!,
+                customerData.phoneNumber!,
+                customerData.email!
+            );
+            await addCustomerPage.clickSaveButton();
+            await addCustomerPage.verifyDataSavedSuccessfullyMessageDisplayed();
+            await customerDetailsPage.verifyCustomerDetailsPageLoaded(customerData.addressLine1!);
+            await customerDetailsPage.clickNewWorkOrderButton();
+            await workorderPage.verifyMandatoryPONumber();
+        });
+
+    await test.step('TC-015 - Verify that an inactive customer cannot view the link to create a Work Order', async () => {
+
+        await workorderPage.goBackToCustomerDetailsPage();
+        await customerDetailsPage.toggleCustomerActiveStatus();
+        await addCustomerPage.clickSaveButton();
+        await addCustomerPage.verifyDataSavedSuccessfullyMessageDisplayed();
+        await customerDetailsPage.waitForCustomerDetailsPageLoad();
+        await customerDetailsPage.verifyWorkOrderButtonDisabled(customerData.companyName!);
+        await customerDetailsPage.revertCustomerActiveStatus();
+        await addCustomerPage.clickSaveButton();
+    });
+});

@@ -324,4 +324,11 @@ export class AddCustomerPageAction {
         await this.clickAddCustomerButton();
         await this.verifySuggestedCustomer(input, fieldType);
     }
+
+    /**
+     * Clicks the "Purchase Order Required" toggle to change its state.
+     */
+    public async clickOnPurchaseOrderRequiredToggle(): Promise<void> {
+        await this.actions.click(this.locators.purchaseOrderRequiredToggle);
+    }
 }

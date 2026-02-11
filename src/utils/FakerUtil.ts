@@ -142,11 +142,17 @@ export class FakerUtil {
 
     /**
      * Generates a random company name.
-     * @returns A fake company name.
+     * @returns A fake company name.(eg: "Acme Corporation")
      */
     public static getCompanyName(): string {
-        const companyName = faker.company.name();
-        return companyName;
+        const name = faker.company.name();
+        const safeName = name
+            .replace(/,/g, '')
+            .replace(/'/g, '')
+            .replace(/\band\b/gi, '')
+            .replace(/\s+/g, ' ')
+            .trim();
+        return safeName;
     }
 
     /**

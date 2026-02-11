@@ -121,7 +121,7 @@ export class WebActionUtil {
         try {
             await step(`Wait for element to be visible: ${locator}`, async () => {
                 logger.info(`Waiting for element to be visible: ${locator}`);
-                await locator.waitFor({ state: 'visible', timeout: timeouts.large });
+                await locator.waitFor({ state: 'visible', timeout: timeouts.largest });
                 logger.info(`Element is now visible: ${locator}`);
             });
         } catch (error) {
@@ -914,6 +914,45 @@ export class WebActionUtil {
     }
 
     /**
+     * Asserts that an array or string contains the expected value.
+     * @param actual The array or string to check.
+     * @param expected The expected value to find.
+     */
+    public async expectToContain(actual: any[] | string, expected: any): Promise<void> {
+        try {
+            await step(`Asserting that value contains expected item`, async () => {
+                logger.info(`Asserting that value contains expected item`);
+                expect(actual).toContain(expected);
+                logger.info(`Assertion passed: Value contains "${expected}"`);
+            });
+        } catch (error) {
+            await step(`Containment assertion failed. Expected to find: "${expected}". Error: ${error}`, async () => {
+                logger.error(`Containment assertion failed. Expected to find: "${expected}". Error: ${error}`);
+                throw error;
+            });
+        }
+    }
+
+    /**
+     * Asserts that a value is not null or undefined.
+     * @param value The value to check.
+     */
+    public async expectNotToBeNull(value: any): Promise<void> {
+        try {
+            await step(`Asserting value is not null or undefined`, async () => {
+                logger.info(`Asserting value is not null or undefined`);
+                expect(value).not.toBeNull();
+                logger.info(`Assertion passed: Value is not null`);
+            });
+        } catch (error) {
+            await step(`Null check assertion failed. Error: ${error}`, async () => {
+                logger.error(`Null check assertion failed. Error: ${error}`);
+                throw error;
+            });
+        }
+    }
+
+    /**
      * Asserts that the text of the given locator does not contain the unexpected substring.
      * @param locator The locator of the element.
      * @param unexpectedSubstring The unexpected substring.
@@ -949,6 +988,45 @@ export class WebActionUtil {
         } catch (error) {
             await step(`URL equality assertion failed. Expected URL: "${expectedUrl}". Error: ${error}`, async () => {
                 logger.error(`URL equality assertion failed. Expected URL: "${expectedUrl}". Error: ${error}`);
+                throw error;
+            });
+        }
+    }
+
+    /**
+     * Asserts that a string matches a regular expression pattern.
+     * @param actual The actual string to test.
+     * @param pattern The regular expression pattern to match against.
+     */
+    public async expectToMatch(actual: string, pattern: RegExp): Promise<void> {
+        try {
+            await step(`Asserting value matches pattern ${pattern}`, async () => {
+                logger.info(`Asserting value matches pattern ${pattern}`);
+                expect(actual).toMatch(pattern);
+                logger.info(`Assertion passed: Value "${actual}" matches pattern ${pattern}`);
+            });
+        } catch (error) {
+            await step(`Pattern match assertion failed. Actual: "${actual}", Pattern: ${pattern}. Error: ${error}`, async () => {
+                logger.error(`Pattern match assertion failed. Actual: "${actual}", Pattern: ${pattern}. Error: ${error}`);
+                throw error;
+            });
+        }
+    }
+
+    /**
+     * Asserts that a value is truthy.
+     * @param value The value to check for truthiness.
+     */
+    public async expectToBeTruthy(value: any): Promise<void> {
+        try {
+            await step(`Asserting value is truthy`, async () => {
+                logger.info(`Asserting value is truthy`);
+                expect(value).toBeTruthy();
+                logger.info(`Assertion passed: Value is truthy`);
+            });
+        } catch (error) {
+            await step(`Truthy assertion failed. Value: "${value}". Error: ${error}`, async () => {
+                logger.error(`Truthy assertion failed. Value: "${value}". Error: ${error}`);
                 throw error;
             });
         }

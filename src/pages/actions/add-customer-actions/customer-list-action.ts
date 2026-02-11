@@ -1,8 +1,10 @@
 import { Page } from "@playwright/test";
+import os from 'os';
+import path from 'path';
+import fs from 'fs';
 import { WebActionUtil } from "../../../utils/WebActionUtil";
 import { CustomerListPageLocators } from "../../locators/customer-page-locator/customer-list-page-locator";
 import { CommonPageAction } from "../common-page-action";
-
 /**
  * Actions for the Customer List page, including interactions and verifications related to the customer list.
  */
@@ -57,5 +59,38 @@ export class CustomerListPageAction {
         await this.searchCustomer(customerName);
         const customerLocator = this.locators.customerRowByName(customerName);
         await this.actions.expectElementVisible(customerLocator);
+    }
+
+    /**
+     * Verifies that the Export functionality works correctly by initiating a download and checking the downloaded file's name and existence in the Downloads folder.
+     */
+    public async verifyExportFunctionality(): Promise<void> {
+        const page = this.actions.page;
+        const [download] = await Promise.all([
+            page.waitForEvent('download'),
+            this.actions.click(this.locators.exportButton)
+        ]);
+        const fileName = download.suggestedFilename();
+        await this.actions.expectToMatch(fileName, /\.xlsx$/);
+        const downloadPath = path.join(os.homedir(), 'Downloads', fileName);
+        await download.saveAs(downloadPath);
+        const failure = await download.failure();
+        if (failure) throw new Error(`Download failed: ${failure}`);
+        await this.actions.expectToBeTruthy(fs.existsSync(downloadPath));
+    }
+
+    /**
+     * Verifies that the Print functionality works correctly by opening the print dialog in a new window and then closing it after verifying it has loaded.
+     */
+    public async verifyPrintFunctionality(): Promise<void> {
+        const page = this.actions.page;
+        const [newPage] = await Promise.all([
+            page.waitForEvent('popup'),
+            this.actions.click(this.locators.printButton1),
+            this.actions.waitForElementVisible(this.locators.printButton2),
+            this.actions.click(this.locators.printButton2)
+        ]);
+        await newPage.waitForLoadState();
+        await newPage.close();
     }
 }

@@ -24,6 +24,7 @@ export class AddCustomerPageLocators {
     public readonly laborRateTypeInput: Locator;
     public readonly salesRepInput: Locator;
     public readonly sameAsBillingAddressToggle: Locator;
+    public readonly purchaseOrderRequiredToggle: Locator;
     public readonly sameAsBillingAddressLabel: Locator;
     public readonly billingAddressSection: Locator;
     public readonly billingAddressLine1Input: Locator;
@@ -74,6 +75,7 @@ export class AddCustomerPageLocators {
         this.markupInput = locatorUtils.getLocator(page, "//label[contains(text(),'Markup')]/parent::*//input");
         this.laborRateTypeInput = locatorUtils.getLocator(page, "//label[contains(text(),'Labor Rate Type')]/parent::*//input");
         this.salesRepInput = locatorUtils.getLocator(page, "//label[contains(text(),'Sales Rep')]/parent::*//input");
+        this.purchaseOrderRequiredToggle = locatorUtils.getLocator(page, '//input[@formcontrolname="is_po" and @id="myonoffswitch1"]/following-sibling::label');
         this.sameAsBillingAddressToggle = locatorUtils.getLocator(page, '//input[@formcontrolname="same_as_billing_address" and @id="myonoffswitch2"]');
         this.sameAsBillingAddressLabel = locatorUtils.getLocator(page, '//input[@formcontrolname="same_as_billing_address" and @id="myonoffswitch2"]/following::label[@class="onoffswitch-label"]');
         this.billingAddressSection = locatorUtils.getLocator(page, '//div[contains(text(),"Billing Address")]');

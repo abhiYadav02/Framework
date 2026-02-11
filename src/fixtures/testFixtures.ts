@@ -9,6 +9,7 @@ import { CommonPageAction } from '../pages/actions/common-page-action';
 import { AddCustomerPageAction } from '../pages/actions/add-customer-actions/add-customer-action';
 import { CustomerDetailsPageAction } from '../pages/actions/add-customer-actions/customer-details-action';
 import { CustomerListPageAction } from '../pages/actions/add-customer-actions/customer-list-action';
+import { WorkorderPageAction } from '../pages/actions/workorder-page-action';
 
 /**
  * Custom test fixtures
@@ -21,6 +22,7 @@ type MyFixtures = {
   addCustomerPage: AddCustomerPageAction;
   customerDetailsPage: CustomerDetailsPageAction;
   customerListPage: CustomerListPageAction;
+  workorderPage: WorkorderPageAction;
 };
 
 /**
@@ -43,7 +45,7 @@ export const test = base.extend<MyFixtures>({
     await use(new HomePageActions(page));
   },
 
-  config: async ({}, use) => {
+  config: async ({ }, use) => {
     await use(new ConfigUtil());
   },
 
@@ -61,10 +63,14 @@ export const test = base.extend<MyFixtures>({
 
   customerListPage: async ({ page }, use) => {
     await use(new CustomerListPageAction(page));
+  },
+
+  workorderPage: async ({ page }, use) => {
+    await use(new WorkorderPageAction(page));
   }
 });
 
-test.beforeEach(async ({}, testInfo) => {
+test.beforeEach(async ({ }, testInfo) => {
   const suiteName = process.env.SUITE || 'Regression';
   await suite(suiteName);
   await story(testInfo.title);

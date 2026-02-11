@@ -1,14 +1,17 @@
 import { Page } from "@playwright/test";
 import { WebActionUtil } from "../../../utils/WebActionUtil";
 import { CustomerDetailsPageLocators } from "../../locators/customer-page-locator/customer-details-page-locator";
+import { CommonPageAction } from "../common-page-action";
 
 export class CustomerDetailsPageAction {
     private actions: WebActionUtil;
     private locators: CustomerDetailsPageLocators;
+    private commonPageAction: CommonPageAction;
 
     constructor(page: Page) {
         this.actions = WebActionUtil.getInstance();
         this.locators = new CustomerDetailsPageLocators(page);
+        this.commonPageAction = new CommonPageAction(page);
     }
 
     /**
@@ -37,5 +40,38 @@ export class CustomerDetailsPageAction {
     public async verifyCustomerAddressOnDetailsPage(expectedAddress: string): Promise<void> {
         const displayedAddress = await this.actions.getText(this.locators.addressSpan);
         await this.actions.expectToBe(displayedAddress.trim(), expectedAddress);
+    }
+
+    /**
+     * Clicks the "New Work Order" button on the customer details page to initiate the creation of a new work order for the customer.
+     */
+    public async clickNewWorkOrderButton(): Promise<void> {
+        await this.actions.waitForElementClickable(this.locators.newWorkOrderButton);
+        await this.actions.click(this.locators.newWorkOrderButton);
+    }
+
+    /**
+     * Toggles the active status of the customer by clicking the active toggle switch on the customer details page.
+     */
+    public async toggleCustomerActiveStatus(): Promise<void> {
+        await this.actions.waitForElementClickable(this.locators.activeToggleLabel);
+        await this.actions.click(this.locators.activeToggleLabel);
+    }
+
+    /**
+     * Verifies that the "New Work Order" button is not visible on the customer details page and that the inactive status is displayed for the customer when the customer is marked as inactive.
+     * @param displayTitle The display title of the customer to verify the inactive status for. 
+     */
+    public async verifyWorkOrderButtonDisabled(displayTitle: string): Promise<void> {
+        await this.actions.expectElementVisible(this.locators.inactiveStatusSpan(displayTitle));
+        await this.actions.expectElementHidden(this.locators.newWorkOrderButton);
+    }
+
+    /**
+     * Reverts the active status of the customer back to its original state by toggling the active status again on the customer details page.
+     */
+    public async revertCustomerActiveStatus(): Promise<void> {
+        await this.commonPageAction.clickEditButton();
+        await this.toggleCustomerActiveStatus();
     }
 }
