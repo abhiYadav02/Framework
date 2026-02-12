@@ -110,7 +110,7 @@ test('Add Customer Flow - 1', async ({ loginPage, homePage, addCustomerPage, cus
     });
 });
 
-test('Add Customer Flow -2', async ({ loginPage, homePage, addCustomerPage, customerListPage }) => {
+test('Add Customer Flow -2', async ({ loginPage, homePage, addCustomerPage, customerListPage, customerDetailsPage }) => {
 
     const customer = CustomerJsonStore.getLatestCustomer();
 
@@ -125,7 +125,12 @@ test('Add Customer Flow -2', async ({ loginPage, homePage, addCustomerPage, cust
         await customerListPage.verifyExportFunctionality();
     });
 
-    await test.step('TC-013 - Verify customer suggestions on Last Name and Address Line 1 input', async () => {
+    await test.step('TC-013 - Verify Map functionality in List and Details page of customer', async () => {
+        await customerListPage.verifyMapOnListPage(0);
+        await customerDetailsPage.verifyMapOnDetailsPage();
+    });
+
+    await test.step('TC-014 - Verify customer suggestions on Last Name and Address Line 1 input', async () => {
         await addCustomerPage.clickAddCustomerButton();
         await addCustomerPage.verifySuggestedCustomer(customer.lastName!, 'lastName');
         await addCustomerPage.verifySuggestedCustomerByAddressLine(customer.addressLine1!, 'addressLine1');
@@ -137,7 +142,7 @@ test('Add Customer Flow -3', async ({ loginPage, homePage, addCustomerPage, cust
     customerData = createCustomerData();
     testData = await readExcelFile('src/test-data/Add Customer Data.xlsx', 'Add Customer');
 
-    await test.step('TC-014 - Verify that “PO Number” is mandatory for work order creation when “Purchase Order Required” is set to “Yes”',
+    await test.step('TC-015 - Verify that “PO Number” is mandatory for work order creation when “Purchase Order Required” is set to “Yes”',
         async () => {
             await loginPage.navigateToLoginPage();
             await loginPage.performLogin(ConfigUtil.getEnvVar('USER'), ConfigUtil.getEnvVar('PASSWORD'));
@@ -178,8 +183,7 @@ test('Add Customer Flow -3', async ({ loginPage, homePage, addCustomerPage, cust
             await workorderPage.verifyMandatoryPONumber();
         });
 
-    await test.step('TC-015 - Verify that an inactive customer cannot view the link to create a Work Order', async () => {
-
+    await test.step('TC-016 - Verify that an inactive customer cannot view the link to create a Work Order', async () => {
         await workorderPage.goBackToCustomerDetailsPage();
         await customerDetailsPage.toggleCustomerActiveStatus();
         await addCustomerPage.clickSaveButton();

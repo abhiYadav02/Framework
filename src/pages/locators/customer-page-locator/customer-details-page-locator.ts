@@ -10,16 +10,24 @@ export class CustomerDetailsPageLocators {
     public readonly addressSpan: Locator;
     public readonly activeToggleLabel: Locator;
     public readonly inactiveStatusSpan: (displayTitle: string) => Locator;
+    public readonly viewDetailsButton: Locator;
+    public readonly addressDiv: Locator;
+    public readonly googleMapsIframe: Locator;
+    public readonly customerDetailsTitle: Locator;
 
     /**
      * Initializes locators for the Customer Details page.
      * @param page The Playwright Page object.
      */
     constructor(page: Page) {
+        this.customerDetailsTitle = locatorUtils.getLocator(page, '//span[text()="Customer Details"]');
         this.newWorkOrderButton = locatorUtils.getLocator(page, '//button[contains(text(),"New Work Order")]');
         this.displayNameTitle = (displayTitle: string) => locatorUtils.getLocator(page, `//div[contains(@class,"customer-profile")]/preceding::span[contains(normalize-space(),"${displayTitle}")]`);
         this.addressSpan = locatorUtils.getLocator(page, '//div[contains(@class,"pointer address")]/descendant::span');
         this.activeToggleLabel = locatorUtils.getLocator(page, '//input[@formcontrolname="active" and @id="myonoffswitch"]/following-sibling::label');
         this.inactiveStatusSpan = (displayTitle: string) => locatorUtils.getLocator(page, `//span[text()="${displayTitle}"]/following-sibling::span[contains(text(),"Inactive")]`);
+        this.viewDetailsButton = locatorUtils.getLocator(page, '//div[contains(@class,"p-overlaypanel-content")]/descendant::button');
+        this.addressDiv = locatorUtils.getLocator(page, '//div[contains(@class,"pointer address")]');
+        this.googleMapsIframe = locatorUtils.getLocator(page, 'iframe[src*="google.com/maps"]');
     }
 }

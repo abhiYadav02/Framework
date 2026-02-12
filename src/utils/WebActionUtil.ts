@@ -711,6 +711,24 @@ export class WebActionUtil {
     }
 
     /**
+     * Switches back to the default content (main page) from an iframe.
+     */
+    public async switchToDefaultContent() {
+        try {
+            await step(`Switching to default content`, async () => {
+                logger.info(`Switching to default content`);
+                await this.page.mainFrame();
+                logger.info(`Successfully switched to default content`);
+            });
+        } catch (error) {
+            await step(`Failed to switch to default content. Error: ${error}`, async () => {
+                logger.error(`Failed to switch to default content. Error: ${error}`);
+                throw error;
+            });
+        }
+    }
+
+    /**
      * Gets the input value of an element.
      * @param locator The locator of the input element.
      * @returns The input value.

@@ -74,4 +74,20 @@ export class CustomerDetailsPageAction {
         await this.commonPageAction.clickEditButton();
         await this.toggleCustomerActiveStatus();
     }
+
+    /**
+     * Verifies that the Google Map is displayed correctly on the customer details page by clicking the "View Details" button, switching to the Google Maps iframe, and checking for the presence of the map element within the iframe.
+     */
+    public async verifyMapOnDetailsPage(): Promise<void> {
+        await this.actions.click(this.locators.viewDetailsButton);
+        await this.actions.waitForElementVisible(this.locators.customerDetailsTitle);
+        await this.actions.click(this.locators.addressDiv);
+        await this.actions.switchToFrame(this.locators.googleMapsIframe);
+        await this.actions.waitForElementVisible(this.locators.googleMapsIframe);
+        await this.actions.expectElementVisible(this.locators.googleMapsIframe);
+        const src = await this.locators.googleMapsIframe.getAttribute('src');
+        if (!src) throw new Error('Map iframe src not found');
+        await this.actions.switchToDefaultContent();
+        await this.commonPageAction.backButtonClick();
+    }
 }

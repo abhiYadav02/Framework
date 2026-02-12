@@ -558,5 +558,19 @@
     "stateCode": "CT",
     "stateName": "Iowa",
     "zipCode": "85906"
+  },
+  {
+    "firstName": "Rowan",
+    "lastName": "Brekke",
+    "companyName": "Runolfsson - Crona",
+    "email": "damion_denesik@hotmail.com",
+    "mobileNumber": "728.361.2890 x7032",
+    "phoneNumber": "(440) 402-3435",
+    "addressLine1": "33931 Denesik Way",
+    "addressLine2": "Apt. 214",
+    "city": "New Casandrafield",
+    "stateCode": "RI",
+    "stateName": "Minnesota",
+    "zipCode": "24728-0372"
   }
 ]
