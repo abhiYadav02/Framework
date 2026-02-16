@@ -25,6 +25,7 @@ export class AddCustomerPageLocators {
     public readonly salesRepInput: Locator;
     public readonly sameAsBillingAddressToggle: Locator;
     public readonly purchaseOrderRequiredToggle: Locator;
+    public readonly billFromOfficeToggle: Locator;
     public readonly sameAsBillingAddressLabel: Locator;
     public readonly billingAddressSection: Locator;
     public readonly billingAddressLine1Input: Locator;
@@ -77,6 +78,7 @@ export class AddCustomerPageLocators {
         this.salesRepInput = locatorUtils.getLocator(page, "//label[contains(text(),'Sales Rep')]/parent::*//input");
         this.purchaseOrderRequiredToggle = locatorUtils.getLocator(page, '//input[@formcontrolname="is_po" and @id="myonoffswitch1"]/following-sibling::label');
         this.sameAsBillingAddressToggle = locatorUtils.getLocator(page, '//input[@formcontrolname="same_as_billing_address" and @id="myonoffswitch2"]');
+        this.billFromOfficeToggle = locatorUtils.getLocator(page, '//input[@formcontrolname="bill_from_office" and @type="checkbox"]');
         this.sameAsBillingAddressLabel = locatorUtils.getLocator(page, '//input[@formcontrolname="same_as_billing_address" and @id="myonoffswitch2"]/following::label[@class="onoffswitch-label"]');
         this.billingAddressSection = locatorUtils.getLocator(page, '//div[contains(text(),"Billing Address")]');
         this.billingAddressLine1Input = locatorUtils.getLocator(page, '//div[contains(text(),"Billing Address")]/following::input[@placeholder="Address Line 1"]');

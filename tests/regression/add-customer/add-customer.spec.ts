@@ -7,8 +7,9 @@ import { CustomerJsonStore } from "../../../src/test-data/CustomerJsonStore";
 
 let testData: Record<string, any>[];
 let customerData: CustomerData;
+let value: any;
 
-test('Add Customer Flow - 1', async ({ loginPage, homePage, addCustomerPage, customerDetailsPage, customerListPage }) => {
+test('Add Customer Flow - 1', async ({ loginPage, homePage, addCustomerPage, customerDetailsPage, customerListPage, masterSettingsPage, commonPage }) => {
 
     customerData = createCustomerData();
     testData = await readExcelFile('src/test-data/Add Customer Data.xlsx', 'Add Customer');
@@ -22,6 +23,13 @@ test('Add Customer Flow - 1', async ({ loginPage, homePage, addCustomerPage, cus
     });
 
     await test.step('TC-002 - Verify Display name with First Name and Last Name', async () => {
+        await masterSettingsPage.clickOnMasterMenu();
+        await masterSettingsPage.navigateToCustomerTypes();
+        await masterSettingsPage.clickOnEditIconOnCustomerType(0);
+        await commonPage.clickOnCloseButton();
+        value = await masterSettingsPage.getAllCustomerTypeInputValue();
+        await masterSettingsPage.clickOnHomeMenu();
+
         await homePage.navigateToCustomersSection();
         await addCustomerPage.verifyCustomersPageLoaded();
         await addCustomerPage.clickAddCustomerButton();
@@ -48,8 +56,20 @@ test('Add Customer Flow - 1', async ({ loginPage, homePage, addCustomerPage, cus
         await addCustomerPage.removeIsSubCustomerSelection();
     });
 
-    await test.step('TC-005 - Verify Address of Billing Address Section is same as Site Information Address if Yes', async () => {
-        await addCustomerPage.fillCustomerType(testData[0]["Customer_Type"]);
+    await test.step(
+        'TC-005 - Verify auto-population of Markup, Labor Rate Type, Bill from Office toggle, and Lead Source based on selected Customer Type',
+        async () => {
+            await addCustomerPage.fillCustomerType(value.customerType);
+            await addCustomerPage.verifyAutoPopulationOfFields(
+                value.customerType,
+                value.markup,
+                value.laborRateType,
+                value.active,
+                value.leadSource
+            );
+        });
+
+    await test.step('TC-006 - Verify Address of Billing Address Section is same as Site Information Address if Yes', async () => {
         await addCustomerPage.fillSiteInformationSection(
             customerData.addressLine1!,
             customerData.addressLine2!,
@@ -67,13 +87,13 @@ test('Add Customer Flow - 1', async ({ loginPage, homePage, addCustomerPage, cus
         await addCustomerPage.verifySameAsBillingAddressToggleYes();
     });
 
-    await test.step('TC-006 - Verify Mandatory Contact Information When Contact on Primary Options Are Selected', async () => {
+    await test.step('TC-007 - Verify Mandatory Contact Information When Contact on Primary Options Are Selected', async () => {
         await addCustomerPage.checkContactTypeOptions();
         await addCustomerPage.clickSaveButton();
         await addCustomerPage.verifyPrimaryContactErrorMessagesDisplayed();
     });
 
-    await test.step('TC-007 - Verify Primary Contact Is Auto Filled From Billing Address Fields', async () => {
+    await test.step('TC-008 - Verify Primary Contact Is Auto Filled From Billing Address Fields', async () => {
         await addCustomerPage.checkContactTypeOptions();
         await addCustomerPage.fillPrimaryContactInformation(
             FakerUtil.getNameOrDescription(),
@@ -84,18 +104,18 @@ test('Add Customer Flow - 1', async ({ loginPage, homePage, addCustomerPage, cus
         await addCustomerPage.verifyPrimaryContactAutoFilledFromBillingAddress();
     });
 
-    await test.step('TC-008 - Verify Successful Customer Creation and Navigation to customer details page', async () => {
+    await test.step('TC-009 - Verify Successful Customer Creation and Navigation to customer details page', async () => {
         await addCustomerPage.clickSaveButton();
         await addCustomerPage.verifyDataSavedSuccessfullyMessageDisplayed();
         await customerDetailsPage.verifyCustomerDetailsPageLoaded(customerData.addressLine1!);
     });
 
-    await test.step('TC-009 - Verify Newly Created Customers Are Listed on the Customer Listing Page', async () => {
+    await test.step('TC-010 - Verify Newly Created Customers Are Listed on the Customer Listing Page', async () => {
         await customerListPage.verifyCustomerPresentInList(customerData.companyName!);
     });
 
-    await test.step('TC-010 - Verify User Can View Customer Address on Customer Details Page', async () => {
-        await test.step('TC-011 - Verify user is able to navigate through Customer Details page by selecting the Customer Name', async () => {
+    await test.step('TC-011 - Verify User Can View Customer Address on Customer Details Page', async () => {
+        await test.step('TC-012 - Verify user is able to navigate through Customer Details page by selecting the Customer Name', async () => {
             await customerListPage.clickCustomerByName(customerData.companyName!);
             await customerDetailsPage.waitForCustomerDetailsPageLoad();
             await customerDetailsPage.verifyCustomerAddressOnDetailsPage(
@@ -114,7 +134,7 @@ test('Add Customer Flow -2', async ({ loginPage, homePage, addCustomerPage, cust
 
     const customer = CustomerJsonStore.getLatestCustomer();
 
-    await test.step('TC-012 - Verify Print and Export functionality', async () => {
+    await test.step('TC-013 - Verify Print and Export functionality', async () => {
         await loginPage.navigateToLoginPage();
         await loginPage.performLogin(ConfigUtil.getEnvVar('USER'), ConfigUtil.getEnvVar('PASSWORD'));
         await loginPage.verifyErrorMessageDisplayed();
@@ -125,12 +145,12 @@ test('Add Customer Flow -2', async ({ loginPage, homePage, addCustomerPage, cust
         await customerListPage.verifyExportFunctionality();
     });
 
-    await test.step('TC-013 - Verify Map functionality in List and Details page of customer', async () => {
+    await test.step('TC-014 - Verify Map functionality in List and Details page of customer', async () => {
         await customerListPage.verifyMapOnListPage(0);
         await customerDetailsPage.verifyMapOnDetailsPage();
     });
 
-    await test.step('TC-014 - Verify customer suggestions on Last Name and Address Line 1 input', async () => {
+    await test.step('TC-015 - Verify customer suggestions on Last Name and Address Line 1 input', async () => {
         await addCustomerPage.clickAddCustomerButton();
         await addCustomerPage.verifySuggestedCustomer(customer.lastName!, 'lastName');
         await addCustomerPage.verifySuggestedCustomerByAddressLine(customer.addressLine1!, 'addressLine1');
@@ -142,7 +162,7 @@ test('Add Customer Flow -3', async ({ loginPage, homePage, addCustomerPage, cust
     customerData = createCustomerData();
     testData = await readExcelFile('src/test-data/Add Customer Data.xlsx', 'Add Customer');
 
-    await test.step('TC-015 - Verify that “PO Number” is mandatory for work order creation when “Purchase Order Required” is set to “Yes”',
+    await test.step('TC-016 - Verify that “PO Number” is mandatory for work order creation when “Purchase Order Required” is set to “Yes”',
         async () => {
             await loginPage.navigateToLoginPage();
             await loginPage.performLogin(ConfigUtil.getEnvVar('USER'), ConfigUtil.getEnvVar('PASSWORD'));
@@ -183,7 +203,7 @@ test('Add Customer Flow -3', async ({ loginPage, homePage, addCustomerPage, cust
             await workorderPage.verifyMandatoryPONumber();
         });
 
-    await test.step('TC-016 - Verify that an inactive customer cannot view the link to create a Work Order', async () => {
+    await test.step('TC-017 - Verify that an inactive customer cannot view the link to create a Work Order', async () => {
         await workorderPage.goBackToCustomerDetailsPage();
         await customerDetailsPage.toggleCustomerActiveStatus();
         await addCustomerPage.clickSaveButton();

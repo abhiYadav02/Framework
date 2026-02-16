@@ -1,6 +1,9 @@
 import { Locator, Page } from "@playwright/test";
 import { locatorUtils } from "../../utils/LocatorUtils";
 
+/**
+ * Common Page Locators
+ */
 export class CommonPageLocator {
     public readonly titleLocator: (title: string) => Locator;
     public readonly containsTextLocator: (text: string) => Locator;
@@ -11,7 +14,12 @@ export class CommonPageLocator {
     public readonly labelLocator: (labelText: string) => Locator;
     public readonly confirmationYesButton: Locator;
     public readonly editButton: Locator;
+    public readonly closeButton: Locator;
 
+    /**
+     * Initializes common locators used across multiple pages.
+     * @param page The Playwright Page object.
+     */
     constructor(page: Page) {
         this.titleLocator = (title: string) => locatorUtils.getElementByTitle(page, title);
         this.containsTextLocator = (text: string) => locatorUtils.getElementByTextContains(page, text);
@@ -22,5 +30,6 @@ export class CommonPageLocator {
         this.labelLocator = (labelText: string) => locatorUtils.getLocator(page, `//label[text()="${labelText}"]`);
         this.confirmationYesButton = locatorUtils.getLocator(page, '//button/child::span[text()="Yes"]');
         this.editButton = locatorUtils.getLocator(page, '//button[contains(@class,"edit-cstr-btn")]');
+        this.closeButton = locatorUtils.getLocator(page, '//button[@aria-label="Close"]');
     }
 }

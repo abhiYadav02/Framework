@@ -572,5 +572,61 @@
     "stateCode": "RI",
     "stateName": "Minnesota",
     "zipCode": "24728-0372"
+  },
+  {
+    "firstName": "Tressie",
+    "lastName": "Schowalter",
+    "companyName": "Crooks Swaniawski Jaskolski",
+    "email": "kristina_bailey@hotmail.com",
+    "mobileNumber": "337.779.6641 x974",
+    "phoneNumber": "554.296.4727 x7782",
+    "addressLine1": "3259 Rowe Skyway",
+    "addressLine2": "Apt. 320",
+    "city": "Port Kathrynechester",
+    "stateCode": "VT",
+    "stateName": "Florida",
+    "zipCode": "97550"
+  },
+  {
+    "firstName": "Ethyl",
+    "lastName": "Bartoletti",
+    "companyName": "Reichel - Lowe",
+    "email": "tad.nitzsche47@gmail.com",
+    "mobileNumber": "729-462-9439 x2579",
+    "phoneNumber": "366-576-8049 x9673",
+    "addressLine1": "547 Adriana Skyway",
+    "addressLine2": "Suite 135",
+    "city": "New Tadside",
+    "stateCode": "NJ",
+    "stateName": "Montana",
+    "zipCode": "46929-8871"
+  },
+  {
+    "firstName": "Katheryn",
+    "lastName": "Kulas",
+    "companyName": "Donnelly Sons",
+    "email": "beulah_little@hotmail.com",
+    "mobileNumber": "391.735.4466 x0585",
+    "phoneNumber": "(888) 635-2573 x124",
+    "addressLine1": "4939 Tianna View",
+    "addressLine2": "Apt. 535",
+    "city": "Lehnerchester",
+    "stateCode": "CA",
+    "stateName": "Vermont",
+    "zipCode": "66701"
+  },
+  {
+    "firstName": "Lynn",
+    "lastName": "Gusikowski",
+    "companyName": "Rice Sons",
+    "email": "ocie.klocko@yahoo.com",
+    "mobileNumber": "759.412.6541 x080",
+    "phoneNumber": "279.767.6246",
+    "addressLine1": "7334 Lucas Flats",
+    "addressLine2": "Apt. 754",
+    "city": "Port Deshawn",
+    "stateCode": "NY",
+    "stateName": "Iowa",
+    "zipCode": "64591"
   }
 ]

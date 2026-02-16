@@ -112,6 +112,27 @@ export class WebActionUtil {
         }
     }
 
+    /**
+     * Formats a phone number string into a standard format (e.g., (123) 456-7890) and optionally includes an extension if present.
+     * @param value The phone number string to format.
+     * @param includeExtension A boolean indicating whether to include the extension in the formatted output if it exists. Default is false.
+     * @returns The formatted phone number string. If the input is invalid or does not contain enough digits, it returns the original input trimmed of whitespace.
+     */
+    public formatPhoneMask(value: string, includeExtension: boolean = false): string {
+        if (!value) return '';
+        const extMatch = value.match(/(?:ext\.?|x|extension)\s*(\d+)/i);
+        const extension = extMatch ? extMatch[1] : '';
+        const valueWithoutExt = value.replace(/\s*(?:ext\.?|x|extension)\s*\d+/i, '');
+        const digits = valueWithoutExt.replace(/\D/g, '').slice(0, 10);
+        if (digits.length < 10) return value.trim();
+        const formattedPhone =
+            `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`;
+        if (includeExtension && extension) {
+            return `${formattedPhone} x${extension}`;
+        }
+        return formattedPhone;
+    }
+
     //================== Wait Methods ==================//
     /**
      * Waits for the given locator to be visible on the page.

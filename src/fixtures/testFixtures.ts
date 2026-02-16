@@ -1,15 +1,16 @@
 import { test as base, expect } from '@playwright/test';
 import { suite, story } from 'allure-js-commons';
 import { HomePageActions } from '../pages/actions/home-page-actions/home-page-action';
-import { LoginPageAction } from '../pages/actions/login-page-actions/login-page-actions';
 import { ConfigUtil } from '../config/config';
 import logger, { setLoggerForScenario } from '../config/looger-config';
-import { WebActionUtil } from '../utils/WebActionUtil';
 import { CommonPageAction } from '../pages/actions/common-page-action';
 import { AddCustomerPageAction } from '../pages/actions/add-customer-actions/add-customer-action';
 import { CustomerDetailsPageAction } from '../pages/actions/add-customer-actions/customer-details-action';
 import { CustomerListPageAction } from '../pages/actions/add-customer-actions/customer-list-action';
 import { WorkorderPageAction } from '../pages/actions/workorder-page-action';
+import { initializeFramework } from '../utils/FrameworkBootstrapUtil';
+import { LoginPageAction } from '../pages/actions/login-page-actions/login-page-actions';
+import { CustomerPageAction } from '../pages/actions/master-settings/customer-page-action';
 
 /**
  * Custom test fixtures
@@ -23,6 +24,7 @@ type MyFixtures = {
   customerDetailsPage: CustomerDetailsPageAction;
   customerListPage: CustomerListPageAction;
   workorderPage: WorkorderPageAction;
+  masterSettingsPage: CustomerPageAction;
 };
 
 /**
@@ -32,15 +34,13 @@ export const test = base.extend<MyFixtures>({
   page: async ({ page }, use, testInfo) => {
     setLoggerForScenario(testInfo.title);
     logger.info(`Starting test: ${testInfo.title}`);
-    const actions = WebActionUtil.getInstance();
-    actions.init(page);
+    initializeFramework(page);
     await use(page);
   },
 
   loginPage: async ({ page }, use) => {
     await use(new LoginPageAction(page));
   },
-
   homePage: async ({ page }, use) => {
     await use(new HomePageActions(page));
   },
@@ -67,6 +67,9 @@ export const test = base.extend<MyFixtures>({
 
   workorderPage: async ({ page }, use) => {
     await use(new WorkorderPageAction(page));
+  },
+  masterSettingsPage: async ({ page }, use) => {
+    await use(new CustomerPageAction(page));
   }
 });
 

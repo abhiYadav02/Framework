@@ -6,9 +6,16 @@
   "scripts": {
     "login-test": "cross-env ENV=stage npx playwright test  ./tests/regression/login/login-logout.spec.ts",
     "add-new-customer-test": "cross-env ENV=stage npx playwright test  ./tests/regression/add-customer/add-customer.spec.ts",
+    "work-order-test": "cross-env ENV=stage npx playwright test  ./tests/regression/work-order/work-order.spec.ts",
     "report": "allure generate ./allure-results --clean -o ./allure-report && node scripts/addLogo.js && allure open ./allure-report"
   },
-  "keywords": [],
+  "keywords": [
+    "automation",
+    "playwright",
+    "testing",
+    "tms",
+    "service factor"
+  ],
   "author": "Shrikant Khairnar",
   "license": "ISC",
   "devDependencies": {

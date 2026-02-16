@@ -87,4 +87,11 @@ export class CommonPageAction {
   public async clickEditButton(): Promise<void> {
     await this.actions.click(this.locators.editButton);
   }
+
+  /**
+    * Clicks on the Close button to close the customer type edit form.
+    */
+  public async clickOnCloseButton(): Promise<void> {
+    await this.actions.click(this.locators.closeButton);
+  }
 }

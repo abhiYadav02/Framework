@@ -13,6 +13,8 @@ export interface CustomerData {
   stateCode?: string;
   stateName?: string;
   zipCode?: string;
+  contactDescription?: string;
+  siteNote?: string;
 }
 
 /**
@@ -34,6 +36,8 @@ export function createCustomerData(
     stateCode: FakerUtil.getStateCode(),
     stateName: FakerUtil.getStateName(),
     zipCode: FakerUtil.getZipCode(),
+    contactDescription: FakerUtil.getNameOrDescription(),
+    siteNote: FakerUtil.getSiteNote(),
     ...overrides,
   };
 }

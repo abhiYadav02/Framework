@@ -39,4 +39,26 @@ export class WorkorderPageAction {
         await this.actions.waitForPageLoad();
         await this.commonPageAction.clickEditButton();
     }
+
+    /**
+     * Verifies that the contact information fields (Contact Description, Mobile, Phone, Email) are auto-filled with the expected values on the Work Order page.
+     * @param contactDescription The expected value for the Contact Description field.
+     * @param mobile The expected value for the Mobile field.
+     * @param phone The expected value for the Phone field.
+     * @param email The expected value for the Email field.
+     */
+    public async verifyAutoFillContactInformationFields(
+        contactDescription: string,
+        mobile: string,
+        phone: string,
+        email: string
+    ): Promise<void> {
+        await this.waitForWorkOrderPageLoad();
+        const expectedMobile = await this.actions.formatPhoneMask(mobile);
+        await this.actions.expectInputValueEquals(this.locators.contactDescription, contactDescription);
+        await this.actions.expectInputValueEquals(this.locators.mobileInput, expectedMobile);
+        const expectedPhone = await this.actions.formatPhoneMask(phone);
+        await this.actions.expectInputValueEquals(this.locators.phoneInput, expectedPhone);
+        await this.actions.expectInputValueEquals(this.locators.emailInput, email);
+    }
 }

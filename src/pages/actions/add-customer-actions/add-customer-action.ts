@@ -331,4 +331,27 @@ export class AddCustomerPageAction {
     public async clickOnPurchaseOrderRequiredToggle(): Promise<void> {
         await this.actions.click(this.locators.purchaseOrderRequiredToggle);
     }
+
+    /**
+     * Verifies the auto-population of fields based on the selected customer type.
+     * @param customerType The customer type that was selected.
+     * @param expectedMarkup The expected markup value that should be auto-populated based on the selected customer type.
+     * @param expectedLaborRateType The expected labor rate type that should be auto-populated based on the selected customer type.
+     * @param expectedActiveStatus The expected active status (true/false) that should be auto-populated based on the selected customer type.
+     * @param expectedLeadSource The expected lead source that should be auto-populated based on the selected customer type.
+     */
+    public async verifyAutoPopulationOfFields(
+        customerType: string,
+        expectedMarkup: string,
+        expectedLaborRateType: string,
+        expectedActiveStatus: boolean,
+        expectedLeadSource: string
+    ): Promise<void> {
+        await this.actions.expectInputValueEquals(this.locators.customerTypeInput, customerType);
+        await this.actions.expectInputValueEquals(this.locators.markupInput, expectedMarkup);
+        await this.actions.expectInputValueEquals(this.locators.laborRateTypeInput, expectedLaborRateType);
+        const isActiveChecked = await this.actions.isChecked(this.locators.billFromOfficeToggle);
+        await this.actions.expectToBe(isActiveChecked, expectedActiveStatus);
+        await this.actions.expectInputValueEquals(this.locators.leadSourceInput, expectedLeadSource);
+    }
 }
