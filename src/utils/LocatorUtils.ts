@@ -6,7 +6,7 @@ class LocatorUtils {
      * Returns a Locator for the given selector.
      * @param page - Playwright Page instance.
      * @param selector - The selector string.
-     * @returns 
+     * @returns A Playwright Locator.
      */
     public getLocator(page: Page, selector: string): Locator {
         return page.locator(selector);

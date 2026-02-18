@@ -772,6 +772,40 @@ export class WebActionUtil {
         }
     }
 
+    /**
+     * Gets the input value of a textarea element, with additional checks to ensure the value is properly retrieved even if the standard inputValue() method returns an empty string.
+     * @param locator The locator of the textarea element.
+     * @returns The input value.
+     */
+    public async getTextAreaInputValue(locator: Locator): Promise<string> {
+        try {
+            return await step(`Getting input value from element`, async () => {
+                logger.info(`Getting input value from element`);
+                await locator.waitFor({ state: 'visible' });
+                await locator.page().waitForFunction(
+                    (el) => !!el && (el as HTMLInputElement | HTMLTextAreaElement).value !== '',
+                    await locator.elementHandle()
+                );
+                let value = await locator.inputValue();
+                if (!value) {
+                    value = await locator.evaluate(
+                        el => (el as HTMLInputElement | HTMLTextAreaElement).value
+                    );
+                }
+                logger.info(`Successfully got input value: ${value}`);
+                return value;
+            });
+        } catch (error) {
+            await step(`Failed to get input value. Error: ${error}`, async () => {
+                logger.error(`Failed to get input value. Error: ${error}`);
+                throw error;
+            });
+            throw error;
+        }
+    }
+
+
+
     //================== Assertion Methods ==================//
 
     /**

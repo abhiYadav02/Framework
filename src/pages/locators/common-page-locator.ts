@@ -10,11 +10,14 @@ export class CommonPageLocator {
     public readonly buttonLocator: (buttonText: string) => Locator;
     public readonly divTextLocator: (divText: string) => Locator;
     public readonly spanTextLocator: (spanText: string) => Locator;
+    public readonly h1titleLocator: (title: string) => Locator;
     public readonly backButton: Locator;
     public readonly labelLocator: (labelText: string) => Locator;
     public readonly confirmationYesButton: Locator;
     public readonly editButton: Locator;
     public readonly closeButton: Locator;
+    public readonly sidebarMenu: (sidebarMenu: string) => Locator;
+    public readonly masterMenu: (masterMenu: string) => Locator;
 
     /**
      * Initializes common locators used across multiple pages.
@@ -31,5 +34,8 @@ export class CommonPageLocator {
         this.confirmationYesButton = locatorUtils.getLocator(page, '//button/child::span[text()="Yes"]');
         this.editButton = locatorUtils.getLocator(page, '//button[contains(@class,"edit-cstr-btn")]');
         this.closeButton = locatorUtils.getLocator(page, '//button[@aria-label="Close"]');
+        this.h1titleLocator = (title: string) => locatorUtils.getLocator(page, `//h1[contains(text(),"${title}")]`);
+        this.sidebarMenu = (sidebarMenu: string) => locatorUtils.getLocator(page, `//div[@class="sidebar-wrapper"]/descendant::a[text()="${sidebarMenu}"]`);
+        this.masterMenu = (masterMenu: string) => locatorUtils.getLocator(page, `//div[@class="master-menu"]/descendant::a[text()="${masterMenu}"]`);
     }
 }

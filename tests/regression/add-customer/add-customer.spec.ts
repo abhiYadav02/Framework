@@ -23,12 +23,12 @@ test('Add Customer Flow - 1', async ({ loginPage, homePage, addCustomerPage, cus
     });
 
     await test.step('TC-002 - Verify Display name with First Name and Last Name', async () => {
-        await masterSettingsPage.clickOnMasterMenu();
+        await commonPage.clickOnMasterMenu();
         await masterSettingsPage.navigateToCustomerTypes();
         await masterSettingsPage.clickOnEditIconOnCustomerType(0);
-        await commonPage.clickOnCloseButton();
         value = await masterSettingsPage.getAllCustomerTypeInputValue();
-        await masterSettingsPage.clickOnHomeMenu();
+        await commonPage.clickOnCloseButton();
+        await commonPage.clickOnHomeMenu();
 
         await homePage.navigateToCustomersSection();
         await addCustomerPage.verifyCustomersPageLoaded();

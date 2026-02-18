@@ -3,6 +3,7 @@ import logger from "../../../config/looger-config";
 import { WebActionUtil } from "../../../utils/WebActionUtil";
 import { HomePageLocators } from "../../locators/home-page-locator";
 import { CommonPageAction } from "../common-page-action";
+import { CommonPageLocator } from "../../locators/common-page-locator";
 
 /**
  * Actions for the Home page.
@@ -12,6 +13,7 @@ export class HomePageActions {
     private readonly actions: WebActionUtil;
     private readonly locators: HomePageLocators;
     private readonly commonPageAction: CommonPageAction;
+    private readonly commonPageLocators: CommonPageLocator;
 
     /**
      * Constructor for HomePageActions
@@ -21,6 +23,7 @@ export class HomePageActions {
         this.actions = WebActionUtil.getInstance();
         this.locators = new HomePageLocators(page);
         this.commonPageAction = new CommonPageAction(page);
+        this.commonPageLocators = new CommonPageLocator(page);
     }
 
     /**
@@ -45,6 +48,8 @@ export class HomePageActions {
     public async performLogout(): Promise<void> {
         await this.actions.click(this.locators.web_user_block);
         await this.actions.click(this.locators.logout);
-        await this.commonPageAction.clickConfirmationYesButton();
+        if (await this.commonPageLocators.confirmationYesButton.isVisible()) {
+            await this.commonPageAction.clickConfirmationYesButton();
+        }
     }
 }

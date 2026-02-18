@@ -1,11 +1,13 @@
 import { Page } from "@playwright/test";
-import { SettingsPageLocators } from "../../locators/settings-page-locator";
+import { SettingsPageLocators } from "../../locators/master-settings-locator/settings-page-locator";
 import { WebActionUtil } from "../../../utils/WebActionUtil";
+import { CommonPageLocator } from "../../locators/common-page-locator";
 
 export class CustomerPageAction {
 
     private actions: WebActionUtil;
     private locators: SettingsPageLocators;
+    private commonPageLocator: CommonPageLocator;
 
     /**
      * Initializes the CustomerPageAction class with the provided Playwright Page object.
@@ -14,6 +16,7 @@ export class CustomerPageAction {
     constructor(page: Page) {
         this.actions = WebActionUtil.getInstance();
         this.locators = new SettingsPageLocators(page);
+        this.commonPageLocator = new CommonPageLocator(page);
     }
 
     /**
@@ -25,27 +28,11 @@ export class CustomerPageAction {
     }
 
     /**
-     * Clicks on the Master menu and verifies that the URL contains 'master/company/global-settings'.
-     */
-    public async clickOnMasterMenu(): Promise<void> {
-        await this.actions.click(this.locators.sidebarMenu('Master'));
-        await this.actions.expectUrlContains('master/company/global-settings');
-    }
-
-    /**
-     * Clicks on the Home menu and verifies that the URL contains '/home'.
-     */
-    public async clickOnHomeMenu(): Promise<void> {
-        await this.actions.click(this.locators.sidebarMenu('Home'));
-        await this.actions.expectUrlContains('/home');
-    }
-
-    /**
      * Navigates to the Customer Types page by clicking on the Master menu and selecting Customer Types.
      * Waits for the Customer Types heading to be visible to ensure the page has loaded.
      */
     public async navigateToCustomerTypes(): Promise<void> {
-        await this.actions.click(this.locators.masterMenu('Customer Types'));
+        await this.actions.click(this.commonPageLocator.masterMenu('Customer Types'));
         await this.waitForCustomerTypes();
         await this.actions.waitForElementVisible(this.locators.customerTypesHeading);
     }

@@ -5,8 +5,9 @@ import { readExcelFile } from "../../../src/utils/ReadExcelFile";
 
 let testData: Record<string, any>[];
 let customerData: CustomerData;
+let problemCodeDetails: any;
 
-test('Work Order', async ({ loginPage, homePage, addCustomerPage, customerDetailsPage, workorderPage}) => {
+test('Work Order', async ({ loginPage, homePage, addCustomerPage, customerDetailsPage, workorderPage, workOrderPageSettings, commonPage }) => {
 
     customerData = createCustomerData();
     testData = await readExcelFile('src/test-data/Add Customer Data.xlsx', 'Add Customer');
@@ -17,6 +18,14 @@ test('Work Order', async ({ loginPage, homePage, addCustomerPage, customerDetail
             await loginPage.performLogin(ConfigUtil.getEnvVar('USER'), ConfigUtil.getEnvVar('PASSWORD'));
             await loginPage.verifyErrorMessageDisplayed();
             await homePage.verifyHomePageLoaded();
+
+            await commonPage.clickOnMasterMenu();
+            await workOrderPageSettings.navigateToWorkOrderProblemCodes();
+            await workOrderPageSettings.clickOnActiveEditButton(0);
+            problemCodeDetails = await workOrderPageSettings.getAllDetailsOfProblemCode();
+            await commonPage.clickOnCloseButton();
+            await commonPage.clickOnHomeMenu();
+
             await homePage.navigateToCustomersSection();
             await addCustomerPage.verifyCustomersPageLoaded();
             await addCustomerPage.clickAddCustomerButton();
@@ -57,8 +66,30 @@ test('Work Order', async ({ loginPage, homePage, addCustomerPage, customerDetail
             );
         });
 
-        await test.step('TC-002 - Verify User is able to create a Work order for the corresponding customer', async () => {
-            await workorderPage.waitForWorkOrderPageLoad();
-            await workorderPage.verifyMandatoryPONumber();
+    await test.step('TC-002 - Verify User is able to create a Work order for the corresponding customer', async () => {
+        await workorderPage.waitForWorkOrderPageLoad();
+        await workorderPage.verifyMandatoryPONumber();
+    });
+
+    await test.step('TC-003 - Verify only active Problem Codes are displayed in the Problem Code dropdown', async () => {
+        await test.step('TC-004 - Verify selecting a Problem Code auto-populates Class, Estimated Time, and Priority', async () => {
+            await test.step('TC-005 - Verify Problem Reported populated based on problem code selected', async () => {
+                await test.step('TC-006 - Verify Problem Reported populated based on problem code selected.', async () => {
+                    await workorderPage.fillProblemCode(problemCodeDetails.problemCode);
+                    await workorderPage.verifyAutoFillProblemCodeFields(
+                        problemCodeDetails.class,
+                        problemCodeDetails.duration,
+                        problemCodeDetails.dispatchPriority,
+                        problemCodeDetails.problemReported
+                    );
+                });
+            });
         });
+    });
+
+    await test.step('TC-007 - Verify Auto-fill for Lead Source, Markup, and Labor Rate Type', async () => {
+        await workorderPage.verifyLeadSourceAutoFilled(testData[0]["Lead_Source"]);
+        await workorderPage.verifyAutoFillMarkup(testData[0]["Markup"]);
+        await workorderPage.verifyAutoFillLaborRateType(testData[0]["Labor_Rate_Type"]);
+    });
 });

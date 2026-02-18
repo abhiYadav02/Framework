@@ -1,4 +1,4 @@
-import { writeAllureEnvironment } from "./allure-report-config";
+import { writeAllureEnvironment } from "./report-config";
 
 /**
  * Global setup function to configure the testing environment before all tests.

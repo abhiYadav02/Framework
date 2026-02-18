@@ -7,10 +7,11 @@ import { ConfigUtil } from './src/config/config';
 ConfigUtil.init();
 
 /* Read the BROWSERS environment variable to determine which browsers to run tests on. The variable should contain a comma-separated list of browser names (e.g., "chromium,firefox"). If the variable is not set, it defaults to "chromium". The selected browsers are then used to filter the list of all available projects. */
-const selectedBrowsers =
-  ConfigUtil.getEnvVar('BROWSERS', 'chromium').split(',').map(b => b.trim().toLowerCase());
+const selectedBrowsers = ConfigUtil.getEnvVar('BROWSERS', 'chromium').split(',').map(b => b.trim().toLowerCase());
 
-  /* Define all projects for the supported browsers. Each project specifies the name of the browser and the corresponding configuration to use when running tests on that browser. */
+const timestamp = new Date().toISOString().replace(/[:.]/g, '-').replace('T', '_').split('Z')[0];
+
+/* Define all projects for the supported browsers. Each project specifies the name of the browser and the corresponding configuration to use when running tests on that browser. */
 const allProjects = [
   { name: 'chromium', use: desktopBrowsers.chromium },
   { name: 'chrome', use: desktopBrowsers.chrome },
@@ -47,13 +48,14 @@ export default defineConfig({
   timeout: timeouts.huge,
   /* Global setup file to perform any necessary setup before running the tests, such as environment variable initialization or test data preparation. */
   globalSetup: require.resolve('./src/config/global-config'),
+  globalTeardown: require.resolve('./src/config/global-teardown'),
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
   reporter: [
     ['list'],
     [
       'html',
       {
-        outputFolder: 'report/html-report',
+        outputFolder: `report/playwright-report-${timestamp}`,
         open: 'never',
       },
     ],

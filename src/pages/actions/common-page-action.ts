@@ -94,4 +94,20 @@ export class CommonPageAction {
   public async clickOnCloseButton(): Promise<void> {
     await this.actions.click(this.locators.closeButton);
   }
+
+  /**
+     * Clicks on the Master menu and verifies that the URL contains 'master/company/global-settings'.
+     */
+  public async clickOnMasterMenu(): Promise<void> {
+    await this.actions.click(this.locators.sidebarMenu('Master'));
+    await this.actions.expectUrlContains('master/company/global-settings');
+  }
+
+  /**
+   * Clicks on the Home menu and verifies that the URL contains '/home'.
+   */
+  public async clickOnHomeMenu(): Promise<void> {
+    await this.actions.click(this.locators.sidebarMenu('Home'));
+    await this.actions.expectUrlContains('/home');
+  }
 }
