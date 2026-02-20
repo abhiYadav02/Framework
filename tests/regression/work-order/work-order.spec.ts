@@ -7,7 +7,7 @@ let testData: Record<string, any>[];
 let customerData: CustomerData;
 let problemCodeDetails: any;
 
-test('Work Order', async ({ loginPage, homePage, addCustomerPage, customerDetailsPage, workorderPage, workOrderPageSettings, commonPage }) => {
+test('Work Order', async ({ loginPage, homePage, addCustomerPage, customerDetailsPage, workorderPage, workOrderPageSettings, commonPage, workorderDetailsPage }) => {
 
     customerData = createCustomerData();
     testData = await readExcelFile('src/test-data/Add Customer Data.xlsx', 'Add Customer');
@@ -71,10 +71,16 @@ test('Work Order', async ({ loginPage, homePage, addCustomerPage, customerDetail
         await workorderPage.verifyMandatoryPONumber();
     });
 
-    await test.step('TC-003 - Verify only active Problem Codes are displayed in the Problem Code dropdown', async () => {
-        await test.step('TC-004 - Verify selecting a Problem Code auto-populates Class, Estimated Time, and Priority', async () => {
-            await test.step('TC-005 - Verify Problem Reported populated based on problem code selected', async () => {
-                await test.step('TC-006 - Verify Problem Reported populated based on problem code selected.', async () => {
+    await test.step('TC-003 - Verify “PO Number” behavior when “Purchase Order Required” is set to “Yes” and “No”', async () => {
+        await workorderPage.verifyMandatoryPONumber();
+        await workorderPage.purchaseOrderRequiredToggleOff();
+        await workorderPage.verifyPONumberBehaviorWhenPurchaseOrderRequiredIsNo();
+    });
+
+    await test.step('TC-004 - Verify only active Problem Codes are displayed in the Problem Code dropdown', async () => {
+        await test.step('TC-005 - Verify selecting a Problem Code auto-populates Class, Estimated Time, and Priority', async () => {
+            await test.step('TC-006 - Verify Problem Reported populated based on problem code selected', async () => {
+                await test.step('TC-007 - Verify Problem Reported populated based on problem code selected.', async () => {
                     await workorderPage.fillProblemCode(problemCodeDetails.problemCode);
                     await workorderPage.verifyAutoFillProblemCodeFields(
                         problemCodeDetails.class,
@@ -87,9 +93,29 @@ test('Work Order', async ({ loginPage, homePage, addCustomerPage, customerDetail
         });
     });
 
-    await test.step('TC-007 - Verify Auto-fill for Lead Source, Markup, and Labor Rate Type', async () => {
+    await test.step('TC-008 - Verify Auto-fill for Lead Source, Markup, and Labor Rate Type', async () => {
         await workorderPage.verifyLeadSourceAutoFilled(testData[0]["Lead_Source"]);
         await workorderPage.verifyAutoFillMarkup(testData[0]["Markup"]);
         await workorderPage.verifyAutoFillLaborRateType(testData[0]["Labor_Rate_Type"]);
+    });
+
+    await test.step('TC-009 - Verify Service Agreement shows N/A when no service agreement available for customer', async () => {
+        await workorderPage.verifyServiceAgreement("N/A");
+    });
+
+    await test.step('TC-010 - Verify Schedule Now button enables after mandatory fields are filled and redirects to Work Order details page on click', async () => {
+        await workorderPage.verifyScheduleNowButtonEnabled();
+        await workorderPage.clickSaveButton();
+        await workorderDetailsPage.waitForWorkOrderDetailsPageLoad();
+        await workorderDetailsPage.verifyWorkOrderStatusIsOpen();
+        await workorderDetailsPage.verifyCustomerAddressHeader(customerData.companyName!);
+    });
+
+    await test.step('TC-011 - Verify that site notes from the customer are populated', async () => {
+        await test.step('TC-012 - Verify edit in the site notes saves the content in the customer details', async () => {
+            await workorderPage.verifySiteNotesAutoFilled(customerData.siteNote!);
+            await workorderPage.editSiteNotes(customerData.updatedSiteNote!);
+            await workorderDetailsPage.verifyUpdatedSiteNotesOnCustomerDetailsPage(customerData.updatedSiteNote!);
+        });
     });
 });

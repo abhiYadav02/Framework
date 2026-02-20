@@ -7,8 +7,7 @@ export class WorkorderPageLocator {
     public readonly poNumberRequiredIndicator: Locator;
     public readonly contactDescription: Locator;
     public readonly workOrderInput: (text: string) => Locator;
-    public readonly problemReported: Locator;
-
+    public readonly textAreaInput: (text: string) => Locator;
     /**
      * Initializes locators for the Work Order page.
      * @param page The Playwright Page object.
@@ -17,6 +16,6 @@ export class WorkorderPageLocator {
         this.poNumberRequiredIndicator = page.locator('//label[contains(text(),"PO Number")]/child::span[text()="*"]');
         this.contactDescription = page.locator('//input[@id="contact-description"]');
         this.workOrderInput = (text: string) => page.locator(`//label[contains(normalize-space(),"${text}")]/parent::*/descendant::input`);
-        this.problemReported = page.locator('//label[contains(text(),"Problem Reported")]/parent::*/descendant::textarea');
+        this.textAreaInput =(text: string) => page.locator(`//label[contains(text(),"${text}")]/parent::*/descendant::textarea`);
     }
 }

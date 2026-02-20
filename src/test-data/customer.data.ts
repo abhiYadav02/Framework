@@ -15,6 +15,7 @@ export interface CustomerData {
   zipCode?: string;
   contactDescription?: string;
   siteNote?: string;
+  updatedSiteNote?: string;
 }
 
 /**
@@ -23,6 +24,7 @@ export interface CustomerData {
 export function createCustomerData(
   overrides?: Partial<CustomerData>
 ): CustomerData {
+  const siteNote = FakerUtil.getSiteNote();
   return {
     firstName: FakerUtil.getFirstName(),
     lastName: FakerUtil.getLastName(),
@@ -37,7 +39,8 @@ export function createCustomerData(
     stateName: FakerUtil.getStateName(),
     zipCode: FakerUtil.getZipCode(),
     contactDescription: FakerUtil.getNameOrDescription(),
-    siteNote: FakerUtil.getSiteNote(),
+    siteNote: siteNote,
+    updatedSiteNote: `${siteNote} - Updated ${Date.now()}`,
     ...overrides,
   };
 }

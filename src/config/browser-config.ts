@@ -25,6 +25,7 @@ export const desktopBrowsers = {
     viewport: null,
     launchOptions: {
       args: ['--start-maximized'],
+      slowMo: 100,
     },
   },
 
@@ -36,6 +37,7 @@ export const desktopBrowsers = {
     viewport: null,
     launchOptions: {
       args: ['--start-maximized'],
+      slowMo: 100,
     },
   },
 
@@ -44,6 +46,9 @@ export const desktopBrowsers = {
     browserName: 'firefox' as const,
     headless: ConfigUtil.getEnvVar('HEADLESS') === 'true',
     viewport: { width: 1520, height: 760 },
+    launchOptions: {
+      slowMo: 100,
+    },
   },
 
   webkit: {
@@ -51,6 +56,9 @@ export const desktopBrowsers = {
     browserName: 'webkit' as const,
     headless: ConfigUtil.getEnvVar('HEADLESS') === 'true',
     viewport: { width: 1520, height: 760 },
+    launchOptions: {
+      slowMo: 100,
+    },
   },
 };
 
@@ -64,15 +72,24 @@ export const mobileBrowsers = {
   android: {
     ...commonUse,
     ...devices['Pixel 7'],
+    launchOptions: {
+      slowMo: 100,
+    },
   },
 
   iphone: {
     ...commonUse,
     ...devices['iPhone 14'],
+    launchOptions: {
+      slowMo: 100,
+    },
   },
 
   ipad: {
     ...commonUse,
     ...devices['iPad Pro 11'],
+    launchOptions: {
+      slowMo: 100,
+    },
   },
 };

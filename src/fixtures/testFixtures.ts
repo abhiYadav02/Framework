@@ -7,11 +7,12 @@ import { CommonPageAction } from '../pages/actions/common-page-action';
 import { AddCustomerPageAction } from '../pages/actions/add-customer-actions/add-customer-action';
 import { CustomerDetailsPageAction } from '../pages/actions/add-customer-actions/customer-details-action';
 import { CustomerListPageAction } from '../pages/actions/add-customer-actions/customer-list-action';
-import { WorkorderPageAction } from '../pages/actions/workorder-page-action';
+import { WorkorderPageAction } from '../pages/actions/workorder-action-page/workorder-create-page-action';
 import { initializeFramework } from '../utils/FrameworkBootstrapUtil';
 import { LoginPageAction } from '../pages/actions/login-page-actions/login-page-actions';
 import { CustomerPageAction } from '../pages/actions/master-settings-actions/customer-page-action';
 import { WorkOrderSettingsPageAction } from '../pages/actions/master-settings-actions/workorder-setting-action';
+import { WorkorderDetailsAction } from '../pages/actions/workorder-action-page/workorder-details-page-action';
 
 /**
  * Custom test fixtures
@@ -27,6 +28,7 @@ type MyFixtures = {
   workorderPage: WorkorderPageAction;
   masterSettingsPage: CustomerPageAction;
   workOrderPageSettings: WorkOrderSettingsPageAction;
+  workorderDetailsPage: WorkorderDetailsAction;
 };
 
 /**
@@ -76,6 +78,9 @@ export const test = base.extend<MyFixtures>({
 
   workOrderPageSettings: async ({ page }, use) => {
     await use(new WorkOrderSettingsPageAction(page));
+  },
+  workorderDetailsPage: async ({ page }, use) => {
+    await use(new WorkorderDetailsAction(page));
   }
 });
 

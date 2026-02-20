@@ -85,6 +85,7 @@ export class CommonPageAction {
     * It is added here in the common page action since it can be used across multiple pages that have an edit button with the same locator.
    */
   public async clickEditButton(): Promise<void> {
+    await this.actions.waitForElementClickable(this.locators.editButton);
     await this.actions.click(this.locators.editButton);
   }
 

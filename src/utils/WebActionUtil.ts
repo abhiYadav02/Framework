@@ -848,6 +848,25 @@ export class WebActionUtil {
     }
 
     /**
+     * Asserts that the given locator is not visible on the page.
+     * @param locator The locator of the element to assert invisibility.
+     */
+    public async expectElementNotVisible(locator: Locator): Promise<void> {
+        try {
+            await step(`Asserting element is not visible: ${locator}`, async () => {
+                logger.info(`Asserting element is not visible: ${locator}`);
+                await expect(locator).not.toBeVisible({ timeout: timeouts.largest });
+                logger.info(`Assertion passed: Element is not visible: ${locator}`);
+            });
+        } catch (error) {
+            await step(`Assertion failed: Element is visible: ${locator}. Error: ${error}`, async () => {
+                logger.error(`Assertion failed: Element is visible: ${locator}. Error: ${error}`);
+                throw error;
+            });
+        }
+    }
+
+    /**
      * Asserts that the given locator is hidden on the page.
      * @param locator The locator of the element to assert hidden state. 
      */
@@ -960,6 +979,44 @@ export class WebActionUtil {
         } catch (error) {
             await step(`Text inequality assertion failed. Unexpected: "${unexpectedText}". Error: ${error}`, async () => {
                 logger.error(`Text inequality assertion failed. Unexpected: "${unexpectedText}". Error: ${error}`);
+                throw error;
+            });
+        }
+    }
+
+    /**
+     * Asserts that the given locator is enabled.
+     * @param locator The locator of the element to assert enabled state.
+     */
+    public async expectElementEnabled(locator: Locator): Promise<void> {
+        try {
+            await step(`Asserting element is enabled: ${locator}`, async () => {
+                logger.info(`Asserting element is enabled: ${locator}`);
+                await expect(locator).toBeEnabled();
+                logger.info(`Assertion passed: Element is enabled: ${locator}`);
+            });
+        } catch (error) {
+            await step(`Assertion failed: Element is not enabled: ${locator}. Error: ${error}`, async () => {
+                logger.error(`Assertion failed: Element is not enabled: ${locator}. Error: ${error}`);
+                throw error;
+            });
+        }
+    }
+
+    /**
+     * Asserts that the given locator is disabled.
+     * @param locator The locator of the element to assert disabled state.
+     */
+    public async expectElementDisabled(locator: Locator): Promise<void> {
+        try {
+            await step(`Asserting element is disabled: ${locator}`, async () => {
+                logger.info(`Asserting element is disabled: ${locator}`);
+                await expect(locator).toBeDisabled();
+                logger.info(`Assertion passed: Element is disabled: ${locator}`);
+            });
+        } catch (error) {
+            await step(`Assertion failed: Element is not disabled: ${locator}. Error: ${error}`, async () => {
+                logger.error(`Assertion failed: Element is not disabled: ${locator}. Error: ${error}`);
                 throw error;
             });
         }

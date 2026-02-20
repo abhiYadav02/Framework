@@ -18,6 +18,7 @@ export class CommonPageLocator {
     public readonly closeButton: Locator;
     public readonly sidebarMenu: (sidebarMenu: string) => Locator;
     public readonly masterMenu: (masterMenu: string) => Locator;
+    public readonly editCustomerLink: Locator;
 
     /**
      * Initializes common locators used across multiple pages.
@@ -37,5 +38,6 @@ export class CommonPageLocator {
         this.h1titleLocator = (title: string) => locatorUtils.getLocator(page, `//h1[contains(text(),"${title}")]`);
         this.sidebarMenu = (sidebarMenu: string) => locatorUtils.getLocator(page, `//div[@class="sidebar-wrapper"]/descendant::a[text()="${sidebarMenu}"]`);
         this.masterMenu = (masterMenu: string) => locatorUtils.getLocator(page, `//div[@class="master-menu"]/descendant::a[text()="${masterMenu}"]`);
+        this.editCustomerLink = page.locator('a[title="Edit customer"]');
     }
 }

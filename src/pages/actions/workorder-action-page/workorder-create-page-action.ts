@@ -1,8 +1,11 @@
 import { Page } from "@playwright/test";
-import { WorkorderPageLocator } from "../locators/workorder-page-locator";
-import { WebActionUtil } from "../../utils/WebActionUtil";
-import { CommonPageAction } from "./common-page-action";
-import { WorkOrderSettingsLocator } from "../locators/master-settings-locator/workorder-settings-locator";
+import { WorkorderPageLocator } from "../../locators/workorder-page-locator/workorder-create-page-locator";
+import { WebActionUtil } from "../../../utils/WebActionUtil";
+import { CommonPageAction } from "../common-page-action";
+import { WorkOrderSettingsLocator } from "../../locators/master-settings-locator/workorder-settings-locator";
+import { AddCustomerPageLocators } from "../../locators/customer-page-locator/add-customer-page-locator";
+import { CommonPageLocator } from "../../locators/common-page-locator";
+import { th } from "@faker-js/faker";
 
 export class WorkorderPageAction {
 
@@ -10,12 +13,16 @@ export class WorkorderPageAction {
     private locators: WorkorderPageLocator;
     private commonPageAction: CommonPageAction;
     private wkoSettingsLocator: WorkOrderSettingsLocator;
+    private addCustomerPageLocator: AddCustomerPageLocators;
+    private commonPageLocators: CommonPageLocator;
 
     constructor(page: Page) {
         this.actions = WebActionUtil.getInstance();
         this.locators = new WorkorderPageLocator(page);
         this.commonPageAction = new CommonPageAction(page);
         this.wkoSettingsLocator = new WorkOrderSettingsLocator(page);
+        this.addCustomerPageLocator = new AddCustomerPageLocators(page);
+        this.commonPageLocators = new CommonPageLocator(page);
     }
 
     /**
@@ -32,6 +39,14 @@ export class WorkorderPageAction {
     public async verifyMandatoryPONumber(): Promise<void> {
         await this.waitForWorkOrderPageLoad();
         await this.actions.expectElementVisible(this.locators.poNumberRequiredIndicator);
+    }
+
+    /**
+     * Verifies the behavior of the PO Number field when the "Purchase Order Required" toggle is set to "No" on the Work Order page. It checks that the mandatory indicator for the PO Number field is not visible, indicating that the field is not required in this case. 
+     */
+    public async verifyPONumberBehaviorWhenPurchaseOrderRequiredIsNo(): Promise<void> {
+        await this.waitForWorkOrderPageLoad();
+        await this.actions.expectElementNotVisible(this.locators.poNumberRequiredIndicator);
     }
 
     /**
@@ -78,7 +93,7 @@ export class WorkorderPageAction {
      * Verifies that the Problem Code field is auto-filled with the expected values for Class, Estimated Duration, and Priority on the Work Order page.
      * @param classInput The expected value for the Class field.
      * @param estimatedDuration The expected value for the Estimated Duration field.
-     * @param priority  The expected value for the Priority field.
+     * @param priority The expected value for the Priority field.
      * @param problemReported The expected value for the Problem Reported field.
      */
     public async verifyAutoFillProblemCodeFields(
@@ -91,7 +106,7 @@ export class WorkorderPageAction {
         await this.actions.expectTextEquals(this.wkoSettingsLocator.classDropdownSelected, classInput);
         await this.actions.expectInputValueEquals(this.locators.workOrderInput("Estimated Time"), estimatedDuration);
         await this.actions.expectInputValueEquals(this.locators.workOrderInput("Priority"), priority.trim());
-        await this.actions.expectInputValueEquals(this.locators.problemReported, problemReported);
+        await this.actions.expectInputValueEquals(this.locators.textAreaInput("Problem Reported"), problemReported);
     }
 
     /**
@@ -119,5 +134,69 @@ export class WorkorderPageAction {
     public async verifyAutoFillLaborRateType(laborRateType: string): Promise<void> {
         await this.waitForWorkOrderPageLoad();
         await this.actions.expectInputValueEquals(this.locators.workOrderInput("Labor Rate Type"), laborRateType);
+    }
+
+    /**
+     * Turns off the "Purchase Order Required" toggle if it is currently on.
+     */
+    public async purchaseOrderRequiredToggleOff(): Promise<void> {
+        await this.actions.click(this.commonPageLocators.editCustomerLink);
+        await this.actions.waitForPageLoad();
+        if (await this.actions.isChecked(this.addCustomerPageLocator.purchaseOrderRequiredToggle)) {
+            await this.actions.click(this.addCustomerPageLocator.purchaseOrderRequiredToggle);
+        }
+        await this.actions.click(this.addCustomerPageLocator.saveButton);
+        await this.actions.waitForPageLoad();
+    }
+
+    /**
+     * Verifies that the Site Notes field on the Work Order page is auto-filled with the expected value.
+     * @param expectedSiteNotes The expected value for the Site Notes field to be verified against the actual value on the Work Order page.
+     */
+    public async verifySiteNotesAutoFilled(expectedSiteNotes: string): Promise<void> {
+        await this.actions.click(this.commonPageLocators.editButton);
+        await this.actions.waitForPageLoad();
+        await this.actions.expectInputValueEquals(this.locators.textAreaInput("Site Notes"), expectedSiteNotes);
+    }
+
+    /**
+     * Edits the Site Notes field on the Work Order page with the provided updated value.
+     * @param updatedSiteNotes The new value to be entered in the Site Notes field on the Work Order page.
+     */
+    public async editSiteNotes(updatedSiteNotes: string): Promise<void> {
+        await this.actions.clearAndTypeText(this.locators.textAreaInput("Site Notes"), updatedSiteNotes);
+        await this.clickSaveButton();
+    }
+
+    /**
+     * click on edit button on work order page to navigate to customer edit page
+     */
+    public async editWorkOrder(): Promise<void> {
+        await this.actions.click(this.commonPageLocators.editButton);
+        await this.actions.expectUrlContains('customer/edit');
+    }
+
+    /**
+     * Verifies that the Service Agreement field on the Work Order page is auto-filled with the expected value.
+     * @param serviceAgreement The expected value for the Service Agreement field to be verified against the actual value on the Work Order page.
+     */
+    public async verifyServiceAgreement(serviceAgreement: string): Promise<void> {
+        await this.waitForWorkOrderPageLoad();
+        await this.actions.expectInputValueEquals(this.locators.workOrderInput("Service Agreement"), serviceAgreement);
+    }
+
+    /**
+     * Clicks the "Schedule Now" button on the Work Order page to schedule the work order.
+     */
+    public async verifyScheduleNowButtonEnabled(): Promise<void> {
+        await this.waitForWorkOrderPageLoad();
+        await this.actions.expectElementEnabled(this.commonPageLocators.buttonLocator("Schedule"));
+    }
+
+    /**
+     * Clicks the "Save" button on the Work Order page to save the work order.
+     */
+    public async clickSaveButton(): Promise<void> {
+        await this.actions.click(this.commonPageLocators.buttonLocator("Save"));
     }
 }
