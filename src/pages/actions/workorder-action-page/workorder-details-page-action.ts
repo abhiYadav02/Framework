@@ -42,4 +42,14 @@ export class WorkorderDetailsAction {
         await this.waitForWorkOrderDetailsPageLoad();
         await this.actions.expectElementVisible(this.locators.siteNotes(expectedSiteNote));
     }
+
+    /**
+     * Verifies that the "Agreement" field on the Work Order page shows "None" when there is no service agreement available for the customer.
+     * It checks for the presence of the "None" text in the Agreement field, indicating that there are no service agreements associated with the customer for this work order.
+     */
+    public async verifyServiceAgreementNone(): Promise<void> {
+        await this.actions.waitForPageLoad();
+        await this.actions.waitForElementVisible(this.locators.agreementNone);
+        await this.actions.expectElementVisible(this.locators.agreementNone);
+    }
 }

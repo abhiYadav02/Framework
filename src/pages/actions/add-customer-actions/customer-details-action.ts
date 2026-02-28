@@ -48,6 +48,7 @@ export class CustomerDetailsPageAction {
     public async clickNewWorkOrderButton(): Promise<void> {
         await this.actions.waitForElementClickable(this.locators.newWorkOrderButton);
         await this.actions.click(this.locators.newWorkOrderButton);
+        await this.actions.waitForPageLoad();
     }
 
     /**
@@ -89,5 +90,23 @@ export class CustomerDetailsPageAction {
         if (!src) throw new Error('Map iframe src not found');
         await this.actions.switchToDefaultContent();
         await this.commonPageAction.backButtonClick();
+    }
+
+    /**
+     * Clicks on a specific tab on the customer details page based on the provided tab name.
+     * @param tabName The name of the tab to click on (e.g., "Agreements", "Work Orders", etc.).
+     *  This method will locate the tab based on its name and perform a click action to navigate to that tab's content on the customer details page.
+     */
+    public async clickOnTab(tabName: string): Promise<void> {
+        await this.actions.waitForPageLoad();
+        await this.actions.waitForElementClickable(this.locators.tab(tabName));
+        await this.actions.click(this.locators.tab(tabName));
+    }
+
+    /**
+     * Clicks the "New Agreement" button on the customer details page to initiate the creation of a new agreement for the customer.
+     */
+    public async clickNewAgreementButton(): Promise<void> {
+        await this.actions.click(this.locators.newAgreementButton);
     }
 }

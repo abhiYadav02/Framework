@@ -6,7 +6,6 @@ import { WebActionUtil } from "../../../utils/WebActionUtil";
 import { CustomerListPageLocators } from "../../locators/customer-page-locator/customer-list-page-locator";
 import { CommonPageAction } from "../common-page-action";
 import { timeouts } from "../../../config/timeouts-config";
-import { CustomerDetailsPageLocators } from "../../locators/customer-page-locator/customer-details-page-locator";
 /**
  * Actions for the Customer List page, including interactions and verifications related to the customer list.
  */
@@ -40,6 +39,7 @@ export class CustomerListPageAction {
     public async clickCustomerByName(customerName: string): Promise<void> {
         const customerLocator = this.locators.customerRowByName(customerName);
         await this.actions.click(customerLocator);
+        await this.actions.waitForPageLoad();
     }
 
     /**

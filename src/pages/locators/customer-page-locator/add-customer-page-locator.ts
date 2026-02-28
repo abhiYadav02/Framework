@@ -46,6 +46,7 @@ export class AddCustomerPageLocators {
     public readonly primaryMobileLabelRequired: Locator;
     public readonly primaryPhoneLabelRequired: Locator
     public readonly primaryEmailLabelRequired: Locator;
+    public readonly addAdditionalContactButton: Locator;
     public readonly saveButton: Locator;
     public readonly cancelButton: Locator;
     public readonly primaryContactRequiredError: Locator;
@@ -105,5 +106,6 @@ export class AddCustomerPageLocators {
         this.primaryContactRequiredErrors = locatorUtils.getLocator(page, `(//div[text()='Error'])[last()]`);
         this.dataSavedSuccessfullyMessage = locatorUtils.getLocator(page, '//div[text()="Success"]/following-sibling::div[text()="Data saved successfully"]');
         this.suggestedCustomers = locatorUtils.getLocator(page, '//h1[text()="Suggested Customers"]/following::div/child::div[contains(@class,"suggested-customer")]');
+        this.addAdditionalContactButton = locatorUtils.getLocator(page, '//button[contains(text(),"Add")]');
     }
 }

@@ -110,5 +110,6 @@ export class CommonPageAction {
   public async clickOnHomeMenu(): Promise<void> {
     await this.actions.click(this.locators.sidebarMenu('Home'));
     await this.actions.expectUrlContains('/home');
+    await this.actions.waitForPageLoad();
   }
 }

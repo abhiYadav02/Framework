@@ -40,6 +40,7 @@ export class HomePageActions {
      */
     public async navigateToCustomersSection(): Promise<void> {
         await this.commonPageAction.clickElementByDivText('Customers');
+        await this.actions.waitForPageLoad();
     }
 
     /**

@@ -1,0 +1,26 @@
+/**
+ * Utility functions for date manipulation and formatting.
+ * @returns Current date in "MM/DD/YYYY" format.
+ * @returns Future date in "MM/DD/YYYY" format based on the number of days provided.
+ */
+export async function getCurrentDate(): Promise<string> {
+    const currentDate = new Date();
+    const year = currentDate.getFullYear();
+    const month = String(currentDate.getMonth() + 1).padStart(2, '0');
+    const day = String(currentDate.getDate()).padStart(2, '0');
+    return `${month}/${day}/${year}`;
+}
+
+/**
+ * Utility function to get a future date based on the number of days provided.
+ * @param days Number of days to add to the current date.
+ * @returns Future date in "MM/DD/YYYY" format.
+ */
+export async function getFutureDate(days: number): Promise<string> {
+    const currentDate = new Date();
+    currentDate.setDate(currentDate.getDate() + days);
+    const year = currentDate.getFullYear();
+    const month = String(currentDate.getMonth() + 1).padStart(2, '0');
+    const day = String(currentDate.getDate()).padStart(2, '0');
+    return `${month}/${day}/${year}`;
+}

@@ -5,7 +5,6 @@ import { CommonPageAction } from "../common-page-action";
 import { WorkOrderSettingsLocator } from "../../locators/master-settings-locator/workorder-settings-locator";
 import { AddCustomerPageLocators } from "../../locators/customer-page-locator/add-customer-page-locator";
 import { CommonPageLocator } from "../../locators/common-page-locator";
-import { th } from "@faker-js/faker";
 
 export class WorkorderPageAction {
 
@@ -78,6 +77,31 @@ export class WorkorderPageAction {
         const expectedPhone = await this.actions.formatPhoneMask(phone);
         await this.actions.expectInputValueEquals(this.locators.workOrderInput("Phone"), expectedPhone);
         await this.actions.expectInputValueEquals(this.locators.workOrderInput("Email"), email);
+    }
+
+    /**
+     * Verifies that the secondary contact information fields are displayed in a dropdown and contain the expected values on the Work Order page.
+     * @param secondContactInformation An array of expected values for the secondary contact information fields.
+     */
+    public async verifySecondaryContactInformationFieldsDropdown(
+        secondContactInformation: string[],
+    ): Promise<void> {
+        await this.waitForWorkOrderPageLoad();
+        await this.actions.click(this.locators.contactDescription);
+        const element = this.locators.secondaryContactInformation;
+        const count = await element.count();
+        for (let i = 0; i < count; i++) {
+            await this.actions.expectTextEquals(element.nth(i), secondContactInformation[i]);
+        }
+    }
+
+    /**
+     * Selects a secondary contact information from the dropdown on the Work Order page by clicking on the contact description.
+     */
+    public async selectSecondaryContactInformationFromDropdown(): Promise<void> {
+        await this.waitForWorkOrderPageLoad();
+        await this.actions.click(this.locators.contactDescription);
+        await this.actions.click(this.locators.workOrderContactList);
     }
 
     /**
@@ -182,6 +206,7 @@ export class WorkorderPageAction {
      */
     public async verifyServiceAgreement(serviceAgreement: string): Promise<void> {
         await this.waitForWorkOrderPageLoad();
+        await this.actions.waitForPageLoad();
         await this.actions.expectInputValueEquals(this.locators.workOrderInput("Service Agreement"), serviceAgreement);
     }
 
@@ -191,6 +216,16 @@ export class WorkorderPageAction {
     public async verifyScheduleNowButtonEnabled(): Promise<void> {
         await this.waitForWorkOrderPageLoad();
         await this.actions.expectElementEnabled(this.commonPageLocators.buttonLocator("Schedule"));
+    }
+
+    /**
+     * Navigates back to the Customer Details page, selects the created customer from the list, and verifies that the customer details page is displayed with the correct customer information.
+     * @param customerName The name of the customer to be selected from the list on the Customer Details page.
+     */
+    public async selectCreatedCustomer(customerName: string): Promise<void> {
+        await this.commonPageAction.backButtonClick();
+        await this.actions.click(this.commonPageLocators.linkLocator(customerName));
+        await this.actions.waitForPageLoad();
     }
 
     /**

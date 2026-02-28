@@ -6,6 +6,7 @@ import { locatorUtils } from "../../utils/LocatorUtils";
  */
 export class CommonPageLocator {
     public readonly titleLocator: (title: string) => Locator;
+    public readonly linkLocator: (linkText: string) => Locator;
     public readonly containsTextLocator: (text: string) => Locator;
     public readonly buttonLocator: (buttonText: string) => Locator;
     public readonly divTextLocator: (divText: string) => Locator;
@@ -26,6 +27,7 @@ export class CommonPageLocator {
      */
     constructor(page: Page) {
         this.titleLocator = (title: string) => locatorUtils.getElementByTitle(page, title);
+        this.linkLocator = (linkText: string) => locatorUtils.getLocator(page, `//a[contains(text(),"${linkText}")]`);
         this.containsTextLocator = (text: string) => locatorUtils.getElementByTextContains(page, text);
         this.buttonLocator = (buttonText: string) => locatorUtils.getElementByRole(page, 'button', buttonText);
         this.divTextLocator = (divText: string) => locatorUtils.getLocator(page, `//div[text()="${divText}"]`);

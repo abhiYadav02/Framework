@@ -232,6 +232,33 @@ export class AddCustomerPageAction {
     }
 
     /**
+     * Clicks the "Add" button to add additional contact information fields for a secondary contact.
+     */
+    public async clickAdditionalContactButton(): Promise<void> {
+        await this.actions.click(this.locators.addAdditionalContactButton);
+        await this.actions.waitForPageLoad();
+    }
+
+    /**
+     * Fills the Secondary Contact Information section.
+     * @param secondNameOrDescription The name or description for the secondary contact.
+     * @param secondPrimaryMobile The secondary primary mobile number.
+     * @param secondPrimaryPhone The secondary primary phone number.
+     * @param secondPrimaryEmail The secondary primary email address.
+     */
+    public async fillSecondaryContactInformation(
+        secondNameOrDescription: string,
+        secondPrimaryMobile: string,
+        secondPrimaryPhone: string,
+        secondPrimaryEmail: string
+    ): Promise<void> {
+        await this.actions.typeText(this.locators.nameOrDescriptionInput.nth(1), secondNameOrDescription);
+        await this.actions.typeText(this.locators.primaryMobileInput.nth(1), secondPrimaryMobile);
+        await this.actions.typeText(this.locators.primaryPhoneInput.nth(1), secondPrimaryPhone);
+        await this.actions.typeText(this.locators.primaryEmailInput.nth(1), secondPrimaryEmail);
+    }
+
+    /**
      * Verifies that the Primary Contact fields are auto-filled from the Billing Address fields.
      */
     public async verifyPrimaryContactAutoFilledFromBillingAddress(): Promise<void> {

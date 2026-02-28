@@ -13,6 +13,8 @@ import { LoginPageAction } from '../pages/actions/login-page-actions/login-page-
 import { CustomerPageAction } from '../pages/actions/master-settings-actions/customer-page-action';
 import { WorkOrderSettingsPageAction } from '../pages/actions/master-settings-actions/workorder-setting-action';
 import { WorkorderDetailsAction } from '../pages/actions/workorder-action-page/workorder-details-page-action';
+import { AddAgreementPageAction } from '../pages/actions/agreement-page-action/add-agreement-page-action';
+import { ListAgreementPageAction } from '../pages/actions/agreement-page-action/list-agreement-page-action';
 
 /**
  * Custom test fixtures
@@ -29,6 +31,8 @@ type MyFixtures = {
   masterSettingsPage: CustomerPageAction;
   workOrderPageSettings: WorkOrderSettingsPageAction;
   workorderDetailsPage: WorkorderDetailsAction;
+  addAgreementPageAction: AddAgreementPageAction;
+  listAgreementPageAction: ListAgreementPageAction;
 };
 
 /**
@@ -81,6 +85,12 @@ export const test = base.extend<MyFixtures>({
   },
   workorderDetailsPage: async ({ page }, use) => {
     await use(new WorkorderDetailsAction(page));
+  },
+  addAgreementPageAction: async ({ page }, use) => {
+    await use(new AddAgreementPageAction(page));
+  },
+  listAgreementPageAction: async ({ page }, use) => {
+    await use(new ListAgreementPageAction(page));
   }
 });
 

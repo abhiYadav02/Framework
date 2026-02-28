@@ -16,6 +16,10 @@ export interface CustomerData {
   contactDescription?: string;
   siteNote?: string;
   updatedSiteNote?: string;
+  secondContactDescription?: string;
+  secondMobileNumber?: string;
+  secondPhoneNumber?: string;
+  secondEmail?: string;
 }
 
 /**
@@ -41,6 +45,10 @@ export function createCustomerData(
     contactDescription: FakerUtil.getNameOrDescription(),
     siteNote: siteNote,
     updatedSiteNote: `${siteNote} - Updated ${Date.now()}`,
+    secondContactDescription: FakerUtil.getNameOrDescription(),
+    secondMobileNumber: FakerUtil.getMobileNumber(),
+    secondPhoneNumber: FakerUtil.getPhoneNumber(),
+    secondEmail: FakerUtil.getEmail(),
     ...overrides,
   };
 }

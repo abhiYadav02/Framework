@@ -14,6 +14,10 @@ export class CustomerDetailsPageLocators {
     public readonly addressDiv: Locator;
     public readonly googleMapsIframe: Locator;
     public readonly customerDetailsTitle: Locator;
+    public readonly agreementName: Locator;
+    public readonly listAgreementName: Locator;
+    public readonly tab: (tabName: string) => Locator;
+    public readonly newAgreementButton: Locator;
 
     /**
      * Initializes locators for the Customer Details page.
@@ -29,5 +33,9 @@ export class CustomerDetailsPageLocators {
         this.viewDetailsButton = locatorUtils.getLocator(page, '//div[contains(@class,"p-overlaypanel-content")]/descendant::button');
         this.addressDiv = locatorUtils.getLocator(page, '//div[contains(@class,"pointer address")]');
         this.googleMapsIframe = locatorUtils.getLocator(page, 'iframe[src*="google.com/maps"]');
+        this.agreementName = locatorUtils.getLocator(page, '//label[text()="Agreement"]/following::div[contains(@class,"agreemnt-name")]');
+        this.listAgreementName = locatorUtils.getLocator(page, '//label[text()="Agreement"]/following::span[contains(@class,"agr-name")]');
+        this.tab = (tabName: string) => page.locator(`//div[contains(@class,"tab-item")]/descendant::h2[text()="${tabName}"]`);
+        this.newAgreementButton = page.locator('//button[contains(text(),"New Agreement")]');
     }
 }
