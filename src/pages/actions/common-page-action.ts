@@ -77,6 +77,7 @@ export class CommonPageAction {
    * This is a common action that can be used across different pages when confirming an action.
    */
   public async clickConfirmationYesButton(): Promise<void> {
+    await this.actions.waitForElementClickable(this.locators.confirmationYesButton);
     await this.actions.click(this.locators.confirmationYesButton);
   }
 

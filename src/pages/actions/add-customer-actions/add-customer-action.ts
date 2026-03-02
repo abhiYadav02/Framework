@@ -157,7 +157,9 @@ export class AddCustomerPageAction {
      * Verifies that the "Same as Billing Address" toggle is set to "Yes" and that billing address fields are populated correctly.
      */
     public async verifySameAsBillingAddressToggleYes(): Promise<void> {
-        await this.actions.click(this.locators.sameAsBillingAddressLabel);
+        if (!await this.actions.isChecked(this.locators.sameAsBillingAddressToggle)) {
+            await this.actions.click(this.locators.sameAsBillingAddressLabel);
+        }
         await this.actions.click(this.locators.billingAddressSection);
         await this.actions.expectInputValueEquals(this.locators.billingAddressLine1Input, await this.actions.getInputValue(this.locators.addressLine1Input));
         await this.actions.expectInputValueEquals(this.locators.billingAddressLine2Input, await this.actions.getInputValue(this.locators.addressLine2Input));

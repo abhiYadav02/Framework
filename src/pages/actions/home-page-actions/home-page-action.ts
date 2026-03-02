@@ -49,8 +49,9 @@ export class HomePageActions {
     public async performLogout(): Promise<void> {
         await this.actions.click(this.locators.web_user_block);
         await this.actions.click(this.locators.logout);
-        if (await this.commonPageLocators.confirmationYesButton.isVisible()) {
-            await this.commonPageAction.clickConfirmationYesButton();
+        const confirmationBtn = this.locators.accept_button;
+        if (await this.actions.isVisible(confirmationBtn)) {
+            await this.actions.click(confirmationBtn);
         }
     }
 }

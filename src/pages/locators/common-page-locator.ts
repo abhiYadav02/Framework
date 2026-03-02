@@ -38,7 +38,7 @@ export class CommonPageLocator {
         this.editButton = locatorUtils.getLocator(page, '//button[contains(@class,"edit-cstr-btn")]');
         this.closeButton = locatorUtils.getLocator(page, '//button[@aria-label="Close"]');
         this.h1titleLocator = (title: string) => locatorUtils.getLocator(page, `//h1[contains(text(),"${title}")]`);
-        this.sidebarMenu = (sidebarMenu: string) => locatorUtils.getLocator(page, `//div[@class="sidebar-wrapper"]/descendant::a[text()="${sidebarMenu}"]`);
+        this.sidebarMenu = (sidebarMenu: string) => locatorUtils.getLocator(page, `//div[@class="sidebar-wrapper"]/descendant::a[contains(text(),"${sidebarMenu}")]`);
         this.masterMenu = (masterMenu: string) => locatorUtils.getLocator(page, `//div[@class="master-menu"]/descendant::a[text()="${masterMenu}"]`);
         this.editCustomerLink = page.locator('a[title="Edit customer"]');
     }

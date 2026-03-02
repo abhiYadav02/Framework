@@ -283,24 +283,29 @@ export class WebActionUtil {
 
     //================== Action Methods ==================//
     /**
-     * Clicks on the given locator after ensuring it is visible.
+     * Clicks on the given locator after ensuring it is visible and clickable.
+     * If the normal click fails, it attempts a JavaScript click as a fallback.
      * @param locator The locator of the element to click.
      */
     public async click(locator: Locator) {
-        try {
-            await step(`Clicking element: ${locator}`, async () => {
-                logger.info(`Attempting to click element: ${locator}`);
+        await step(`Clicking element: ${locator}`, async () => {
+            try {
+                logger.info(`Attempting normal click on: ${locator}`);
                 await this.waitForElementVisible(locator);
                 await locator.scrollIntoViewIfNeeded();
-                await locator.click();
-                logger.info(`Successfully clicked element: ${locator}`);
-            });
-        } catch (error) {
-            await step(`Failed to click element: ${locator}. Error: ${error}`, async () => {
-                logger.error(`Failed to click element: ${locator}. Error: ${error}`);
-                throw error;
-            });
-        }
+                await locator.click({ timeout: timeouts.medium });
+                logger.info(`Normal click successful: ${locator}`);
+            } catch (error) {
+                logger.warn(`Normal click failed. Attempting JS click on: ${locator}`);
+                try {
+                    await locator.evaluate((el: HTMLElement) => el.click());
+                    logger.info(`JS click successful: ${locator}`);
+                } catch (jsError) {
+                    logger.error(`JS click also failed on: ${locator}. Error: ${jsError}`);
+                    throw jsError;
+                }
+            }
+        });
     }
 
     /**
@@ -318,6 +323,27 @@ export class WebActionUtil {
         } catch (error) {
             await step(`Failed to double-click element: ${locator}. Error: ${error}`, async () => {
                 logger.error(`Failed to double-click element: ${locator}. Error: ${error}`);
+                throw error;
+            });
+        }
+    }
+
+    /**
+     * Hovers the mouse over the given locator and then clicks it.
+     * @param locator The locator of the element to hover and click.
+     */
+    public async mouseHoverAndClick(locator: Locator) {
+        try {
+            await step(`Hovering over and clicking element: ${locator}`, async () => {
+                logger.info(`Hovering over and clicking element: ${locator}`);
+                await this.waitForElementVisible(locator);
+                await locator.hover();
+                await locator.click({ timeout: timeouts.medium });
+                logger.info(`Successfully hovered and clicked element: ${locator}`);
+            });
+        } catch (error) {
+            await step(`Failed to hover and click element: ${locator}. Error: ${error}`, async () => {
+                logger.error(`Failed to hover and click element: ${locator}. Error: ${error}`);
                 throw error;
             });
         }
@@ -541,7 +567,7 @@ export class WebActionUtil {
         try {
             return await step(`Checking if element is visible: ${locator}`, async () => {
                 logger.info(`Checking if element is visible: ${locator}`);
-                const isVisible = await locator.isVisible();
+                const isVisible = await locator.isVisible({ timeout: timeouts.medium });
                 logger.info(`Element visibility status: ${isVisible} for ${locator}`);
                 return isVisible;
             });

@@ -27,10 +27,12 @@ export class ListAgreementPageAction {
      */
     public async navigateToListAgreementPage(): Promise<void> {
         await this.action.waitForPageLoad();
-        if(await this.action.isVisible(this.locators.allAgreementsLink)) {
+        await this.action.click(this.commonPageLocator.sidebarMenu('Home'));
+        await this.action.click(this.commonPageLocator.sidebarMenu('Agreement'));
+        const agreementLinkVisible = await this.action.isVisible(this.locators.allAgreementsLink);
+        if (agreementLinkVisible) {
             await this.action.click(this.locators.allAgreementsLink);
         }
-        await this.action.click(this.commonPageLocator.sidebarMenu('Agreement'));
         await this.waitForListAgreementTitle();
     }
 

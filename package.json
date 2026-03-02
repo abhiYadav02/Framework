@@ -4,6 +4,7 @@
   "description": "Automation framework for TMS Service Factor application for Web and Web_app platforms.",
   "main": "index.js",
   "scripts": {
+    "regression-suite": "cross-env ENV=stage npx playwright test ./tests/regression && cross-env ENV=stage ts-node scripts/update-html-report.ts",
     "login-test": "cross-env ENV=stage npx playwright test ./tests/regression/login/login-logout.spec.ts && cross-env ENV=stage ts-node scripts/update-html-report.ts",
     "add-new-customer-test": "cross-env ENV=stage npx playwright test  ./tests/regression/add-customer/add-customer.spec.ts && cross-env ENV=stage ts-node scripts/update-html-report.ts",
     "work-order-test": "cross-env ENV=stage npx playwright test  ./tests/regression/work-order/work-order.spec.ts && cross-env ENV=stage ts-node scripts/update-html-report.ts",

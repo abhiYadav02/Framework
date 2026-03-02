@@ -41,7 +41,7 @@ export default defineConfig({
   /* Fail the build on CI if you accidentally left test.only in the source code. */
   retries: process.env.CI ? 2 : 0,
   /* Opt out of parallel tests on CI. */
-  workers: process.env.CI ? 1 : 2,
+  workers: process.env.CI ? 1 : 1,
   /* Reporter to use on CI. See https://playwright.dev/docs/test-reporters */
   forbidOnly: !!process.env.CI,
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */

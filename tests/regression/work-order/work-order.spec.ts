@@ -193,6 +193,7 @@ test('Work Order', async ({
             await getCurrentDate()
         );
         await addAgreementPageAction.clickSaveButton();
+        await addAgreementPageAction.getAgreementNumber();
         await commonPage.clickOnHomeMenu();
         await homePage.navigateToCustomersSection();
         await customerListPage.searchCustomer(customerData.companyName!);
