@@ -176,6 +176,15 @@ export class FakerUtil {
     }
 
     /**
+     * Generates a random PO number in the format "PO-XXXXXXXX
+     * @returns A fake PO number (e.g., "PO-1A2B3C4D").
+     */
+    public static getPONumber(): string {
+        const poNumber = `PO-${faker.string.alphanumeric({ length: 8, casing: 'upper' })}`;
+        return poNumber;
+    }
+
+    /**
      * Generates a random contact type name or description.
      * @returns A fake contact type (e.g., "Billing Contact", "Primary Contact", "Secondary Contact", "Technical Contact").
      */

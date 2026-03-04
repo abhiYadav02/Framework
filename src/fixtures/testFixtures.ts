@@ -15,6 +15,7 @@ import { WorkOrderSettingsPageAction } from '../pages/actions/master-settings-ac
 import { WorkorderDetailsAction } from '../pages/actions/workorder-action-page/workorder-details-page-action';
 import { AddAgreementPageAction } from '../pages/actions/agreement-page-action/add-agreement-page-action';
 import { ListAgreementPageAction } from '../pages/actions/agreement-page-action/list-agreement-page-action';
+import { InvoicePageAction } from '../pages/actions/workorder-action-page/invoice-page-action';
 
 /**
  * Custom test fixtures
@@ -33,6 +34,7 @@ type MyFixtures = {
   workorderDetailsPage: WorkorderDetailsAction;
   addAgreementPageAction: AddAgreementPageAction;
   listAgreementPageAction: ListAgreementPageAction;
+  invoicePageAction: InvoicePageAction;
 };
 
 /**
@@ -91,6 +93,9 @@ export const test = base.extend<MyFixtures>({
   },
   listAgreementPageAction: async ({ page }, use) => {
     await use(new ListAgreementPageAction(page));
+  },
+  invoicePageAction: async ({ page }, use) => {
+    await use(new InvoicePageAction(page));
   }
 });
 

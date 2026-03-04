@@ -49,6 +49,14 @@ export class WorkorderPageAction {
     }
 
     /**
+     * Fills the PO Number field on the Work Order page with the provided value.
+     * @param poNumber The value to be entered in the PO Number field on the Work Order page.
+     */
+    public async fillPONumber(poNumber: string): Promise<void> {
+        await this.actions.typeText(this.locators.workOrderInput("PO Number"), poNumber);
+    }
+
+    /**
      * Navigates back to the Customer Details page from the Work Order page.
      */
     public async goBackToCustomerDetailsPage(): Promise<void> {

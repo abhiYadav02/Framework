@@ -20,6 +20,7 @@ export interface CustomerData {
   secondMobileNumber?: string;
   secondPhoneNumber?: string;
   secondEmail?: string;
+  poNumber?: string;
 }
 
 /**
@@ -49,6 +50,7 @@ export function createCustomerData(
     secondMobileNumber: FakerUtil.getMobileNumber(),
     secondPhoneNumber: FakerUtil.getPhoneNumber(),
     secondEmail: FakerUtil.getEmail(),
+    poNumber: FakerUtil.getPONumber(),
     ...overrides,
   };
 }

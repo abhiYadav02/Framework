@@ -1,7 +1,7 @@
 import { Page } from '@playwright/test';
 import { WebActionUtil } from '../../../utils/WebActionUtil';
 import { LoginPageLocators } from '../../locators/login-page-locator';
-import { ConfigUtil } from '../../../config/config';
+import { timeouts } from '../../../config/timeouts-config';
 
 export class LoginPageAction {
   private actions: WebActionUtil;
@@ -27,7 +27,9 @@ export class LoginPageAction {
    * @param password The password to login with.
    */
   public async performLogin(username: string, password: string): Promise<void> {
+    await this.actions.waitForElementVisible(this.locators.username);
     await this.actions.clearAndTypeText(this.locators.username, username);
+    await this.actions.waitForElementVisible(this.locators.password);
     await this.actions.clearAndTypeText(this.locators.password, password);
     await this.actions.click(this.locators.loginBtn);
   }
@@ -38,7 +40,7 @@ export class LoginPageAction {
   public async verifyErrorMessageDisplayed(): Promise<void> {
     let popupAppeared = false;
     try {
-      await this.locators.errorMsg.waitFor({ state: 'visible', timeout: 4000 });
+      await this.locators.errorMsg.waitFor({ state: 'visible', timeout: timeouts.large });
       popupAppeared = true;
     } catch { }
     if (popupAppeared) {

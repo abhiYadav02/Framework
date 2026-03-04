@@ -44,7 +44,7 @@ test('Add Customer Flow - 1', async ({ loginPage, homePage, addCustomerPage, cus
     });
 
     await test.step('TC-004 - Verify Sub Customer Creation and Display Based on Selection', async () => {
-        await addCustomerPage.fillisSubCustomer(customer.companyName!);
+        await addCustomerPage.fillIsSubCustomer(customer.companyName!);
         await addCustomerPage.verifySameAsBillingAddressToggleNo();
         await addCustomerPage.verifySubCustomerBillingAddress(
             FakerUtil.getNameOrDescription(),

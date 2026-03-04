@@ -90,7 +90,7 @@ export class AddCustomerPageAction {
      * Fills the "Is Sub-Customer" field.
      * @param isSubCustomer The value to select for the "Is Sub-Customer" field with active user.
      */
-    public async fillisSubCustomer(isSubCustomer: string): Promise<void> {
+    public async fillIsSubCustomer(isSubCustomer: string): Promise<void> {
         await this.actions.typeText(this.locators.isSubCustomerInput, isSubCustomer);
         await this.commonPageAction.clickSpanByText(isSubCustomer);
     }
