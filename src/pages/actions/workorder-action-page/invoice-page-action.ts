@@ -106,4 +106,48 @@ export class InvoicePageAction {
         await this.actions.expectElementVisible(this.locators.customerInvoiceSuccessToastMessage);
         await this.actions.waitForElementHidden(this.locators.customerInvoiceSuccessToastMessage);
     }
+
+    /**
+     * Clicks a link element identified by its text.
+     */
+    public async clickChangeStatusButton(): Promise<void> {
+        const locator = this.commonPageLocator.linkLocator("Change Status");
+        await this.actions.click(locator);
+    }
+
+    /**
+     * Waits for the "Change Status" header to be visible on the page, indicating that the change status modal has opened successfully.
+     */
+    public async waitForChangeStatusHeader(): Promise<void> {
+        await this.actions.waitForPageLoad();
+        await this.actions.waitForElementVisible(this.locators.changeStatusHeader);
+    }
+
+    /**
+     * Clicks a span element identified by its text.
+     * @param statusOption The text of the span element representing the status option to click on in the change status modal.
+     */
+    public async selectStatus(statusOption: string): Promise<void> {
+        const locator = this.commonPageLocator.spanTextLocator(statusOption);
+        await this.actions.click(locator);
+    }
+
+    /**
+     * Clicks a button element identified by its text.
+     * @param statusOption  The text of the button element representing the status option to click on in the change status modal.
+     */
+    public async clickOnChangeStatusButton(statusOption: string): Promise<void> {
+        await this.actions.click(this.commonPageLocator.buttonContainsTextLocator(statusOption));
+        await this.actions.waitForPageLoad();
+    }
+
+    /**
+     * Verifies that the status of the invoice has been updated successfully by checking for the presence of a span element with the updated status text on the page.
+     * @param statusOption The text of the span element representing the updated status to verify on the page after changing the invoice status.
+     */
+    public async verifyStatusUpdate(statusOption: string): Promise<void> {
+        const statusLocator = this.commonPageLocator.spanTextLocator(statusOption);
+        await this.actions.waitForElementVisible(statusLocator);
+        await this.actions.expectElementVisible(statusLocator);
+    }
 }

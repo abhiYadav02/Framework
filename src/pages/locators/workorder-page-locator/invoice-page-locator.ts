@@ -12,6 +12,7 @@ export class InvoicePageLocators {
     public readonly successToastMessage: Locator;
     public readonly customerInvoiceSuccessToastMessage: Locator;
     public readonly billToAddress: Locator;
+    public readonly changeStatusHeader: Locator;
 
     /**
      * Initializes locators for the Invoice page.
@@ -26,5 +27,6 @@ export class InvoicePageLocators {
         this.successToastMessage = page.locator('//div[contains(@class,"p-toast-message-content")]/descendant::div[text()="Data has been saved successfully!"]');
         this.customerInvoiceSuccessToastMessage = page.locator('//div[contains(@class,"p-toast-message-content")]/descendant::div[text()="Customer invoice has been created successfully!"]');
         this.billToAddress = page.locator('//label[contains(normalize-space(),"Bill To Address")]/parent::*/descendant::span');
+        this.changeStatusHeader = page.locator('//h4[contains(@class,"modal-title") and text()="Change Status"]');
     }
 }
