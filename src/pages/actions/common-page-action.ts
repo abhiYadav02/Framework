@@ -43,6 +43,7 @@ export class CommonPageAction {
    * @param buttonText The text of the button to click.
    */
   public async clickButtonByText(buttonText: string): Promise<void> {
+    await this.actions.waitForElementClickable(this.locators.buttonLocator(buttonText));
     const locator = this.locators.buttonLocator(buttonText);
     await this.actions.click(locator);
   }

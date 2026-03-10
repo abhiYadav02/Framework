@@ -2,6 +2,7 @@ import { Page } from "@playwright/test";
 import { WebActionUtil } from "../../../utils/WebActionUtil";
 import { CustomerDetailsPageLocators } from "../../locators/customer-page-locator/customer-details-page-locator";
 import { CommonPageAction } from "../common-page-action";
+import { timeouts } from "../../../config/timeouts-config";
 
 export class CustomerDetailsPageAction {
     private actions: WebActionUtil;
@@ -98,8 +99,7 @@ export class CustomerDetailsPageAction {
      *  This method will locate the tab based on its name and perform a click action to navigate to that tab's content on the customer details page.
      */
     public async clickOnTab(tabName: string): Promise<void> {
-        await this.actions.waitForTimeout(5000);
-        await this.actions.waitForPageLoad();
+        await this.actions.waitForTimeout(timeouts.medium);
         await this.actions.waitForElementClickable(this.locators.tab(tabName));
         await this.actions.click(this.locators.tab(tabName));
     }

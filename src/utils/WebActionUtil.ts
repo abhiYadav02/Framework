@@ -2,7 +2,6 @@ import { Page, Locator, expect } from '@playwright/test';
 import logger from '../config/looger-config';
 import { timeouts } from '../config/timeouts-config';
 import { step } from 'allure-js-commons';
-import { th } from '@faker-js/faker';
 
 export class WebActionUtil {
     private static instance: WebActionUtil;
@@ -214,7 +213,7 @@ export class WebActionUtil {
         try {
             await step(`Waiting for page to load completely`, async () => {
                 logger.info(`Waiting for page to load completely`);
-                await this.page.waitForLoadState('networkidle', { timeout: timeouts.huge });
+                await this.page.waitForLoadState('domcontentloaded', { timeout: timeouts.huge });
                 logger.info(`Page has loaded completely`);
             });
         } catch (error) {
@@ -469,6 +468,27 @@ export class WebActionUtil {
         } catch (error) {
             await step(`Failed to hover over element: ${locator}. Error: ${error}`, async () => {
                 logger.error(`Failed to hover over element: ${locator}. Error: ${error}`);
+                throw error;
+            });
+        }
+    }
+
+    /**
+     * Selects an option from a dropdown element specified by the locator, using the provided option value. This method ensures that the dropdown is visible before attempting to select the option, and includes error handling to log any issues that occur during the selection process.
+     * @param locator The locator of the dropdown element from which to select an option.
+     * @param optionValue The value of the option to select from the dropdown, which should match the value attribute of the option element in the HTML.
+     */
+    public async selectOption(locator: Locator, optionValue: string) {
+        try {
+            await step(`Selecting option "${optionValue}" from element: ${locator}`, async () => {
+                logger.info(`Selecting option "${optionValue}" from element: ${locator}`);
+                await this.waitForElementVisible(locator);
+                await locator.selectOption(optionValue);
+                logger.info(`Successfully selected option "${optionValue}" from element: ${locator}`);
+            });
+        } catch (error) {
+            await step(`Failed to select option "${optionValue}" from element: ${locator}. Error: ${error}`, async () => {
+                logger.error(`Failed to select option "${optionValue}" from element: ${locator}. Error: ${error}`);
                 throw error;
             });
         }

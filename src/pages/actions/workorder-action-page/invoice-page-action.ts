@@ -2,6 +2,7 @@ import { Page } from "@playwright/test";
 import { WebActionUtil } from "../../../utils/WebActionUtil";
 import { InvoicePageLocators } from "../../locators/workorder-page-locator/invoice-page-locator";
 import { CommonPageLocator } from "../../locators/common-page-locator";
+import { timeouts } from "../../../config/timeouts-config";
 
 export class InvoicePageAction {
     private actions: WebActionUtil;
@@ -149,5 +150,180 @@ export class InvoicePageAction {
         const statusLocator = this.commonPageLocator.spanTextLocator(statusOption);
         await this.actions.waitForElementVisible(statusLocator);
         await this.actions.expectElementVisible(statusLocator);
+    }
+
+    /**
+     * Retrieves the total amount displayed on the Invoice page, which can be used for calculations and assertions related to the total amount after updating the quantity, rate, discount, or tax of the invoice item.
+     * @returns The total amount displayed on the Invoice page as a string, which can be used to verify that the total amount is updated correctly after performing various actions on the invoice item.
+     */
+    public async getTotalAmount(): Promise<string> {
+        const totalAmount = await this.actions.getText(this.locators.invoiceTotalAmount);
+        return totalAmount.trim();
+    }
+
+    /**
+     * Retrieves the rate of the invoice item displayed on the Invoice page, which can be used for calculations and assertions related to the total amount after updating the quantity or rate of the invoice item.
+     * @return The rate of the invoice item as a string, which is displayed on the Invoice page and can be used to verify that the rate update has been applied correctly and that the total amount is updated accordingly.
+     */
+    public async getRate(): Promise<string> {
+        const rate = await this.actions.getText(this.locators.invoiceRate);
+        return rate.trim();
+    }
+    /**
+     * Updates the quantity of the invoice item by clearing the existing value in the quantity input field
+     * and typing a new quantity value,then waits for the page to load after updating the quantity.
+     * @param newQuantity The new quantity value to be entered in the quantity input field for the invoice item.
+     */
+    public async updateQuantity(newQuantity: string): Promise<void> {
+        await this.actions.waitForElementClickable(this.locators.invoiceQuantity);
+        await this.actions.click(this.locators.invoiceQuantity);
+        await this.actions.waitForElementVisible(this.locators.invoiceQuantityInput);
+        await this.actions.clearAndTypeText(this.locators.invoiceQuantityInput, newQuantity);
+        await this.clickSaveButton();
+        await this.actions.click(this.commonPageLocator.confirmationYesButton);
+        await this.actions.waitForPageLoad();
+    }
+
+    /**
+     * Verifies that the total amount displayed on the Invoice page is updated correctly after changing the quantity of the invoice item, 
+     * by calculating the expected total based on the updated quantity and rate, and comparing it with the actual total amount displayed on the page.
+     * @param updatedQuantity The updated quantity value that was entered for the invoice item, which is used to calculate the expected total amount.
+     * @param rate The rate value for the invoice item, which is used along with the updated quantity to calculate the expected total amount after the quantity update.
+     */
+    public async verifyTotalAmountAfterQuantityUpdate(beforeUpdatedTotalAmount: string, updatedQuantity: string, rate: string): Promise<void> {
+        await this.actions.waitForTimeout(timeouts.medium);
+        await this.actions.waitForElementVisible(this.locators.invoiceTotalAmount);
+        const actualTotal = await this.actions.getText(this.locators.invoiceTotalAmount);
+        const numericTotal = actualTotal.trim();
+        const expectedTotal = `$${parseInt(updatedQuantity) * parseInt(rate)}.00`;
+        await this.actions.expectToBe(numericTotal, expectedTotal);
+        await this.actions.expectTextNotEquals(this.locators.invoiceTotalAmount, beforeUpdatedTotalAmount);
+    }
+
+    /**
+     * Selects a discount type from the discount type dropdown on the Invoice page and waits for the dropdown options to be visible before clicking on the specified discount type option.
+     * @param discountType The text of the discount type option to select from the discount type dropdown on the Invoice page, such as "Discount %" or "Discount Value".
+     */
+    public async slectDiscountType(discountType: string): Promise<void> {
+        await this.actions.click(this.locators.selectDropdown);
+        const dropdownOptionLocator = this.locators.discountOption(discountType);
+        await this.actions.waitForElementVisible(dropdownOptionLocator);
+        await this.actions.click(dropdownOptionLocator);
+    }
+
+    /**
+     * Enters a discount value in the discount input field on the Invoice page, clicks the "Save" button to apply the discount, and waits for a short timeout to allow the page to update with the new discount value before performing any further actions or assertions.
+     * @param discountValue The discount value to be entered in the discount input field on the Invoice page, which can be either a percentage value (e.g., "10" for 10%) or a fixed amount value (e.g., "20" for $20), depending on the selected discount type.
+     */
+    public async enterDiscountValue(discountValue: string): Promise<void> {
+        await this.actions.clearAndTypeText(this.locators.discountInputLocator, discountValue);
+        await this.clickSaveButton();
+        await this.actions.waitForTimeout(timeouts.medium);
+    }
+
+    /**
+     * Retrieves the discounted amount displayed on the Invoice page after applying a discount, by getting the text of the element that shows the applied discount value, which can be used for further calculations or assertions to verify that the discount has been applied correctly and that the total amount is updated accordingly.
+     * @returns The discounted amount as a string, which represents the value of the discount that has been applied to the invoice, and can be used to verify the correctness of the discount application and the resulting total amount on the Invoice page.
+     */
+    public async getDiscountedAmount(): Promise<string> {
+        return await this.actions.getText(this.locators.discountApplied);
+    }
+
+    /**
+     * Converts a currency string (e.g., "$100.00") to a numeric value (e.g., 100) by removing any non-numeric characters and parsing the remaining string as a float. This utility function can be used to facilitate calculations and comparisons of monetary values on the Invoice page, such as verifying that the total amount is updated correctly after applying a discount or updating the quantity of an invoice item.
+     * @param value The currency string to be converted to a numeric value, which may include symbols like "$" and commas for thousands separators.
+     * @returns The numeric value extracted from the currency string, which can be used for calculations and assertions related to monetary values on the Invoice page.
+     */
+    private convertCurrencyToNumber(value: string): number {
+        return parseFloat(value.replace(/[^0-9.-]+/g, ""));
+    }
+
+    /**
+     * Verifies that the total amount displayed on the Invoice page is updated correctly after applying a discount, by calculating the expected total based on the original total and the discounted amount, and comparing it with the actual total amount displayed on the page.
+     * @param afterDiscountTotal The total amount displayed on the Invoice page after applying the discount, which is used to compare against the expected total amount to verify that the discount has been applied correctly.
+     * @param beforeDiscountTotal The original total amount displayed on the Invoice page before applying the discount, which is used along with the discounted amount to calculate the expected total amount after the discount is applied.
+     */
+    public async verifyTotalAmountAfterDiscountApplied(
+        afterDiscountTotal: string,
+        beforeDiscountTotal: string
+    ): Promise<void> {
+        const before = await this.convertCurrencyToNumber(beforeDiscountTotal);
+        const after = await this.convertCurrencyToNumber(afterDiscountTotal);
+        const discountValue = await this.convertCurrencyToNumber(await this.getDiscountedAmount());
+        const expectedTotal = before - (- discountValue);
+        await this.actions.expectToBe(after, expectedTotal);
+    }
+
+    /**
+     * Enables tax for the invoice item if not already enabled.
+     */
+    public async clickOnTaxToggle(): Promise<void> {
+        await this.actions.waitForElementClickable(this.locators.invoiceTaxInput);
+        await this.actions.click(this.locators.invoiceTaxInput);
+    }
+
+    /**
+     * Selects a tax group from the tax group dropdown.
+     * @param taxGroupName The name of the tax group to select.
+     */
+    public async selectTaxGroup(taxGroupName: string): Promise<void> {
+        await this.actions.selectOption(this.locators.taxGroupDropdown, taxGroupName);
+        await this.actions.waitForPageLoad();
+    }
+
+    /**
+     * Retrieves the tax amount displayed on the Invoice page after applying a tax group.
+     * @returns The tax amount
+     */
+    public async getTaxApplied(): Promise<string> {
+        await this.actions.waitForTimeout(timeouts.medium);
+        return await this.actions.getText(this.locators.taxApplied);
+    }
+
+    /**
+     * Verifies that the total amount displayed on the Invoice page is updated correctly after applying a tax, by calculating the expected total based on the original total and the tax amount, and comparing it with the actual total amount displayed on the page.
+     * @param beforeTaxTotal The original total amount displayed on the Invoice page before applying the tax, which is used along with the tax amount to calculate the expected total amount after the tax is applied.
+     * @param taxAmount The tax amount that has been applied to the invoice, which is used to calculate the expected total amount after applying the tax.
+     * @param afterTaxTotal The total amount displayed on the Invoice page after applying the tax, which is used to compare against the expected total amount to verify that the tax has been applied correctly.
+     */
+    public async verifyTotalAmountAfterTaxApplied(beforeTaxTotal: string, taxAmount: string, afterTaxTotal: string): Promise<void> {
+        const before = await this.convertCurrencyToNumber(beforeTaxTotal);
+        const after = await this.convertCurrencyToNumber(afterTaxTotal);
+        const tax = await this.convertCurrencyToNumber(taxAmount);
+        const expectedTotal = before + tax;
+        await this.actions.expectToBe(after, expectedTotal);
+    }
+
+    /**
+     * Updates the rate of the invoice item by clearing the existing value in the rate input field and typing a new rate value, then waits for the page to load after updating the rate.
+     * @param newRate The new rate value to be entered in the rate input field for the invoice item.
+     */
+    public async updateRate(newRate: string): Promise<void> {
+        await this.actions.waitForElementClickable(this.locators.invoiceRate);
+        await this.actions.click(this.locators.invoiceRate);
+        await this.actions.waitForElementVisible(this.locators.invoiceRateInput);
+        await this.actions.clearAndTypeText(this.locators.invoiceRateInput, newRate);
+        await this.clickSaveButton();
+        await this.actions.waitForTimeout(timeouts.medium);
+    }
+
+    /**
+     * Verifies that the total amount displayed on the Invoice page is updated correctly after changing the rate of the invoice item, by calculating the expected total based on the updated rate and quantity, and comparing it with the actual total amount displayed on the page.
+     * @param beforeUpdatedTotalAmount The original total amount displayed on the Invoice page before updating the rate, which is used to compare against the expected total amount to verify that the rate update has been applied correctly.
+     * @param quantity The quantity value for the invoice item, which is used along with the updated rate to calculate the expected total amount after the rate update.
+     * @param updatedRate The updated rate value that was entered for the invoice item, which is used along with the quantity to calculate the expected total amount after the rate update.
+     */
+    public async verifyTotalAmountAfterRateUpdate(quantity: string, updatedRate: string, afterUpdatedTotalAmount: string): Promise<void> {
+        const expectedTotal = `$${parseInt(quantity) * parseInt(updatedRate)}.00`;
+        await this.actions.expectToBe(afterUpdatedTotalAmount, expectedTotal);
+    }
+
+    /**
+     * Retrieves the quantity of the invoice item displayed on the Invoice page, which can be used for calculations and assertions related to the total amount after updating the quantity or rate of the invoice item.
+     * @returns The quantity of the invoice item as a string, which is displayed on the Invoice page and can be used to verify that the quantity update has been applied correctly and that the total amount is updated accordingly.
+     */
+    public async getQuantity(): Promise<string> {
+        const quantity = await this.actions.getText(this.locators.invoiceQuantity);
+        return quantity.trim();
     }
 }

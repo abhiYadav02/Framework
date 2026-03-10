@@ -1,4 +1,5 @@
 import { Locator, Page } from "@playwright/test";
+import { locatorUtils } from "../../../utils/LocatorUtils";
 
 /**
  * Locators for the Work Order page.
@@ -16,11 +17,11 @@ export class WorkorderPageLocator {
      * @param page The Playwright Page object.
      */
     constructor(page: Page) {
-        this.poNumberRequiredIndicator = page.locator('//label[contains(text(),"PO Number")]/child::span[text()="*"]');
-        this.contactDescription = page.locator('//input[@id="contact-description"]');
-        this.workOrderInput = (text: string) => page.locator(`//label[contains(normalize-space(),"${text}")]/parent::*/descendant::input`);
-        this.textAreaInput =(text: string) => page.locator(`//label[contains(text(),"${text}")]/parent::*/descendant::textarea`);
-        this.secondaryContactInformation = page.locator('//div[@class="wo-list row ng-star-inserted"]/child::div');
-        this.workOrderContactList = page.locator('//div[@class="wo-list row ng-star-inserted"]');
+        this.poNumberRequiredIndicator = locatorUtils.getLocator(page, '//label[contains(text(),"PO Number")]/child::span[text()="*"]');
+        this.contactDescription = locatorUtils.getLocator(page, '//input[@id="contact-description"]');
+        this.workOrderInput = (text: string) => locatorUtils.getLocator(page, `//label[contains(normalize-space(),"${text}")]/parent::*/descendant::input`);
+        this.textAreaInput =(text: string) => locatorUtils.getLocator(page, `//label[contains(text(),"${text}")]/parent::*/descendant::textarea`);
+        this.secondaryContactInformation = locatorUtils.getLocator(page, '//div[@class="wo-list row ng-star-inserted"]/child::div');
+        this.workOrderContactList = locatorUtils.getLocator(page, '//div[@class="wo-list row ng-star-inserted"]');
     }
 }

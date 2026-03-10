@@ -15,6 +15,7 @@ export class LoginPageLocators {
     public readonly termAndConditionLink: Locator;
     public readonly privacyPolicyLink: Locator;
     public readonly logout: Locator;
+    public readonly chatWidgetMinimize: Locator;
 
     /**
      * Initializes locators for the Login page.
@@ -30,5 +31,6 @@ export class LoginPageLocators {
         this.termAndConditionLink = locatorUtils.getElementByTextContains(page, 'Terms and Conditions');
         this.privacyPolicyLink = locatorUtils.getElementByTextContains(page, 'Privacy Policy');
         this.logout = locatorUtils.getLocator(page, 'li[aria-label="Logout"]');
+        this.chatWidgetMinimize = locatorUtils.getLocator(page, 'div[id="min_window"]');
     }
 }

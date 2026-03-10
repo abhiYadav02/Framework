@@ -37,6 +37,7 @@ export class WorkorderPageAction {
      */
     public async verifyMandatoryPONumber(): Promise<void> {
         await this.waitForWorkOrderPageLoad();
+        await this.actions.waitForElementVisible(this.locators.poNumberRequiredIndicator);
         await this.actions.expectElementVisible(this.locators.poNumberRequiredIndicator);
     }
 
@@ -53,6 +54,7 @@ export class WorkorderPageAction {
      * @param poNumber The value to be entered in the PO Number field on the Work Order page.
      */
     public async fillPONumber(poNumber: string): Promise<void> {
+        await this.actions.waitForPageLoad();
         await this.actions.typeText(this.locators.workOrderInput("PO Number"), poNumber);
     }
 

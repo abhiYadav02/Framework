@@ -56,4 +56,18 @@ export class LoginPageAction {
     await this.actions.waitForPageLoad();
     await this.actions.expectUrlContains('/login');
   }
+
+  /**
+   * Minimizes the chat widget if it is present on the page to prevent it from interfering with test actions.
+   */
+  public async minimizeChatWidgetIfPresent(): Promise<void> {
+    try {
+      if (await this.locators.chatWidgetMinimize.isVisible()) {
+        await this.actions.waitForElementClickable(this.locators.chatWidgetMinimize);
+        await this.actions.click(this.locators.chatWidgetMinimize);
+      }
+    } catch (error) {
+      console.error('Error minimizing chat widget:', error);
+    }
+  }
 }

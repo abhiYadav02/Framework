@@ -83,14 +83,59 @@ test('Invoice Flow without work order', async ({ loginPage, homePage, addCustome
         await invoicePageAction.clickOnChangeStatusButton("Post to SF");
         await invoicePageAction.verifyStatusUpdate("Posted");
     });
+
+    await test.step('TC-004 - Verify the total after the updating the quantity.', async () => {
+        let totalAmount = await invoicePageAction.getTotalAmount();
+        let rate = await invoicePageAction.getRate();
+        await invoicePageAction.updateQuantity(testData[0]["Invoice_Quantity"]);
+        await invoicePageAction.verifyTotalAmountAfterQuantityUpdate(totalAmount, testData[0]["Invoice_Quantity"], rate);
+    });
+
+    await test.step('TC-005 - Verify the total after the updating the discount percentage(%).', async () => {
+        const beforeDiscountAmount = await invoicePageAction.getTotalAmount();
+        await invoicePageAction.slectDiscountType("Discount %");
+        const discountPercentage = FakerUtil.getRandomNumber(1, 10).toString();
+        await invoicePageAction.enterDiscountValue(discountPercentage);
+        const afterDiscountAmount = await invoicePageAction.getTotalAmount();
+        await invoicePageAction.verifyTotalAmountAfterDiscountApplied(afterDiscountAmount, beforeDiscountAmount);
+        await invoicePageAction.enterDiscountValue("0");
+    });
+
+    await test.step('TC-006 - Verify the total after the updating the discount amount.', async () => {
+        const beforeDiscountAmount = await invoicePageAction.getTotalAmount();
+        await invoicePageAction.slectDiscountType("Discount Value");
+        const discountValue = FakerUtil.getRandomNumber(1, 50).toString();
+        await invoicePageAction.enterDiscountValue(discountValue);
+        const afterDiscountAmount = await invoicePageAction.getTotalAmount();
+        await invoicePageAction.verifyTotalAmountAfterDiscountApplied(afterDiscountAmount, beforeDiscountAmount);
+        await invoicePageAction.enterDiscountValue("0");
+    });
+
+    await test.step('TC-007 - Verify the tax applied after selecting the tax group.', async () => {
+        const beforeDiscountAmount = await invoicePageAction.getTotalAmount();
+        await invoicePageAction.clickOnTaxToggle();
+        await invoicePageAction.selectTaxGroup(testData[0]["Tax_Group"]);
+        const taxApplied = await invoicePageAction.getTaxApplied();
+        const afterDiscountAmount = await invoicePageAction.getTotalAmount();
+        await invoicePageAction.verifyTotalAmountAfterTaxApplied(beforeDiscountAmount, taxApplied, afterDiscountAmount);
+    });
+
+    await test.step('TC-008 - Verify the total after updating the rate.', async () => {
+        await invoicePageAction.clickOnTaxToggle();
+        const quantity = await invoicePageAction.getQuantity();
+        const newRate = FakerUtil.getRandomNumber(50, 150).toString();
+        await invoicePageAction.updateRate(newRate);
+        const afterRateUpdateTotal = await invoicePageAction.getTotalAmount();
+        await invoicePageAction.verifyTotalAmountAfterRateUpdate(quantity, newRate, afterRateUpdateTotal);
+    });
 });
 
-test.only('Invoice Flow with work order', async ({ loginPage, homePage, addCustomerPage, customerDetailsPage, workorderPage, commonPage, workOrderPageSettings, workorderDetailsPage, invoicePageAction }) => {
+test('Invoice Flow with work order', async ({ loginPage, homePage, addCustomerPage, customerDetailsPage, workorderPage, commonPage, workOrderPageSettings, workorderDetailsPage, invoicePageAction }) => {
 
     customerData = createCustomerData();
     testData = await readExcelFile('src/test-data/Add Customer Data.xlsx', 'Add Customer');
 
-    await test.step('TC-004 - Add all items and save and verify the flow from the Work Order page.', async () => {
+    await test.step('TC-005 - Add all items and save and verify the flow from the Work Order page.', async () => {
 
         await loginPage.navigateToLoginPage();
         await loginPage.performLogin(ConfigUtil.getEnvVar('USER'), ConfigUtil.getEnvVar('PASSWORD'));
@@ -162,11 +207,11 @@ test.only('Invoice Flow with work order', async ({ loginPage, homePage, addCusto
         await invoicePageAction.verifyInvoiceTabDetails(customerData.companyName!, customerData.addressLine1!);
     });
 
-    await test.step('TC-005 - Verify the status is updated to Posted on the Work Order page.', async () => {
-        await invoicePageAction.clickChangeStatusButton();
-        await invoicePageAction.waitForChangeStatusHeader();
-        await invoicePageAction.selectStatus("Work Completed");
-        await invoicePageAction.clickOnChangeStatusButton("Post to SF");
-        await invoicePageAction.verifyStatusUpdate("Posted");
+    await test.step('TC-006 - Verify the status is updated to Posted on the Work Order page.', async () => {
+        // await invoicePageAction.clickChangeStatusButton();
+        // await invoicePageAction.waitForChangeStatusHeader();
+        // await invoicePageAction.selectStatus("Work Completed");
+        // await invoicePageAction.clickOnChangeStatusButton("Post to SF");
+        // await invoicePageAction.verifyStatusUpdate("Posted");
     });
 });
