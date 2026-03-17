@@ -26,6 +26,14 @@ export class InvoicePageLocators {
     public readonly discountOption: (discountType: string) => Locator;
     public readonly taxGroupDropdown: Locator;
     public readonly taxApplied: Locator;
+    public readonly laborRateTypeInput: Locator;
+    public readonly totalAmountCell: Locator;
+    public readonly submitButton: Locator;
+    public readonly subtotalAmount: Locator;
+    public readonly itemTotal: Locator;
+    public readonly invoicePrintButton: Locator;
+    public readonly printButton: Locator;
+    public readonly reportIframe: Locator;
 
     /**
      * Initializes locators for the Invoice page.
@@ -53,5 +61,13 @@ export class InvoicePageLocators {
         this.discountOption = (discountType: string) => locatorUtils.getLocator(page, `//li[@aria-label="${discountType}"]`);
         this.taxGroupDropdown = locatorUtils.getLocator(page, '//select[@id="taxgroup"]');
         this.taxApplied = locatorUtils.getLocator(page, '//div[@class="tax-applied"]');
+        this.laborRateTypeInput = locatorUtils.getLocator(page, '//span[text()="Calculate Labor"]/following::label[contains(text(),"Labor Rate Type")]/parent::*/descendant::input');
+        this.totalAmountCell = locatorUtils.getLocator(page, '//td[text()="Total"]/following-sibling::td[@class="amount"]');
+        this.submitButton = locatorUtils.getLocator(page, '//button[@type="submit"]');
+        this.subtotalAmount = locatorUtils.getLocator(page, '//td[text()="Subtotal"]/following-sibling::td');
+        this.itemTotal = locatorUtils.getLocator(page, '//td[@class="text-right"]/div');
+        this.invoicePrintButton = locatorUtils.getLocator(page, '//span[contains(@class,"icon icon-printer")]');
+        this.printButton = locatorUtils.getLocator(page, '//button[@label="Print" and contains(text(),"Print")]');
+        this.reportIframe = locatorUtils.getLocator(page, 'iframe[title="report"]');
     }
 }

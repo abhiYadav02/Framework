@@ -1,6 +1,7 @@
 import { ConfigUtil } from "../../../src/config/config";
 import { test } from "../../../src/fixtures/testFixtures";
 import { createCustomerData, CustomerData } from "../../../src/test-data/customer.data";
+import { getCurrentDayOfMonth } from "../../../src/utils/DateUtil";
 import { FakerUtil } from "../../../src/utils/FakerUtil";
 import { readExcelFile } from "../../../src/utils/ReadExcelFile";
 
@@ -8,7 +9,7 @@ let testData: Record<string, any>[];
 let customerData: CustomerData;
 let problemCodeDetails: any;
 
-test('Invoice Flow without work order', async ({ loginPage, homePage, addCustomerPage, customerDetailsPage, workorderPage, commonPage, workOrderPageSettings, workorderDetailsPage, invoicePageAction }) => {
+test('Invoice Flow without work order', async ({ loginPage, homePage, addCustomerPage, customerDetailsPage, workorderPage, commonPage, workOrderPageSettings, invoicePageAction }) => {
 
     customerData = createCustomerData();
     testData = await readExcelFile('src/test-data/Add Customer Data.xlsx', 'Add Customer');
@@ -128,14 +129,18 @@ test('Invoice Flow without work order', async ({ loginPage, homePage, addCustome
         const afterRateUpdateTotal = await invoicePageAction.getTotalAmount();
         await invoicePageAction.verifyTotalAmountAfterRateUpdate(quantity, newRate, afterRateUpdateTotal);
     });
+
+    await test.step('TC-009 - Verify print invoice and print button is clickable.', async () => {
+        await invoicePageAction.verifyPrintFunctionality();
+    });
 });
 
-test('Invoice Flow with work order', async ({ loginPage, homePage, addCustomerPage, customerDetailsPage, workorderPage, commonPage, workOrderPageSettings, workorderDetailsPage, invoicePageAction }) => {
+test('Invoice Flow with work order', async ({ loginPage, homePage, addCustomerPage, customerDetailsPage, workorderPage, commonPage, workOrderPageSettings, customerListPage, invoicePageAction, timesheetPageAction, dispatchBoardPage }) => {
 
     customerData = createCustomerData();
     testData = await readExcelFile('src/test-data/Add Customer Data.xlsx', 'Add Customer');
 
-    await test.step('TC-005 - Add all items and save and verify the flow from the Work Order page.', async () => {
+    await test.step('TC-010 - Add all items and save and verify the flow from the Work Order page.', async () => {
 
         await loginPage.navigateToLoginPage();
         await loginPage.performLogin(ConfigUtil.getEnvVar('USER'), ConfigUtil.getEnvVar('PASSWORD'));
@@ -191,12 +196,15 @@ test('Invoice Flow with work order', async ({ loginPage, homePage, addCustomerPa
         );
         await workorderPage.fillPONumber(customerData.poNumber!);
         await workorderPage.verifyScheduleNowButtonEnabled();
-        await workorderPage.clickSaveButton();
-        await workorderDetailsPage.waitForWorkOrderDetailsPageLoad();
-        await workorderDetailsPage.verifyWorkOrderStatusIsOpen();
-        await workorderDetailsPage.verifyCustomerAddressHeader(customerData.companyName!);
+        await workorderPage.scheduleWorkOrder();
+        await dispatchBoardPage.assignedTechnician(customerData.companyName!);
+        await dispatchBoardPage.changeWorkOrderStatusToCompleted();
+        await commonPage.clickOnHomeMenu();
+        await homePage.navigateToCustomersSection();
+        await customerListPage.searchAndSelectCustomer(customerData.companyName!);
 
         await customerDetailsPage.clickOnTab('Invoice');
+        await customerDetailsPage.clickCreatedInvoice();
         await invoicePageAction.clickAddItemButton();
         await invoicePageAction.verifyItemSearchHeader();
         const firstItemName = await invoicePageAction.searchAndGetFirstItemName(" ");
@@ -207,11 +215,35 @@ test('Invoice Flow with work order', async ({ loginPage, homePage, addCustomerPa
         await invoicePageAction.verifyInvoiceTabDetails(customerData.companyName!, customerData.addressLine1!);
     });
 
-    await test.step('TC-006 - Verify the status is updated to Posted on the Work Order page.', async () => {
-        // await invoicePageAction.clickChangeStatusButton();
-        // await invoicePageAction.waitForChangeStatusHeader();
-        // await invoicePageAction.selectStatus("Work Completed");
-        // await invoicePageAction.clickOnChangeStatusButton("Post to SF");
-        // await invoicePageAction.verifyStatusUpdate("Posted");
+    await test.step('TC-011 - Verify working hours created sucessfully.', async () => {
+        await customerDetailsPage.clickOnTab('Timesheet');
+        await timesheetPageAction.waitForTimesheetPageToLoad();
+        await timesheetPageAction.selectTechnician(" ", 0);
+        await timesheetPageAction.verifyTechnicianAdded();
+        await timesheetPageAction.fillTimesheetDetails(await getCurrentDayOfMonth(), await getCurrentDayOfMonth(),);
+    });
+
+    await test.step('TC-011 - Verify the total based on Hours, Rate ($) and Billing Type', async () => {
+        await customerDetailsPage.clickOnTab('Invoice');
+        await commonPage.clickLinkByText("Calculate Labor");
+        await invoicePageAction.verifyCalculateLaborHeader();
+        await invoicePageAction.selectLaborRateType(testData[0]["Labor_Rate_Type"]);
+        const laborAmount = await invoicePageAction.getTotalLaborAmount();
+        await invoicePageAction.saveCalculateLabor();
+        const subtotal = await invoicePageAction.getSubtotalAmount();
+        const itemTotal = await invoicePageAction.getItemTotalAmount();
+        await invoicePageAction.verifySubTotalAfterCalculateLaborApplied(subtotal, laborAmount, itemTotal);
+        const afterLaborTotal = await invoicePageAction.getTotalAmount();
+        const discountAmount = await invoicePageAction.getDiscountedAmount();
+        const taxApplied = await invoicePageAction.getTaxApplied();
+        await invoicePageAction.verifyTotalAmountAfterCalculateLaborApplied(afterLaborTotal, subtotal, taxApplied, discountAmount);
+    });
+
+    await test.step('TC-012 - Verify the status is updated to Posted on the Work Order page.', async () => {
+        await invoicePageAction.clickChangeStatusButton();
+        await invoicePageAction.waitForChangeStatusHeader();
+        await invoicePageAction.selectStatus("Work Completed");
+        await invoicePageAction.clickOnChangeStatusButton("Post to SF");
+        await invoicePageAction.verifyStatusUpdate("Posted");
     });
 });

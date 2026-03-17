@@ -67,6 +67,15 @@ export class CommonPageAction {
   }
 
   /**
+   * Clicks a link identified by its text.
+   * @param linkText The text of the link to click.
+   */
+  public async clickLinkByText(linkText: string): Promise<void> {
+    const locator = this.locators.linkTextLocator(linkText);
+    await this.actions.click(locator);
+  }
+
+  /**
    * Clicks the back button on the page.
    */
   public async backButtonClick(): Promise<void> {

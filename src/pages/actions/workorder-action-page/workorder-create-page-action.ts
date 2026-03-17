@@ -5,6 +5,7 @@ import { CommonPageAction } from "../common-page-action";
 import { WorkOrderSettingsLocator } from "../../locators/master-settings-locator/workorder-settings-locator";
 import { AddCustomerPageLocators } from "../../locators/customer-page-locator/add-customer-page-locator";
 import { CommonPageLocator } from "../../locators/common-page-locator";
+import { timeouts } from "../../../config/timeouts-config";
 
 export class WorkorderPageAction {
 
@@ -225,7 +226,8 @@ export class WorkorderPageAction {
      */
     public async verifyScheduleNowButtonEnabled(): Promise<void> {
         await this.waitForWorkOrderPageLoad();
-        await this.actions.expectElementEnabled(this.commonPageLocators.buttonLocator("Schedule"));
+        await this.actions.waitForTimeout(timeouts.small);
+        await this.actions.expectElementEnabled(this.locators.scheduleNowButton);
     }
 
     /**
@@ -234,7 +236,7 @@ export class WorkorderPageAction {
      */
     public async selectCreatedCustomer(customerName: string): Promise<void> {
         await this.commonPageAction.backButtonClick();
-        await this.actions.click(this.commonPageLocators.linkLocator(customerName));
+        await this.actions.click(this.commonPageLocators.linkTextLocator(customerName));
         await this.actions.waitForPageLoad();
     }
 
@@ -243,5 +245,24 @@ export class WorkorderPageAction {
      */
     public async clickSaveButton(): Promise<void> {
         await this.actions.click(this.commonPageLocators.buttonLocator("Save"));
+    }
+
+    /**
+     * Clicks the "Schedule" button on the Work Order page to schedule the work order.
+     */
+    public async clickScheduleButton(): Promise<void> {
+        await this.actions.click(this.commonPageLocators.buttonLocator("Schedule"));
+    }
+
+    /**
+     * Schedules the work order by clicking the "Schedule" button, waiting for the Booking Availability page to load, 
+     * selecting a time slot, and clicking the "Schedule" button again to confirm the scheduling of the work order.
+     */
+    public async scheduleWorkOrder(): Promise<void> {
+        await this.clickScheduleButton();
+        await this.actions.waitForPageLoad();
+        await this.actions.waitForElementVisible(this.commonPageLocators.h4TextLocator("Booking Availability"));
+        await this.actions.click(this.locators.bookingAvilability.nth(6));
+        await this.actions.click(this.locators.scheduleButton);
     }
 }

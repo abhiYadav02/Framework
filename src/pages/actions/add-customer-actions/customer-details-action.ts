@@ -110,4 +110,11 @@ export class CustomerDetailsPageAction {
     public async clickNewAgreementButton(): Promise<void> {
         await this.actions.click(this.locators.newAgreementButton);
     }
+
+    /**
+     * Clicks on the created invoice link (identified by the "F-" prefix) in the agreements tab of the customer details page to view the details of the created invoice.
+     */
+    public async clickCreatedInvoice(): Promise<void> {
+        await this.actions.click(this.locators.fActionLink);
+    }
 }

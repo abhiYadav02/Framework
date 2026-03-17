@@ -18,6 +18,7 @@ export class CustomerDetailsPageLocators {
     public readonly listAgreementName: Locator;
     public readonly tab: (tabName: string) => Locator;
     public readonly newAgreementButton: Locator;
+    public readonly fActionLink: Locator;
 
     /**
      * Initializes locators for the Customer Details page.
@@ -37,5 +38,6 @@ export class CustomerDetailsPageLocators {
         this.listAgreementName = locatorUtils.getLocator(page, '//label[text()="Agreement"]/following::span[contains(@class,"agr-name")]');
         this.tab = (tabName: string) => page.locator(`//div[contains(@class,"tab-item")]/descendant::h2[text()="${tabName}"]`);
         this.newAgreementButton = page.locator('//button[contains(text(),"New Agreement")]');
+        this.fActionLink = locatorUtils.getLocator(page, '//a[@class="table-action-link ng-star-inserted" and contains(text(),"F-")]');
     }
 }

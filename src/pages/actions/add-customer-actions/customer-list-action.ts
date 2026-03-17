@@ -52,6 +52,15 @@ export class CustomerListPageAction {
     }
 
     /**
+     * Combines the search and click actions to find a customer by name and navigate to their details page.
+     * @param inputValue The name of the customer to search for and select from the list.
+     */
+    public async searchAndSelectCustomer(inputValue: string): Promise<void> {
+        await this.searchCustomer(inputValue);
+        await this.clickCustomerByName(inputValue);
+    }
+
+    /**
      * Verifies that the specified customer is present in the customer list.
      * @param customerName The name of the customer to verify in the list.
      */

@@ -144,6 +144,7 @@ test('Work Order', async ({
             customerData.secondPhoneNumber!,
             customerData.secondEmail!
         );
+        await workorderPage.fillPONumber(customerData.poNumber!);
     });
 
     await test.step('TC-012 - Verify Schedule Now button enables after mandatory fields are filled and redirects to Work Order details page on click', async () => {
@@ -170,7 +171,8 @@ test('Work Order', async ({
         await addAgreementPageAction.fillAgreementPlanDetails(
             firstAgreement.agreementPlan!,
             await getCurrentDate(),
-            await getCurrentDate()
+            await getCurrentDate(),
+            customerData.poNumber!
         );
         await addAgreementPageAction.clickSaveButton();
         const agreementNumber = await addAgreementPageAction.getAgreementNumber();
@@ -190,7 +192,8 @@ test('Work Order', async ({
         await addAgreementPageAction.fillAgreementPlanDetails(
             secondAgreement.agreementPlan!,
             await getCurrentDate(),
-            await getCurrentDate()
+            await getCurrentDate(),
+            customerData.poNumber!
         );
         await addAgreementPageAction.clickSaveButton();
         await addAgreementPageAction.getAgreementNumber();

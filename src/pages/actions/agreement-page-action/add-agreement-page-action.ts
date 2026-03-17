@@ -27,13 +27,15 @@ export class AddAgreementPageAction {
      * @param agreementName The name of the agreement to be added.
      * @param originalStartDate The original start date of the agreement.
      * @param contractStartDate The contract start date of the agreement.
+     * @param customerPO The customer purchase order number.
      */
-    public async fillAgreementPlanDetails(agreementName: string, originalStartDate: string, contractStartDate: string): Promise<void> {
+    public async fillAgreementPlanDetails(agreementName: string, originalStartDate: string, contractStartDate: string, customerPO: string): Promise<void> {
         await this.waitForAddAgreementTitle();
         await this.action.clearAndTypeText(this.locators.addAgreementInput('Agreement Plan'), agreementName);
         await this.commonPageAction.clickSpanByText(agreementName);
         await this.action.clearAndTypeText(this.locators.dateInput('Original Start Date'), originalStartDate);
         await this.action.clearAndTypeText(this.locators.dateInput('Contract Start Date'), contractStartDate);
+        await this.action.clearAndTypeText(this.locators.addAgreementInput('Customer PO'), customerPO);
     }
 
     /**

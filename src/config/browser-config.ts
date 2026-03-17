@@ -10,7 +10,10 @@ const commonUse: PlaywrightTestConfig['use'] = {
   baseURL: ConfigUtil.getEnvVar('BASE_URL'),
   headless: ConfigUtil.getEnvVar('HEADLESS') === 'true',
   screenshot: 'only-on-failure',
-  video: 'on',
+  video: {
+    mode: 'on',
+    size: { width: 1920, height: 920 }
+  },
   trace: 'on-first-retry',
 };
 

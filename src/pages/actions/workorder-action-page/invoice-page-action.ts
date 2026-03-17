@@ -65,7 +65,7 @@ export class InvoicePageAction {
      * Clicks the "Save" button on the Invoice page.
      */
     public async clickSaveButton(): Promise<void> {
-        await this.actions.click(this.commonPageLocator.linkLocator("Save"));
+        await this.actions.click(this.commonPageLocator.linkTextLocator("Save"));
     }
 
     /**
@@ -112,7 +112,7 @@ export class InvoicePageAction {
      * Clicks a link element identified by its text.
      */
     public async clickChangeStatusButton(): Promise<void> {
-        const locator = this.commonPageLocator.linkLocator("Change Status");
+        const locator = this.commonPageLocator.linkTextLocator("Change Status");
         await this.actions.click(locator);
     }
 
@@ -157,6 +157,7 @@ export class InvoicePageAction {
      * @returns The total amount displayed on the Invoice page as a string, which can be used to verify that the total amount is updated correctly after performing various actions on the invoice item.
      */
     public async getTotalAmount(): Promise<string> {
+        await this.actions.waitForTimeout(timeouts.medium);
         const totalAmount = await this.actions.getText(this.locators.invoiceTotalAmount);
         return totalAmount.trim();
     }
@@ -222,11 +223,13 @@ export class InvoicePageAction {
     }
 
     /**
-     * Retrieves the discounted amount displayed on the Invoice page after applying a discount, by getting the text of the element that shows the applied discount value, which can be used for further calculations or assertions to verify that the discount has been applied correctly and that the total amount is updated accordingly.
-     * @returns The discounted amount as a string, which represents the value of the discount that has been applied to the invoice, and can be used to verify the correctness of the discount application and the resulting total amount on the Invoice page.
+     * Retrieves the discounted amount displayed on the Invoice page after applying a discount, which can be used for calculations and assertions related to the total amount after applying the discount.
+     * @returns The discounted amount displayed on the Invoice page as a string, which can be used to verify that the discount has been applied correctly and that the total amount is updated accordingly after applying the discount.
      */
     public async getDiscountedAmount(): Promise<string> {
-        return await this.actions.getText(this.locators.discountApplied);
+        await this.actions.waitForTimeout(timeouts.medium);
+        const discountedAmount = await this.actions.getText(this.locators.discountApplied);
+        return discountedAmount;
     }
 
     /**
@@ -235,7 +238,7 @@ export class InvoicePageAction {
      * @returns The numeric value extracted from the currency string, which can be used for calculations and assertions related to monetary values on the Invoice page.
      */
     private convertCurrencyToNumber(value: string): number {
-        return parseFloat(value.replace(/[^0-9.-]+/g, ""));
+        return Number(parseFloat(value.replace(/[^0-9.-]+/g, "")).toFixed(2));
     }
 
     /**
@@ -325,5 +328,141 @@ export class InvoicePageAction {
     public async getQuantity(): Promise<string> {
         const quantity = await this.actions.getText(this.locators.invoiceQuantity);
         return quantity.trim();
+    }
+
+    /**
+     * Verifies that the "Calculate Labor" header is displayed on the page, confirming that the user is on the correct page to calculate labor for the invoice.
+     */
+    public async verifyCalculateLaborHeader(): Promise<void> {
+        const headerLocator = this.commonPageLocator.spanTextLocator("Calculate Labor");
+        await this.actions.waitForElementVisible(headerLocator);
+        await this.actions.expectElementVisible(headerLocator);
+    }
+
+    /**
+     * Enters a labor rate type in the labor rate type input field on the Invoice page, clicks the "Save" button to apply the labor rate type, and waits for the page to load after updating the labor rate type.
+     * @param laborRateType The labor rate type to be entered in the labor rate type input field on the Invoice page, which can be used to specify the type of labor rate to be applied for calculating labor costs on the invoice.
+     */
+    public async selectLaborRateType(laborRateType: string): Promise<void> {
+        await this.actions.waitForElementVisible(this.locators.laborRateTypeInput);
+        await this.actions.clearInput(this.locators.laborRateTypeInput);
+        await this.actions.clearAndTypeText(this.locators.laborRateTypeInput, laborRateType);
+        await this.actions.click(this.commonPageLocator.spanTextLocator(laborRateType));
+        await this.clickSaveButton();
+        await this.actions.waitForPageLoad();
+    }
+
+    /**
+     * Retrieves the total labor amount displayed on the Invoice page after applying a labor rate type, by getting the text of the element that shows the total labor amount, 
+     * which can be used for further calculations or assertions to verify that the labor rate type has been applied correctly and that the total labor amount is updated accordingly.
+     * @returns The total labor amount as a string, which represents the calculated labor cost that has been applied to the invoice based on the specified labor rate type, and can be used to verify the correctness of the labor rate application and the resulting total amount on the Invoice page.
+     */
+    public async getTotalLaborAmount(): Promise<string> {
+        const totalLaborAmount = await this.actions.getText(this.locators.totalAmountCell.nth(1));
+        return totalLaborAmount.trim();
+    }
+
+    /**
+     * Retrieves the subtotal amount displayed on the Invoice page for tax of the invoice item.
+     * @returns The subtotal amount as a string.
+     */
+    public async getSubtotalAmount(): Promise<string> {
+        await this.actions.waitForTimeout(timeouts.large);
+        const subtotalAmount = await this.actions.getText(this.locators.subtotalAmount);
+        return subtotalAmount.trim();
+    }
+
+    /**
+     * Retrives the item total amount displayed on the invoice page for the inovoice item.
+     * @returns The item total amount as a string.
+     */
+    public async getItemTotalAmount(): Promise<string> {
+        const itemTotalAmount = await this.actions.getText(this.locators.itemTotal.first());
+        return itemTotalAmount.trim();
+    }
+
+    /**
+     * Click the save button after calculating labor to save the changes and waits for the page to load.
+     */
+    public async saveCalculateLabor(): Promise<void> {
+        await this.actions.click(this.locators.submitButton);
+        await this.actions.waitForPageLoad();
+    }
+
+    /**
+     * Verifies that the labor has been added to the invoice successfully by checking for the presence of a span element with the text "DT min charge" on the page, 
+     * which indicates that the labor charge has been applied to the invoice.
+     */
+    public async verifyLaborAddedToInvoicePage(): Promise<void> {
+        await this.actions.waitForElementVisible(this.commonPageLocator.spanNormalizeTextLocator("DT min charge"));
+        await this.actions.expectElementVisible(this.commonPageLocator.spanNormalizeTextLocator("DT min charge"));
+    }
+
+    /**
+     * Verifies that the subtotal amount displayed on the Invoice page is updated correctly after appl
+     * @param subtotalAmount 
+     * @param laborAmount 
+     * @param itemTotal 
+     */
+    public async verifySubTotalAfterCalculateLaborApplied(subtotalAmount: string, laborAmount: string, itemTotal: string): Promise<void> {
+        const actualSubtotal = await this.convertCurrencyToNumber(itemTotal);
+        const labor = await this.convertCurrencyToNumber(laborAmount);
+        const subTotal = await this.convertCurrencyToNumber(subtotalAmount);
+        const expectedSubtotal = subTotal - labor;
+        await this.actions.expectToBe(actualSubtotal, expectedSubtotal);
+    }
+
+    /**
+     * Verifies that the total amount displayed on the Invoice page is updated correctly after applying labor, 
+     * by calculating the expected total based on the original total, labor amount, and tax amount, and comparing it with the actual total amount displayed on the page.
+     * @param beforeLaborTotal The original total amount displayed on the Invoice page before applying labor, which is used along with the labor amount and tax amount to calculate the expected total amount after the labor is applied.
+     * @param laborAmount The labor amount that has been applied to the invoice, which is used to calculate the expected total amount after applying labor.
+     * @param taxApplied The tax amount that has been applied to the invoice, which is used to calculate the expected total amount after applying labor, as labor charges may also be subject to tax.
+     * @param afterLaborTotal The total amount displayed on the Invoice page after applying labor, which is used to compare against the expected total amount to verify that the labor has been applied correctly and that the total amount is updated accordingly.
+     */
+    public async verifyTotalAmountAfterCalculateLaborApplied(
+        afterLaborTotal: string,
+        subtotal: string,
+        taxApplied: string,
+        discountedAmount: string
+    ): Promise<void> {
+        const after = await this.convertCurrencyToNumber(afterLaborTotal);
+        const totalWithTax = await this.convertCurrencyToNumber(subtotal);
+        const discounted = await this.convertCurrencyToNumber(discountedAmount);
+        const tax = await this.convertCurrencyToNumber(taxApplied);
+        console.log("after : ", after);
+        console.log("Total with Tax: ", totalWithTax);
+        console.log("Discounted Amount: ", discounted);
+        console.log("Tax Applied: ", tax);
+        const expectedTotal = Number((totalWithTax + tax - discounted).toFixed(2));
+        console.log("Expected Total: ", expectedTotal);
+        await this.actions.expectToBe(after, expectedTotal);
+    }
+
+    /**
+     * Verifies that the report iframe has loaded successfully by switching to the iframe, checking for its visibility, and then switching back to the default content.
+     */
+    public async verifyToWaitReportIframeLoad(): Promise<void> {
+        await this.actions.switchToFrame(this.locators.reportIframe);
+        await this.actions.waitForElementVisible(this.locators.reportIframe);
+        await this.actions.waitForTimeout(timeouts.large);
+        await this.actions.switchToDefaultContent();
+    }
+
+    /**
+    * Verifies that the Print functionality works correctly by opening the print dialog in a new window and then closing it after verifying it has loaded.
+    */
+    public async verifyPrintFunctionality(): Promise<void> {
+        const page = this.actions.page;
+        const [newPage] = await Promise.all([
+            page.waitForEvent('popup'),
+            this.actions.click(this.locators.invoicePrintButton),
+            this.actions.waitForElementVisible(this.locators.printButton),
+            this.actions.waitForPageLoad(),
+            this.actions.click(this.locators.printButton),
+            this.verifyToWaitReportIframeLoad()
+        ]);
+        await newPage.waitForLoadState();
+        await newPage.close();
     }
 }

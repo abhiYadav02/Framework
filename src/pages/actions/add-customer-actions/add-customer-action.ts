@@ -332,7 +332,7 @@ export class AddCustomerPageAction {
             firstName: this.locators.firstNameInput
         };
         await this.actions.typeText(fieldLocatorMap[fieldType], suggestedInput);
-        await this.actions.waitForElementVisible(this.locators.suggestedCustomers);
+        await this.actions.waitForElementVisible(this.locators.suggestedCustomers.first());
         await this.actions.click(this.locators.suggestedCustomers.first());
         await this.commonPageAction.clickConfirmationYesButton();
         await this.actions.waitForPageLoad();
