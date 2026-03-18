@@ -5,7 +5,6 @@ import { locatorUtils } from "../../../utils/LocatorUtils";
  * Locators for the Inventory and Non Inventory page.
  */
 export class InventoryPageLocator {
-    public readonly inventoryTab: Locator;
     public readonly getItemInputLocator: (itemInputLabel: string) => Locator;
     public readonly costTypeSelect: Locator;
     public readonly inventoryDistributionInput: (itemInputLabel: string) => Locator;
@@ -22,7 +21,6 @@ export class InventoryPageLocator {
      * @param page The Playwright Page object.
      */
     constructor(page: Page) {
-        this.inventoryTab = locatorUtils.getLocator(page, '//a[contains(@class,"nav-link") and contains(text(),"Inventory")]');
         this.getItemInputLocator = (itemInputLabel: string) => locatorUtils.getLocator(page, `//label[contains(normalize-space(),"${itemInputLabel}")]/parent::*/descendant::input`);
         this.costTypeSelect = locatorUtils.getLocator(page, '//select[@formcontrolname="cost_type_id"]');
         this.inventoryDistributionInput = (itemInputLabel: string) => locatorUtils.getLocator(page, `//input[@formcontrolname="${itemInputLabel}"]`);
