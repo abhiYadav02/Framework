@@ -9,7 +9,7 @@ let testData: Record<string, any>[];
 let customerData: CustomerData;
 let problemCodeDetails: any;
 
-test('Invoice Flow without work order', async ({ loginPage, homePage, addCustomerPage, customerDetailsPage, workorderPage, commonPage, workOrderPageSettings, invoicePageAction }) => {
+test('Invoice Creation Without Work Order with Calculation, Status, and Print Validation', async ({ loginPage, homePage, addCustomerPage, customerDetailsPage, workorderPage, commonPage, workOrderPageSettings, invoicePageAction }) => {
 
     customerData = createCustomerData();
     testData = await readExcelFile('src/test-data/Add Customer Data.xlsx', 'Add Customer');
@@ -135,7 +135,7 @@ test('Invoice Flow without work order', async ({ loginPage, homePage, addCustome
     });
 });
 
-test('Invoice Flow with work order', async ({ loginPage, homePage, addCustomerPage, customerDetailsPage, workorderPage, commonPage, workOrderPageSettings, customerListPage, invoicePageAction, timesheetPageAction, dispatchBoardPage }) => {
+test('Work Order to Invoice Flow with Scheduling, Timesheet, and Labor Calculation Validation', async ({ loginPage, homePage, addCustomerPage, customerDetailsPage, workorderPage, commonPage, workOrderPageSettings, customerListPage, invoicePageAction, timesheetPageAction, dispatchBoardPage }) => {
 
     customerData = createCustomerData();
     testData = await readExcelFile('src/test-data/Add Customer Data.xlsx', 'Add Customer');

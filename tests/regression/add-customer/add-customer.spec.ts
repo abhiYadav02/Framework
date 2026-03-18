@@ -9,7 +9,7 @@ let testData: Record<string, any>[];
 let customerData: CustomerData;
 let value: any;
 
-test('Add Customer Flow - 1', async ({ loginPage, homePage, addCustomerPage, customerDetailsPage, customerListPage, masterSettingsPage, commonPage }) => {
+test('Add Customer Flow - Create Customer with Validation, Auto-Population, and Verification in Listing & Details Page', async ({ loginPage, homePage, addCustomerPage, customerDetailsPage, customerListPage, masterSettingsPage, commonPage }) => {
 
     customerData = createCustomerData();
     testData = await readExcelFile('src/test-data/Add Customer Data.xlsx', 'Add Customer');
@@ -130,7 +130,7 @@ test('Add Customer Flow - 1', async ({ loginPage, homePage, addCustomerPage, cus
     });
 });
 
-test('Add Customer Flow -2', async ({ loginPage, homePage, addCustomerPage, customerListPage, customerDetailsPage }) => {
+test('Add Customer Flow - Customer List: Verify Print, Export, Map, and Customer Suggestion Features', async ({ loginPage, homePage, addCustomerPage, customerListPage, customerDetailsPage }) => {
 
     const customer = CustomerJsonStore.getLatestCustomer();
 
@@ -157,7 +157,7 @@ test('Add Customer Flow -2', async ({ loginPage, homePage, addCustomerPage, cust
     });
 });
 
-test('Add Customer Flow -3', async ({ loginPage, homePage, addCustomerPage, customerDetailsPage, workorderPage }) => {
+test('Add Customer Flow - Work Order Rules: Validate PO Number Requirement and Inactive Customer Restrictions', async ({ loginPage, homePage, addCustomerPage, customerDetailsPage, workorderPage }) => {
 
     customerData = createCustomerData();
     testData = await readExcelFile('src/test-data/Add Customer Data.xlsx', 'Add Customer');

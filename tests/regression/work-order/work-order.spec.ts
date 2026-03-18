@@ -10,7 +10,7 @@ let problemCodeDetails: any;
 let firstAgreement: any;
 let secondAgreement: any;
 
-test('Work Order', async ({
+test('Work Order: Validate Contact Auto-Population, Problem Code Logic, PO Rules, and Service Agreement Behavior', async ({
     loginPage, homePage, addCustomerPage, customerListPage, customerDetailsPage, workorderPage, workOrderPageSettings, commonPage, workorderDetailsPage, addAgreementPageAction, listAgreementPageAction
 }) => {
 
