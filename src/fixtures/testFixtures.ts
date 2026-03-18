@@ -18,6 +18,9 @@ import { ListAgreementPageAction } from '../pages/actions/agreement-page-action/
 import { InvoicePageAction } from '../pages/actions/workorder-action-page/invoice-page-action';
 import { TimesheetPageActions } from '../pages/actions/workorder-action-page/timesheet-page-action';
 import { DispatchBoardPageActions } from '../pages/actions/dispatch-board-page-actions/dispatch-board-page-actions';
+import { InventoryPageAction } from '../pages/actions/item-page-actions/inventory-page-action';
+import { ItemsListPageAction } from '../pages/actions/item-page-actions/items-list-page-action';
+import { NonInventoryPageAction } from '../pages/actions/item-page-actions/non-inventory-page-action';
 
 /**
  * Custom test fixtures
@@ -39,6 +42,9 @@ type MyFixtures = {
   invoicePageAction: InvoicePageAction;
   timesheetPageAction: TimesheetPageActions;
   dispatchBoardPage: DispatchBoardPageActions;
+  inventoryPageAction: InventoryPageAction;
+  itemsListPageAction: ItemsListPageAction;
+  nonInventoryPageAction: NonInventoryPageAction;
 };
 
 /**
@@ -106,6 +112,15 @@ export const test = base.extend<MyFixtures>({
   },
   dispatchBoardPage: async ({ page }, use) => {
     await use(new DispatchBoardPageActions(page));
+  },
+  inventoryPageAction: async ({ page }, use) => {
+    await use(new InventoryPageAction(page));
+  },
+  itemsListPageAction: async ({ page }, use) => {
+    await use(new ItemsListPageAction(page));
+  },
+  nonInventoryPageAction: async ({ page }, use) => {
+    await use(new NonInventoryPageAction(page));
   }
 });
 

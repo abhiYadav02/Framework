@@ -192,4 +192,67 @@ export class FakerUtil {
         const contactTypes = ['Billing Contact', 'Primary Contact', 'Secondary Contact', 'Technical Contact', 'Support Contact', 'Sales Contact'];
         return faker.helpers.arrayElement(contactTypes);
     }
+
+    /**
+     * Generates a random item name.
+     * @returns A fake item name (e.g., "Widget Pro", "Gadget Plus").
+     */
+    public static getItemName(): string {
+        const itemName = faker.commerce.productName();
+        return itemName;
+    }
+
+    /**
+     * Generates a random manufacturer part number consisting of 10 uppercase alphanumeric characters.
+     * @returns A fake random part number (e.g., "1A2B3C4D5E").
+     */
+    public static getManufacturerPartNumber(): string {
+        const partNumber = faker.string.alphanumeric({ length: 10, casing: 'upper' });
+        return partNumber;
+    }
+
+    /**
+     * Generates a random quantity between 1 and 50.
+     * @returns A fake quantity as a string (e.g., "25").
+     */
+    public static getQuantity(): string {
+        const quantity = faker.number.int({ min: 1, max: 50 }).toString();
+        return quantity;
+    }
+
+    /**
+     * Generates a random cost between 10 and 1000 with 2 decimal places.
+     * @returns A fake cost as a string (e.g., "199.99").
+     */
+    public static getCost(): string {
+        const cost = faker.commerce.price({ min: 10, max: 1000, dec: 2 }).toString();
+        return cost;
+    }
+
+    /**
+     * Generates a random purchase information string.
+     * @returns A fake purchase information (e.g., "Ergonomic wooden chair with modern design").
+     */
+    public static getPurchaseInformation(): string {
+        const purchaseInfo = faker.lorem.sentence();
+        return purchaseInfo;
+    }
+
+    /**
+ * Generates a random product description.
+ * @returns A fake product description (e.g., "Ergonomic wooden chair with modern design").
+ */
+    public static getDescription(): string {
+        const description = faker.commerce.productDescription();
+        return description;
+    }
+
+    /**
+     * Generates a random URL.
+     * @returns A fake URL (e.g., "https://www.example.com").
+     */
+    public static getURL(): string {
+        const url = faker.internet.url();
+        return url;
+    }
 }

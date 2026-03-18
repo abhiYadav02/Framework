@@ -7,9 +7,11 @@ import { locatorUtils } from "../../utils/LocatorUtils";
 export class CommonPageLocator {
     public readonly titleLocator: (title: string) => Locator;
     public readonly linkTextLocator: (linkText: string) => Locator;
+    public readonly linkTitleLocator: (linkTitle: string) => Locator;
     public readonly containsTextLocator: (text: string) => Locator;
     public readonly buttonLocator: (buttonText: string) => Locator;
     public readonly divTextLocator: (divText: string) => Locator;
+    public readonly divTitleLocator: (title: string) => Locator;
     public readonly spanTextLocator: (spanText: string) => Locator;
     public readonly spanNormalizeTextLocator: (spanText: string) => Locator;
     public readonly h1titleLocator: (title: string) => Locator;
@@ -27,6 +29,7 @@ export class CommonPageLocator {
     public readonly h3TextLocator: (text: string) => Locator;
     public readonly h4TextLocator: (text: string) => Locator;
     public readonly dayOfMonth: (day: string) => Locator;
+    public readonly successToastMessage: Locator;
 
     /**
      * Initializes common locators used across multiple pages.
@@ -35,9 +38,11 @@ export class CommonPageLocator {
     constructor(page: Page) {
         this.titleLocator = (title: string) => locatorUtils.getElementByTitle(page, title);
         this.linkTextLocator = (linkText: string) => locatorUtils.getLocator(page, `//a[contains(text(),"${linkText}")]`);
+        this.linkTitleLocator = (linkTitle: string) => locatorUtils.getLocator(page, `//a[@title="${linkTitle}"]`);
         this.containsTextLocator = (text: string) => locatorUtils.getElementByTextContains(page, text);
         this.buttonLocator = (buttonText: string) => locatorUtils.getElementByRole(page, 'button', buttonText);
         this.divTextLocator = (divText: string) => locatorUtils.getLocator(page, `//div[text()="${divText}"]`);
+        this.divTitleLocator = (title: string) => locatorUtils.getLocator(page, `//div[@title="${title}"]`);
         this.spanTextLocator = (spanText: string) => locatorUtils.getLocator(page, `//span[text()="${spanText}"]`);
         this.spanNormalizeTextLocator = (spanText: string) => locatorUtils.getLocator(page, `//span[normalize-space()="${spanText}"]`);
         this.backButton = locatorUtils.getLocator(page, '//a[contains(text(),"Back")]');
@@ -55,5 +60,6 @@ export class CommonPageLocator {
         this.h3TextLocator = (text: string) => locatorUtils.getLocator(page, `//h3[normalize-space()="${text}"]`);
         this.h4TextLocator = (text: string) => locatorUtils.getLocator(page, `//h4[normalize-space()="${text}"]`);
         this.dayOfMonth = (day: string) => locatorUtils.getLocator(page, `//table[contains(@class,'p-datepicker-calendar')]//td[@aria-label='${day}' and not(contains(@class,'other-month'))]`);
+        this.successToastMessage = locatorUtils.getLocator(page, '//div[text()="Success"]/following-sibling::div[text()="Saved successfully"]');
     }
 }

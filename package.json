@@ -9,6 +9,7 @@
     "add-new-customer-test": "cross-env ENV=stage npx playwright test  ./tests/regression/add-customer/add-customer.spec.ts && cross-env ENV=stage ts-node scripts/update-html-report.ts",
     "work-order-test": "cross-env ENV=stage npx playwright test  ./tests/regression/work-order/work-order.spec.ts && cross-env ENV=stage ts-node scripts/update-html-report.ts",
     "invoice-test": "cross-env ENV=stage npx playwright test  ./tests/regression/invoice/invoice.spec.ts && cross-env ENV=stage ts-node scripts/update-html-report.ts",
+    "add-inventory-item-test": "cross-env ENV=stage npx playwright test  ./tests/regression/add-item/add-item-inventory.spec.ts && cross-env ENV=stage ts-node scripts/update-html-report.ts",
     "report": "allure generate ./allure-results --clean -o ./allure-report && node scripts/addLogo.js && allure open ./allure-report"
   },
   "keywords": [
@@ -34,6 +35,7 @@
   },
   "dependencies": {
     "@faker-js/faker": "^10.2.0",
+    "canvas": "^3.2.1",
     "csv-parse": "^6.1.0",
     "csv-parser": "^3.2.0",
     "csv-writer": "^1.6.0",

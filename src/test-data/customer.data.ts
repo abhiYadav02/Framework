@@ -54,3 +54,38 @@ export function createCustomerData(
     ...overrides,
   };
 }
+
+/**
+ * Interface and factory function for generating item data for tests
+ * This can be extended in the future to include more fields as needed
+ * for item creation and management in the application.
+ */
+export interface ItemData {
+  itemName: string;
+  partNumber: string;
+  quantity: string;
+  cost: string;
+  purchaseInformation: string;
+  url: string;
+  description: string;
+}
+
+/**
+ * Factory function to create item data with default values, which can be overridden as needed.
+ * @param overrides Optional partial item data to override default generated values.
+ * @returns An object containing item data for use in tests.
+ */
+export function addItemData(
+  overrides?: Partial<ItemData>
+): ItemData {
+  return {
+    itemName: FakerUtil.getItemName(),
+    partNumber: FakerUtil.getManufacturerPartNumber(),
+    quantity: FakerUtil.getQuantity(),
+    cost: FakerUtil.getCost(),
+    purchaseInformation: FakerUtil.getPurchaseInformation(),
+    url: FakerUtil.getURL(),
+    description: FakerUtil.getDescription(),
+    ...overrides,
+  };
+} 

@@ -44,6 +44,15 @@ export class HomePageActions {
     }
 
     /**
+     * Navigates to the Items section by clicking on the Items block.
+     */
+    public async navigateToItemSection(): Promise<void> {
+        await this.actions.waitForElementVisible(this.commonPageLocators.divTitleLocator('Item'));
+        await this.actions.click(this.commonPageLocators.divTitleLocator('Item'));
+        await this.actions.waitForPageLoad();
+    }
+
+    /**
      * Performs logout by clicking on the user block and then the logout option.
      */
     public async performLogout(): Promise<void> {
