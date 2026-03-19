@@ -11,6 +11,8 @@
     "invoice-test": "cross-env ENV=stage npx playwright test  ./tests/regression/invoice/invoice.spec.ts && cross-env ENV=stage ts-node scripts/update-html-report.ts",
     "add-inventory-item-test": "cross-env ENV=stage npx playwright test  ./tests/regression/add-item/add-item-inventory.spec.ts && cross-env ENV=stage ts-node scripts/update-html-report.ts",
     "add-service-item-test": "cross-env ENV=stage npx playwright test  ./tests/regression/add-item/add-item-service.spec.ts && cross-env ENV=stage ts-node scripts/update-html-report.ts",
+    "add-assembly-item-test": "cross-env ENV=stage npx playwright test  ./tests/regression/add-item/add-item-assembly.spec.ts && cross-env ENV=stage ts-node scripts/update-html-report.ts",
+    "add-flat-rate-item-test": "cross-env ENV=stage npx playwright test  ./tests/regression/add-item/add-item-flat-rate.spec.ts && cross-env ENV=stage ts-node scripts/update-html-report.ts",
     "report": "allure generate ./allure-results --clean -o ./allure-report && node scripts/addLogo.js && allure open ./allure-report"
   },
   "keywords": [
