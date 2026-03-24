@@ -24,6 +24,9 @@ import { NonInventoryPageAction } from '../pages/actions/item-page-actions/non-i
 import { ServicePageAction } from '../pages/actions/item-page-actions/service-page-action';
 import { AssemblyPageAction } from '../pages/actions/item-page-actions/assembly-page-action';
 import { FlatRatePageAction } from '../pages/actions/item-page-actions/flat-rate-page-action';
+import { DiscountPageAction } from '../pages/actions/item-page-actions/discount-page-action';
+import { SubtotalPageAction } from '../pages/actions/item-page-actions/subtotal-page-action';
+import { PackageItemPageAction } from '../pages/actions/item-page-actions/package-page-action';
 
 /**
  * Custom test fixtures
@@ -51,6 +54,9 @@ type MyFixtures = {
   servicePageAction: ServicePageAction;
   assemblyPageAction: AssemblyPageAction;
   flatRatePageAction: FlatRatePageAction;
+  discountPageAction: DiscountPageAction;
+  subtotalPageAction: SubtotalPageAction;
+  packageItemPageAction: PackageItemPageAction;
 };
 
 /**
@@ -136,6 +142,15 @@ export const test = base.extend<MyFixtures>({
   },
   flatRatePageAction: async ({ page }, use) => {
     await use(new FlatRatePageAction(page));
+  },
+  discountPageAction: async ({ page }, use) => {
+    await use(new DiscountPageAction(page));
+  },
+  subtotalPageAction: async ({ page }, use) => {
+    await use(new SubtotalPageAction(page));
+  },
+  packageItemPageAction: async ({ page }, use) => {
+    await use(new PackageItemPageAction(page));
   }
 });
 

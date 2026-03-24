@@ -430,12 +430,7 @@ export class InvoicePageAction {
         const totalWithTax = await this.convertCurrencyToNumber(subtotal);
         const discounted = await this.convertCurrencyToNumber(discountedAmount);
         const tax = await this.convertCurrencyToNumber(taxApplied);
-        console.log("after : ", after);
-        console.log("Total with Tax: ", totalWithTax);
-        console.log("Discounted Amount: ", discounted);
-        console.log("Tax Applied: ", tax);
         const expectedTotal = Number((totalWithTax + tax - discounted).toFixed(2));
-        console.log("Expected Total: ", expectedTotal);
         await this.actions.expectToBe(after, expectedTotal);
     }
 

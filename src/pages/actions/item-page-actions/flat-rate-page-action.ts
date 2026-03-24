@@ -1,16 +1,16 @@
 import { Page } from "@playwright/test";
 import { WebActionUtil } from "../../../utils/WebActionUtil";
 import { CommonPageLocator } from "../../locators/common-page-locator";
-import { AssemblyPageLocator } from "../../locators/item-page-locator/assembly-page-locator";
+import { InventoryPageLocator } from "../../locators/item-page-locator/add-items-page-locator";
 
 export class FlatRatePageAction {
     private actions: WebActionUtil;
-    private locators: AssemblyPageLocator;
+    private locators: InventoryPageLocator;
     private commonPageLocators: CommonPageLocator;
 
     constructor(page: Page) {
         this.actions = WebActionUtil.getInstance();
-        this.locators = new AssemblyPageLocator(page);
+        this.locators = new InventoryPageLocator(page);
         this.commonPageLocators = new CommonPageLocator(page);
     }
 
@@ -37,9 +37,9 @@ export class FlatRatePageAction {
         categoryValue: string
     ): Promise<void> {
         await this.waitForFlatRatePageLoad();
-        await this.actions.typeText(this.locators.assemblyItemInputLocator(itemNameLabel), itemNameValue);
-        await this.actions.waitForElementVisible(this.locators.assemblyItemInputLocator(categoryLabel));
-        await this.actions.typeText(this.locators.assemblyItemInputLocator(categoryLabel), categoryValue);
+        await this.actions.typeText(this.locators.getItemInputLocator(itemNameLabel), itemNameValue);
+        await this.actions.waitForElementVisible(this.locators.getItemInputLocator(categoryLabel));
+        await this.actions.typeText(this.locators.getItemInputLocator(categoryLabel), categoryValue);
         await this.actions.click(this.locators.dropdownOptions.first());
     }
 
@@ -66,7 +66,7 @@ export class FlatRatePageAction {
         itemToAdd: string
     ): Promise<void> {
         await this.waitForFlatRatePageLoad();
-        await this.actions.typeText(this.locators.searchSelectInputLocator(), itemToAdd);
-        await this.actions.click(this.locators.optionListLocator().first());
+        await this.actions.typeText(this.locators.searchSelectAssemblyInputLocator, itemToAdd);
+        await this.actions.click(this.locators.assemblyOptionList.first());
     }
 }

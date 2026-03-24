@@ -1,6 +1,6 @@
 import { Page } from "@playwright/test";
 import { WebActionUtil } from "../../../utils/WebActionUtil";
-import { InventoryPageLocator } from "../../locators/item-page-locator/inventory-page-locator";
+import { InventoryPageLocator } from "../../locators/item-page-locator/add-items-page-locator";
 import { CommonPageLocator } from "../../locators/common-page-locator";
 
 /**

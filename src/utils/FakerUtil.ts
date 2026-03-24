@@ -255,4 +255,13 @@ export class FakerUtil {
         const url = faker.internet.url();
         return url;
     }
+
+    /**
+     * Generates a random percentage value between 1 and 100.
+     * @returns A fake percentage as a string (e.g., "25").
+     */
+    public static getPercentage(): string {
+        const percentage = faker.number.int({ min: 1, max: 100 }).toString();
+        return percentage;
+    }
 }

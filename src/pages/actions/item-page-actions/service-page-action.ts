@@ -1,14 +1,14 @@
 import { Page } from "@playwright/test";
 import { WebActionUtil } from "../../../utils/WebActionUtil";
-import { ServicePageLocator } from "../../locators/item-page-locator/service-page-locator";
 import { CommonPageLocator } from "../../locators/common-page-locator";
+import { InventoryPageLocator } from "../../locators/item-page-locator/add-items-page-locator";
 
 /**
  * Page action class for Service Page, containing methods to interact with the Service Page elements and perform actions related to service items.
  */
 export class ServicePageAction {
     private actions: WebActionUtil;
-    private locators: ServicePageLocator;
+    private locators: InventoryPageLocator;
     private commonPageLocators: CommonPageLocator;
 
     /**
@@ -17,7 +17,7 @@ export class ServicePageAction {
      */
     constructor(page: Page) {
         this.actions = WebActionUtil.getInstance();
-        this.locators = new ServicePageLocator(page);
+        this.locators = new InventoryPageLocator(page);
         this.commonPageLocators = new CommonPageLocator(page);
     }
 
@@ -46,8 +46,8 @@ export class ServicePageAction {
         categoryValue: string
     ): Promise<void> {
         await this.waitForServicePageLoad();
-        await this.actions.typeText(this.locators.serviceItemInputLocator(itemNameLabel), itemNameValue);
-        await this.actions.typeText(this.locators.serviceItemInputLocator(categoryLabel), categoryValue);
+        await this.actions.typeText(this.locators.getItemInputLocator(itemNameLabel), itemNameValue);
+        await this.actions.typeText(this.locators.getItemInputLocator(categoryLabel), categoryValue);
         await this.actions.click(this.locators.dropdownOptions.first());
     }
 
@@ -73,8 +73,8 @@ export class ServicePageAction {
         textValue: string
     ): Promise<void> {
         await this.waitForServicePageLoad();
-        await this.actions.typeText(this.locators.serviceItemInputLocator(serviceChargeLabel), serviceChargeValue);
-        await this.actions.typeText(this.locators.serviceItemInputLocator(incomeAccountLabel), incomeAccountValue);
+        await this.actions.typeText(this.locators.getItemInputLocator(serviceChargeLabel), serviceChargeValue);
+        await this.actions.typeText(this.locators.getItemInputLocator(incomeAccountLabel), incomeAccountValue);
         await this.actions.click(this.locators.dropdownOptions.first());
         await this.actions.selectOption(this.locators.costTypeSelect, costType);
         await this.actions.click(this.locators.taxStatusInput);

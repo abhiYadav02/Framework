@@ -68,6 +68,7 @@ export interface ItemData {
   purchaseInformation: string;
   url: string;
   description: string;
+  percentage: string;
 }
 
 /**
@@ -86,6 +87,7 @@ export function addItemData(
     purchaseInformation: FakerUtil.getPurchaseInformation(),
     url: FakerUtil.getURL(),
     description: FakerUtil.getDescription(),
+    percentage: FakerUtil.getPercentage(),
     ...overrides,
   };
 } 
