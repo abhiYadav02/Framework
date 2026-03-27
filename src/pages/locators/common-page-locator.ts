@@ -30,6 +30,7 @@ export class CommonPageLocator {
     public readonly h4TextLocator: (text: string) => Locator;
     public readonly dayOfMonth: (day: string) => Locator;
     public readonly successToastMessage: Locator;
+    public readonly tdNormalizeTextLocator: (text: string) => Locator;
 
     /**
      * Initializes common locators used across multiple pages.
@@ -61,5 +62,6 @@ export class CommonPageLocator {
         this.h4TextLocator = (text: string) => locatorUtils.getLocator(page, `//h4[normalize-space()="${text}"]`);
         this.dayOfMonth = (day: string) => locatorUtils.getLocator(page, `//table[contains(@class,'p-datepicker-calendar')]//td[@aria-label='${day}' and not(contains(@class,'other-month'))]`);
         this.successToastMessage = locatorUtils.getLocator(page, '//div[text()="Success"]/following-sibling::div[text()="Saved successfully"]');
+        this.tdNormalizeTextLocator = (text: string) => locatorUtils.getLocator(page, `//td[normalize-space()="${text}"]`);
     }
 }

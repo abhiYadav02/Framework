@@ -55,6 +55,15 @@ export class InventoryPageAction {
     }
 
     /**
+     * Retrieves the value from the category input field on the Inventory page by using the provided category label to locate the input field and returning its value.
+     * @param categoryLabel The label associated with the category input field for which to retrieve the value.
+     * @returns A promise that resolves to the value of the category input field as a string.
+     */
+    public async getCategoryInputValue(categoryLabel: string): Promise<string> {
+        return await this.actions.getInputValue(this.locators.getItemInputLocator(categoryLabel));
+    }
+
+    /**
      * Fills the inventory information section on the Inventory page with the provided values.
      * @param assetAccountLabel
      * @param assetAccountValue 

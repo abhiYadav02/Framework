@@ -65,6 +65,7 @@ export interface ItemData {
   partNumber: string;
   quantity: string;
   cost: string;
+  serviceCharge: string;
   purchaseInformation: string;
   url: string;
   description: string;
@@ -84,6 +85,7 @@ export function addItemData(
     partNumber: FakerUtil.getManufacturerPartNumber(),
     quantity: FakerUtil.getQuantity(),
     cost: FakerUtil.getCost(),
+    serviceCharge: FakerUtil.getServiceCharge(),
     purchaseInformation: FakerUtil.getPurchaseInformation(),
     url: FakerUtil.getURL(),
     description: FakerUtil.getDescription(),

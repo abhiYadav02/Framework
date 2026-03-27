@@ -4,7 +4,7 @@ import { addItemData, ItemData } from "../../../src/test-data/customer.data";
 
 let itemData: ItemData;
 
-test.only('Add New Package Items and Click Save button', async ({ loginPage, homePage, itemsListPageAction, inventoryPageAction, packageItemPageAction, commonPage }) => {
+test('Add New Package Items and Click Save button', async ({ loginPage, homePage, itemsListPageAction, inventoryPageAction, packageItemPageAction, commonPage }) => {
 
     itemData = addItemData();
     await loginPage.navigateToLoginPage();

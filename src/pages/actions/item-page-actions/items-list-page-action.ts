@@ -109,4 +109,57 @@ export class ItemsListPageAction {
     public async uploadImage(imagePath: string): Promise<void> {
         await this.actions.uploadFile(this.locators.fileUploadInput, imagePath);
     }
+
+    /**
+     * Applies a search filter on the items list page by clicking the filter button, entering the filter value in the search input, and clicking the apply filter button.
+     * @param filterValue The value to filter the items list by.
+     */
+    public async applySearchFilter(filterValue: string): Promise<void> {
+        await this.actions.click(this.locators.itemsFilterButton);
+        await this.actions.typeText(this.locators.searchFilterInput, filterValue);
+        await this.actions.click(this.locators.applyFilterButton);
+    }
+
+    /**
+     * Applies a category filter on the items list page by clicking the filter button, selecting the category from the search and select input, and clicking the apply filter button.
+     * @param category The category to filter the items list by.
+     */
+    public async applyFilterByCategory(category: string): Promise<void> {
+        await this.actions.click(this.locators.itemsFilterButton);
+        await this.actions.typeText(this.locators.searchAndSelectInput, category);
+        await this.actions.click(this.commonPageLocators.spanNormalizeTextLocator(category));
+        await this.actions.click(this.locators.applyFilterButton);
+    }
+
+    /**
+     * Clears all applied filters on the items list page by clicking the filter button and then clicking the "Clear All" link to remove all filters.
+     */
+    public async clearFilters(): Promise<void> {
+        await this.actions.click(this.locators.itemsFilterButton);
+        await this.actions.waitForTimeout(timeouts.small);
+        await this.actions.click(this.locators.clearAllFiltersLink);
+    }
+
+    /**
+     * Verifies that the specified filter has been applied on the items list page by checking for the presence of the "Filters Applied" section and verifying that the applied filter data contains the expected filter name.
+     * @param filterName The name of the filter to verify as applied on the items list page.
+     */
+    public async verifyFiltersApplied(filterName: string): Promise<void> {
+        await this.actions.waitForElementVisible(this.locators.filtersApplied);
+        const filtersText = await this.actions.getText(this.locators.filterAppliedData);
+        await this.actions.expectToContain(filtersText, filterName);
+    }
+
+    /**
+     * Verifies that the data displayed in the items list matches the expected filter data by locating all elements that match the filter data and asserting that their text content matches the expected filter data.
+     * @param filterData The specific filter data to verify as present in the items list (e.g., a specific category name, search term, etc.).
+     */
+    public async verifyFilterData(filterData: string): Promise<void> {
+        const elements = this.commonPageLocators.tdNormalizeTextLocator(filterData);
+        const count = await elements.count();
+        for (let i = 0; i < count; i++) {
+            const text = await elements.nth(i).textContent();
+            await this.actions.expectToBe(text?.trim(), filterData);
+        }
+    }
 }

@@ -22,7 +22,7 @@ test('Add New Service Items and Click Save button', async ({ loginPage, homePage
         'Category', ' '
     );
     await servicePageAction.fillServiceInformationSection(
-        'Service Charge', itemData.cost,
+        'Service Charge', itemData.serviceCharge,
         'Income Account', ' ',
         'Labor',
         'Sales Information', 'service_description', itemData.description

@@ -23,6 +23,7 @@
     "add-discount-item-test": "cross-env ENV=stage npx playwright test  ./tests/regression/add-item/add-item-discount.spec.ts && cross-env ENV=stage ts-node scripts/update-html-report.ts",
     "add-subtotal-item-test": "cross-env ENV=stage npx playwright test  ./tests/regression/add-item/add-item-subtotal.spec.ts && cross-env ENV=stage ts-node scripts/update-html-report.ts",
     "add-package-item-test": "cross-env ENV=stage npx playwright test  ./tests/regression/add-item/add-item-package.spec.ts && cross-env ENV=stage ts-node scripts/update-html-report.ts",
+    "add-utility-buttons-test": "cross-env ENV=stage npx playwright test  ./tests/regression/add-item/add-item-utility-buttons.spec.ts && cross-env ENV=stage ts-node scripts/update-html-report.ts",
     "div7": "------------------------------Reports------------------------------",
     "report": "allure generate ./allure-results --clean -o ./allure-report && node scripts/addLogo.js && allure open ./allure-report"
   },

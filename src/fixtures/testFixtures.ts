@@ -27,6 +27,7 @@ import { FlatRatePageAction } from '../pages/actions/item-page-actions/flat-rate
 import { DiscountPageAction } from '../pages/actions/item-page-actions/discount-page-action';
 import { SubtotalPageAction } from '../pages/actions/item-page-actions/subtotal-page-action';
 import { PackageItemPageAction } from '../pages/actions/item-page-actions/package-page-action';
+import { UtilityButtonsActions } from '../pages/actions/item-page-actions/utility-buttons.actions';
 
 /**
  * Custom test fixtures
@@ -57,6 +58,7 @@ type MyFixtures = {
   discountPageAction: DiscountPageAction;
   subtotalPageAction: SubtotalPageAction;
   packageItemPageAction: PackageItemPageAction;
+  utilityButtonsActions: UtilityButtonsActions;
 };
 
 /**
@@ -151,6 +153,9 @@ export const test = base.extend<MyFixtures>({
   },
   packageItemPageAction: async ({ page }, use) => {
     await use(new PackageItemPageAction(page));
+  },
+  utilityButtonsActions: async ({ page }, use) => {
+    await use(new UtilityButtonsActions(page));
   }
 });
 

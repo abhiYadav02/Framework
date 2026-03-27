@@ -264,4 +264,13 @@ export class FakerUtil {
         const percentage = faker.number.int({ min: 1, max: 100 }).toString();
         return percentage;
     }
+
+    /**
+     * Generates a random service charge between 10 and 500 with 2 decimal places.
+     * @returns A fake service charge as a string (e.g., "199.99").
+     */
+    public static getServiceCharge(): string {
+        const serviceCharge = faker.commerce.price({ min: 10, max: 500, dec: 2 }).toString();
+        return serviceCharge;
+    }
 }

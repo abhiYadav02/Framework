@@ -109,6 +109,7 @@ export class CustomerListPageAction {
         const [newPage] = await Promise.all([
             page.waitForEvent('popup'),
             this.actions.click(this.locators.printButton1),
+            this.actions.waitForPageLoad(),
             this.actions.waitForElementVisible(this.locators.printButton2),
             this.actions.waitForPageLoad(),
             this.actions.click(this.locators.printButton2),
