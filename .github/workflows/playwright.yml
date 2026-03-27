@@ -26,7 +26,7 @@ jobs:
         run: npx playwright install --with-deps
 
       - name: Run Tests
-        run: npm test
+        run: npm run regression-suite
 
       - name: Upload Report (if failed or success)
         uses: actions/upload-artifact@v4
