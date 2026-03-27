@@ -182,7 +182,7 @@ export class WebActionUtil {
         try {
             await step(`Wait for element to be hidden: ${locator}`, async () => {
                 logger.info(`Waiting for element to be hidden: ${locator}`);
-                await locator.waitFor({ state: 'hidden', timeout: timeouts.large });
+                await locator.waitFor({ state: 'hidden', timeout: timeouts.huge });
                 logger.info(`Element is now hidden: ${locator}`);
             });
         } catch (error) {
