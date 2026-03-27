@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "div1": "------------------------------Suite Execution Commands------------------------------",
-    "regression-suite": "cross-env ENV=stage npx playwright test ./tests/regression && cross-env ENV=stage ts-node scripts/update-html-report.ts",
+    "regression-suite": "cross-env ENV=stage npx playwright test ./tests/regression && cross-env ENV=stage ts-node --esm scripts/update-html-report.ts",
     "div2": "------------------------------Login and Logout Test------------------------------",
     "login-test": "cross-env ENV=stage npx playwright test ./tests/regression/login/login-logout.spec.ts && cross-env ENV=stage ts-node scripts/update-html-report.ts",
     "div3": "------------------------------Add new customer Tests------------------------------",
