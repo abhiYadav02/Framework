@@ -18,16 +18,28 @@ const commonUse: PlaywrightTestConfig['use'] = {
 };
 
 /**
+ * Chromium/Chrome launch args to prevent timer throttling in CI headless mode.
+ * Fixes PrimeNG (and other JS timer-based) components not auto-dismissing.
+ */
+const chromiumArgs = [
+  '--no-sandbox',
+  '--disable-setuid-sandbox',
+  '--disable-background-timer-throttling',    // Prevents setTimeout/setInterval from being throttled
+  '--disable-backgrounding-occluded-windows', // Keeps window active when not visible
+  '--disable-renderer-backgrounding',         // Prevents renderer from being deprioritized
+  '--start-maximized',
+];
+
+/**
  * DESKTOP BROWSERS
  */
 export const desktopBrowsers = {
   chromium: {
     ...commonUse,
     browserName: 'chromium' as const,
-    headless: ConfigUtil.getEnvVar('HEADLESS') === 'true',
     viewport: null,
     launchOptions: {
-      args: ['--start-maximized'],
+      args: chromiumArgs,
       slowMo: 100,
     },
   },
@@ -36,10 +48,9 @@ export const desktopBrowsers = {
     ...commonUse,
     browserName: 'chromium' as const,
     channel: 'chrome',
-    headless: ConfigUtil.getEnvVar('HEADLESS') === 'true',
     viewport: null,
     launchOptions: {
-      args: ['--start-maximized'],
+      args: chromiumArgs,
       slowMo: 100,
     },
   },
@@ -47,7 +58,6 @@ export const desktopBrowsers = {
   firefox: {
     ...commonUse,
     browserName: 'firefox' as const,
-    headless: ConfigUtil.getEnvVar('HEADLESS') === 'true',
     viewport: { width: 1520, height: 760 },
     launchOptions: {
       slowMo: 100,
@@ -57,7 +67,6 @@ export const desktopBrowsers = {
   webkit: {
     ...commonUse,
     browserName: 'webkit' as const,
-    headless: ConfigUtil.getEnvVar('HEADLESS') === 'true',
     viewport: { width: 1520, height: 760 },
     launchOptions: {
       slowMo: 100,
