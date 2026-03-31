@@ -162,4 +162,40 @@ export class ItemsListPageAction {
             await this.actions.expectToBe(text?.trim(), filterData);
         }
     }
+
+    /**
+     * Clicks the toggle column button for the specified column name on the items list page to show or hide the column, and then confirms the action by clicking the "Okay" button in the confirmation dialog.
+     * @param columnName The name of the column to toggle visibility for on the items list page (e.g., "Price", "Cost", "Last Cost", etc.).
+     */
+    public async clickToggleColumnButton(columnName: string): Promise<void> {
+        await this.actions.waitForElementVisible(this.commonPageLocators.spanNormalizeTextLocator('Toggle'));
+        await this.actions.waitForElementClickable(this.commonPageLocators.spanNormalizeTextLocator(columnName));
+        await this.actions.click(this.commonPageLocators.spanNormalizeTextLocator(columnName));
+        await this.actions.click(this.commonPageLocators.buttonContainsTextLocator('Okay'));
+    }
+
+    /**
+     * Verifies the toggle functionality on the items list page by clicking the "Toggle" button and then checking that the specified column is visible on the page, 
+     * indicating that the toggle functionality is working correctly to show or hide columns as expected.
+     * @param columnName The name of the column to verify as visible after toggling the visibility on the items list page (e.g., "Price", "Cost", "Last Cost", etc.).
+     */
+    public async verifyToggleFunctionality(columnName: string): Promise<void> {
+        const columnHeader = this.locators.itemHeaderLocator(columnName);
+        await this.actions.waitForElementVisible(columnHeader);
+        await this.actions.expectElementVisible(columnHeader);
+    }
+
+    /**
+    * Verifies column toggle behavior by ensuring one column is visible
+    * while the other column is hidden.
+    * @param visibleColumn - The column expected to be visible
+    * @param hiddenColumn - The column expected to be hidden
+    */
+    public async verifyColumnToggleVisibility(visibleColumn: string, hiddenColumn: string): Promise<void> {
+        const visibleHeader = this.locators.itemHeaderLocator(visibleColumn);
+        const hiddenHeader = this.locators.itemHeaderLocator(hiddenColumn);
+        await this.actions.waitForElementVisible(visibleHeader);
+        await this.actions.expectElementVisible(visibleHeader);
+        await this.actions.expectElementHidden(hiddenHeader);
+    }
 }

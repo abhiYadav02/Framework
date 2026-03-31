@@ -19,6 +19,7 @@ export class ItemsListPageLocator {
     public readonly filterAppliedData: Locator;
     public readonly searchAndSelectInput: Locator;
     public readonly clearAllFiltersLink: Locator;
+    public readonly itemHeaderLocator: (headerName: string) => Locator;
 
     /**
      * Initializes locators for the Items List page.
@@ -39,5 +40,6 @@ export class ItemsListPageLocator {
         this.filterAppliedData = locatorUtils.getLocator(page, '//div[contains(@class,"filter-applied-data")]');
         this.searchAndSelectInput = locatorUtils.getLocator(page, '//input[@placeholder="Search and select"]');
         this.clearAllFiltersLink = locatorUtils.getLocator(page, '//div[@class="filter-head"]/descendant::a[contains(text(),"Clear All")]');
+        this.itemHeaderLocator = (headerName: string) => locatorUtils.getLocator(page, `//tr[@class="ng-star-inserted"]/th[normalize-space()="${headerName}"]`);
     }
 }

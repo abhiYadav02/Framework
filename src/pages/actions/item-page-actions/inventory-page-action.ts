@@ -211,6 +211,7 @@ export class InventoryPageAction {
     public async verifyItemSavedSuccessfully(): Promise<void> {
         await this.actions.waitForElementVisible(this.commonPageLocators.successToastMessage);
         await this.actions.expectElementVisible(this.commonPageLocators.successToastMessage);
+        await this.actions.click(this.commonPageLocators.successToastCloseButton);
         await this.actions.waitForElementHidden(this.commonPageLocators.successToastMessage);
     }
 }

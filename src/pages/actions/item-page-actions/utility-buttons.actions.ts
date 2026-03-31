@@ -125,9 +125,7 @@ export class UtilityButtonsActions {
      */
     private async getNormalizedHeader(): Promise<string> {
         const headerName = (await this.getItemNameHeaderText()).trim();
-        return headerName
-            .replace(/^(View|Edit)\s+Item\s*-?\s*/i, '') // removes "View Item" or "Edit Item" with optional "-"
-            .trim();
+        return headerName.replace(/^(View|Edit)\s+Item\s*-?\s*/i, '').trim();
     }
 
     /**
