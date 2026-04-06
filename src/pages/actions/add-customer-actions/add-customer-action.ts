@@ -102,6 +102,7 @@ export class AddCustomerPageAction {
         await this.actions.clearInput(this.locators.isSubCustomerInput);
         await this.commonPageAction.clickLabelByText('Is a Sub Customer of');
         await this.commonPageAction.clickConfirmationYesButton();
+        await this.fillPrimaryContactInformation('', '', '', '');
     }
 
     /**
@@ -158,6 +159,7 @@ export class AddCustomerPageAction {
      */
     public async verifySameAsBillingAddressToggleYes(): Promise<void> {
         if (!await this.actions.isChecked(this.locators.sameAsBillingAddressToggle)) {
+            await this.actions.waitForElementReady(this.locators.sameAsBillingAddressToggle);
             await this.actions.click(this.locators.sameAsBillingAddressLabel);
         }
         await this.actions.click(this.locators.billingAddressSection);
@@ -201,14 +203,17 @@ export class AddCustomerPageAction {
      */
     public async checkContactTypeOptions(): Promise<void> {
         if (!await this.actions.isChecked(this.locators.contactTypeSmsCheckbox)) {
+            await this.actions.waitForElementReady(this.locators.contactTypeSmsCheckbox);
             await this.actions.click(this.locators.contactTypeSmsCheckbox);
         }
         await this.actions.expectElementVisible(this.locators.primaryMobileLabelRequired);
         if (!await this.actions.isChecked(this.locators.contactTypePhoneCheckbox)) {
+            await this.actions.waitForElementReady(this.locators.contactTypePhoneCheckbox);
             await this.actions.click(this.locators.contactTypePhoneCheckbox);
         }
         await this.actions.expectElementVisible(this.locators.primaryPhoneLabelRequired);
         if (!await this.actions.isChecked(this.locators.contactTypeEmailCheckbox)) {
+            await this.actions.waitForElementReady(this.locators.contactTypeEmailCheckbox);
             await this.actions.click(this.locators.contactTypeEmailCheckbox);
         }
         await this.actions.expectElementVisible(this.locators.primaryEmailLabelRequired);
@@ -312,6 +317,7 @@ export class AddCustomerPageAction {
      */
     public async verifyDataSavedSuccessfullyMessageDisplayed(): Promise<void> {
         await this.actions.expectElementVisible(this.locators.dataSavedSuccessfullyMessage);
+        await this.actions.click(this.commonPageLocators.successToastCloseButton);
         await this.actions.waitForElementHidden(this.locators.dataSavedSuccessfullyMessage);
         await this.actions.waitForPageLoad();
     }
@@ -387,8 +393,8 @@ export class AddCustomerPageAction {
         await this.actions.expectInputValueEquals(this.locators.customerTypeInput, customerType);
         await this.actions.expectInputValueEquals(this.locators.markupInput, expectedMarkup);
         await this.actions.expectInputValueEquals(this.locators.laborRateTypeInput, expectedLaborRateType);
-        const isActiveChecked = await this.actions.isChecked(this.locators.billFromOfficeToggle);
-        await this.actions.expectToBe(isActiveChecked, expectedActiveStatus);
+        const isBillFromOfficeChecked = await this.actions.isChecked(this.locators.billFromOfficeToggle);
+        await this.actions.expectToBe(isBillFromOfficeChecked, expectedActiveStatus);
         await this.actions.expectInputValueEquals(this.locators.leadSourceInput, expectedLeadSource);
     }
 }

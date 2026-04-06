@@ -1,4 +1,5 @@
 import { Locator, Page } from "@playwright/test";
+import { locatorUtils } from "../../../utils/LocatorUtils";
 
 /**
  * Locators for the Add Agreement page.
@@ -14,9 +15,9 @@ export class AddAgreementPageLocator {
      * @param page The Playwright Page object.
      */
     constructor(page: Page) {
-        this.addAgreementTitle = page.locator('//span[contains(text(),"Add New")]/parent::h1[contains(text(),"Agreement")]');
-        this.dateInput = (label: string) => page.locator(`//input[@placeholder="${label}"]`);
-        this.addAgreementInput = (agreementLabel: string) => page.locator(`//label[contains(text(),"${agreementLabel}")]/parent::*//input`);
-        this.saveButton = page.locator('//input[@value="Save"]');
+        this.addAgreementTitle = locatorUtils.getLocator(page, '//span[contains(text(),"Add New")]/parent::h1[contains(text(),"Agreement")]');
+        this.dateInput = (label: string) => locatorUtils.getLocator(page, `//input[@placeholder="${label}"]`);
+        this.addAgreementInput = (agreementLabel: string) => locatorUtils.getLocator(page, `//label[contains(text(),"${agreementLabel}")]/parent::*//input`);
+        this.saveButton = locatorUtils.getLocator(page, '//input[@value="Save"]');
     }
 }

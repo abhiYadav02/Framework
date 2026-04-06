@@ -1,4 +1,5 @@
 import { Locator, Page } from "@playwright/test";
+import { locatorUtils } from "../../../utils/LocatorUtils";
 
 /**
  * Locators for the Work Order Settings page.
@@ -17,12 +18,12 @@ export class WorkOrderSettingsLocator {
      * @param page The Playwright Page object.
      */
     constructor(page: Page) {
-        this.activeEditButton = page.locator('//span[text()="Active"]/following::span[@class="icon icon-pencil"]');
-        this.problemCodeNameInput = page.locator('//input[@placeholder="Enter Problem Code Name"]');
-        this.skillsDropdownSelected = page.locator('[formcontrolname="skills_id"] option:checked');
-        this.dispatchPriorityDropdownSelected = page.locator('[formcontrolname="dispatch_priority_id"] option:checked');
-        this.durationInput = page.locator('//input[@placeholder="HH:MM"]');
-        this.classDropdownSelected = page.locator('[formcontrolname="class_master_id"] option:checked');
-        this.descriptionInput = page.locator('//textarea[@formcontrolname="description"]');
+        this.activeEditButton = locatorUtils.getLocator(page, '//span[text()="Active"]/following::span[@class="icon icon-pencil"]');
+        this.problemCodeNameInput = locatorUtils.getLocator(page, '//input[@placeholder="Enter Problem Code Name"]');
+        this.skillsDropdownSelected = locatorUtils.getLocator(page, '[formcontrolname="skills_id"] option:checked');
+        this.dispatchPriorityDropdownSelected = locatorUtils.getLocator(page, '[formcontrolname="dispatch_priority_id"] option:checked');
+        this.durationInput = locatorUtils.getLocator(page, '//input[@placeholder="HH:MM"]');
+        this.classDropdownSelected = locatorUtils.getLocator(page, '[formcontrolname="class_master_id"] option:checked');
+        this.descriptionInput = locatorUtils.getLocator(page, '//textarea[@formcontrolname="description"]');
     }
 }

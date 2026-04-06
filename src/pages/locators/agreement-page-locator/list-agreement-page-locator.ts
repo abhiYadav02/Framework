@@ -1,4 +1,5 @@
 import { Locator, Page } from "@playwright/test";
+import { locatorUtils } from "../../../utils/LocatorUtils";
 
 /**
  * Locators for the List Agreement page.
@@ -14,9 +15,9 @@ export class ListAgreementPageLocator {
      * @param page The Playwright Page object.
      */
     constructor(page: Page) {
-        this.listAgreementTitle = page.locator('//h1[contains(text(),"Agreements")]');
-        this.listAgreementViewIcon = page.locator('//span[text()="Active"]/ancestor::tr//td/child::a/span[@class="icon icon-eye"]');
-        this.agreementTabContent = (agreementLabel: string) => page.locator(`//label[contains(text(),"${agreementLabel}")]/parent::*//input`);
-        this.allAgreementsLink = page.locator('//a[contains(@class,"menu-link") and normalize-space()="All Agreements"]');
+        this.listAgreementTitle = locatorUtils.getLocator(page, '//h1[contains(text(),"Agreements")]');
+        this.listAgreementViewIcon = locatorUtils.getLocator(page, '//span[text()="Active"]/ancestor::tr//td/child::a/span[@class="icon icon-eye"]');
+        this.agreementTabContent = (agreementLabel: string) => locatorUtils.getLocator(page, `//label[contains(text(),"${agreementLabel}")]/parent::*//input`);
+        this.allAgreementsLink = locatorUtils.getLocator(page, '//a[contains(@class,"menu-link") and normalize-space()="All Agreements"]');
     }
 }

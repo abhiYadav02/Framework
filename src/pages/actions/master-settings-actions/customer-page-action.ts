@@ -55,14 +55,15 @@ export class CustomerPageAction {
         laborRateType: string;
         active: boolean;
         leadSource: string;
+        billFromOffice: boolean;
     }> {
         return {
             customerType: await this.actions.getInputValue(this.locators.customerTypeInput),
-            markup: await this.actions.getInputValue(this.locators.markupSelect),
+            markup: await this.actions.getSelectedOptionText(this.locators.markupSelect),
             laborRateType: await this.actions.getInputValue(this.locators.laborRateTypeAutocomplete.first()),
             active: await this.actions.isChecked(this.locators.activeCheckbox),
-            leadSource: await this.actions.getInputValue(this.locators.leadSourceInput)
+            leadSource: await this.actions.getInputValue(this.locators.leadSourceInput),
+            billFromOffice: await this.actions.isChecked(this.locators.billFromOfficeCheckbox)
         };
-        
     }
 }

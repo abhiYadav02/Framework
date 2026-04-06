@@ -431,6 +431,7 @@ export class WebActionUtil {
         try {
             return await step(`Getting text from element: ${locator}`, async () => {
                 logger.info(`Attempting to get text from element: ${locator}`);
+                await this.waitForElementReady(locator);
                 const text = await locator.textContent() || '';
                 logger.info(`Successfully got text from element: ${locator}`);
                 return text;
@@ -888,7 +889,28 @@ export class WebActionUtil {
         }
     }
 
-
+    /**
+     * Gets the text of the currently selected option in a <select> element.
+     * @param locator The locator of the select element.
+     * @returns The trimmed text content of the selected option.
+     */
+    public async getSelectedOptionText(locator: Locator): Promise<string> {
+        try {
+            return await step(`Getting selected option text from element`, async () => {
+                logger.info(`Getting selected option text from element`);
+                const selectedOption = locator.locator('option:checked');
+                const text = (await selectedOption.textContent())?.trim() || '';
+                logger.info(`Successfully got selected option text: ${text}`);
+                return text;
+            });
+        } catch (error) {
+            await step(`Failed to get selected option text from element: ${locator}. Error: ${error}`, async () => {
+                logger.error(`Failed to get selected option text from element: ${locator}. Error: ${error}`);
+                throw error;
+            });
+            throw error;
+        }
+    }
 
     //================== Assertion Methods ==================//
 

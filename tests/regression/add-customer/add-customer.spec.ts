@@ -64,7 +64,7 @@ test('Add Customer Flow - Create Customer with Validation, Auto-Population, and 
                 value.customerType,
                 value.markup,
                 value.laborRateType,
-                value.active,
+                value.billFromOffice,
                 value.leadSource
             );
         });
