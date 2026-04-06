@@ -49,7 +49,7 @@ export class WorkorderDetailsAction {
      */
     public async verifyServiceAgreementNone(): Promise<void> {
         await this.actions.waitForPageLoad();
-        await this.actions.waitForElementVisible(this.locators.agreementNone);
+        await this.actions.waitForElementReady(this.locators.agreementNone);
         await this.actions.expectElementVisible(this.locators.agreementNone);
     }
 }

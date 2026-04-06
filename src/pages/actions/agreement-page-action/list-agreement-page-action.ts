@@ -41,7 +41,9 @@ export class ListAgreementPageAction {
      * @param index The index of the agreement view icon to click on (0-based index).
      */
     public async clickOnAgreementViewIcon(index: number): Promise<void> {
+        await this.action.waitForElementVisible(this.locators.listAgreementViewIcon.nth(index));
         await this.action.click(this.locators.listAgreementViewIcon.nth(index));
+        await this.action.waitForPageLoad();
     }
 
     /**

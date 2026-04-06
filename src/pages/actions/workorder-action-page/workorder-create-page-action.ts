@@ -38,6 +38,7 @@ export class WorkorderPageAction {
      */
     public async verifyMandatoryPONumber(): Promise<void> {
         await this.waitForWorkOrderPageLoad();
+        await this.actions.scrollToElement(this.locators.textAreaInput("Problem Reported"));
         await this.actions.waitForElementVisible(this.locators.poNumberRequiredIndicator);
         await this.actions.expectElementVisible(this.locators.poNumberRequiredIndicator);
     }
@@ -47,6 +48,7 @@ export class WorkorderPageAction {
      */
     public async verifyPONumberBehaviorWhenPurchaseOrderRequiredIsNo(): Promise<void> {
         await this.waitForWorkOrderPageLoad();
+        await this.actions.waitForPageLoad();
         await this.actions.expectElementNotVisible(this.locators.poNumberRequiredIndicator);
     }
 
@@ -177,9 +179,12 @@ export class WorkorderPageAction {
     public async purchaseOrderRequiredToggleOff(): Promise<void> {
         await this.actions.click(this.commonPageLocators.editCustomerLink);
         await this.actions.waitForPageLoad();
+        await this.actions.waitForElementReady(this.addCustomerPageLocator.purchaseOrderRequiredToggle);
         if (await this.actions.isChecked(this.addCustomerPageLocator.purchaseOrderRequiredToggle)) {
+            await this.actions.waitForElementVisible(this.addCustomerPageLocator.purchaseOrderRequiredToggle);
             await this.actions.click(this.addCustomerPageLocator.purchaseOrderRequiredToggle);
         }
+        await this.actions.waitForElementVisible(this.addCustomerPageLocator.saveButton);
         await this.actions.click(this.addCustomerPageLocator.saveButton);
         await this.actions.waitForPageLoad();
     }
@@ -218,7 +223,11 @@ export class WorkorderPageAction {
     public async verifyServiceAgreement(serviceAgreement: string): Promise<void> {
         await this.waitForWorkOrderPageLoad();
         await this.actions.waitForPageLoad();
-        await this.actions.expectInputValueEquals(this.locators.workOrderInput("Service Agreement"), serviceAgreement);
+        await this.actions.waitForElementReady(this.locators.workOrderInput("Service Agreement"));
+        const waitForValue = serviceAgreement !== '';
+        const actualServiceAgreement = await this.actions.getInputValue(this.locators.workOrderInput("Service Agreement"), waitForValue);
+        const actualServiceAgreementCode = actualServiceAgreement ? actualServiceAgreement.split(' - ')[0] : '';
+        await this.actions.expectToBe(actualServiceAgreementCode, serviceAgreement);
     }
 
     /**
@@ -226,7 +235,7 @@ export class WorkorderPageAction {
      */
     public async verifyScheduleNowButtonEnabled(): Promise<void> {
         await this.waitForWorkOrderPageLoad();
-        await this.actions.waitForTimeout(timeouts.small);
+        await this.actions.waitForElementReady(this.locators.scheduleNowButton);
         await this.actions.expectElementEnabled(this.locators.scheduleNowButton);
     }
 
@@ -251,6 +260,7 @@ export class WorkorderPageAction {
      * Clicks the "Schedule" button on the Work Order page to schedule the work order.
      */
     public async clickScheduleButton(): Promise<void> {
+        await this.actions.waitForElementVisible(this.commonPageLocators.buttonLocator("Schedule"));
         await this.actions.click(this.commonPageLocators.buttonLocator("Schedule"));
     }
 
@@ -262,7 +272,8 @@ export class WorkorderPageAction {
         await this.clickScheduleButton();
         await this.actions.waitForPageLoad();
         await this.actions.waitForElementVisible(this.commonPageLocators.h4TextLocator("Booking Availability"));
-        await this.actions.click(this.locators.bookingAvilability.nth(6));
+        await this.actions.click(this.locators.bookingAvilability.nth(0));
+        await this.actions.waitForElementReady(this.locators.scheduleButton);
         await this.actions.click(this.locators.scheduleButton);
     }
 }

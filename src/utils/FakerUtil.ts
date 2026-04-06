@@ -261,7 +261,7 @@ export class FakerUtil {
      * @returns A fake percentage as a string (e.g., "25").
      */
     public static getPercentage(): string {
-        const percentage = faker.number.int({ min: 1, max: 100 }).toString();
+        const percentage = faker.number.int({ min: 10, max: 30 }).toString();
         return percentage;
     }
 

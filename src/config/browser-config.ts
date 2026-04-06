@@ -28,6 +28,9 @@ const chromiumArgs = [
   '--disable-backgrounding-occluded-windows', // Keeps window active when not visible
   '--disable-renderer-backgrounding',         // Prevents renderer from being deprioritized
   '--start-maximized',
+  ...(process.env.CI ? [
+    '--window-size=1920,920',                 // Forces window size in headless CI (--start-maximized has no effect headless)
+  ] : []),
 ];
 
 /**
@@ -37,7 +40,7 @@ export const desktopBrowsers = {
   chromium: {
     ...commonUse,
     browserName: 'chromium' as const,
-    viewport: null,
+    viewport: process.env.CI ? { width: 1920, height: 920 } : null,
     launchOptions: {
       args: chromiumArgs,
       slowMo: 100,
@@ -48,7 +51,7 @@ export const desktopBrowsers = {
     ...commonUse,
     browserName: 'chromium' as const,
     channel: 'chrome',
-    viewport: null,
+    viewport: process.env.CI ? { width: 1920, height: 920 } : null,
     launchOptions: {
       args: chromiumArgs,
       slowMo: 100,

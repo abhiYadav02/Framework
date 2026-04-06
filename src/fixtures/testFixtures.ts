@@ -28,6 +28,7 @@ import { DiscountPageAction } from '../pages/actions/item-page-actions/discount-
 import { SubtotalPageAction } from '../pages/actions/item-page-actions/subtotal-page-action';
 import { PackageItemPageAction } from '../pages/actions/item-page-actions/package-page-action';
 import { UtilityButtonsActions } from '../pages/actions/item-page-actions/utility-buttons.actions';
+import { UpdateUtilityAction } from '../pages/actions/item-page-actions/update-utility-action';
 
 /**
  * Custom test fixtures
@@ -59,6 +60,7 @@ type MyFixtures = {
   subtotalPageAction: SubtotalPageAction;
   packageItemPageAction: PackageItemPageAction;
   utilityButtonsActions: UtilityButtonsActions;
+  utilityUpdateAction: UpdateUtilityAction;
 };
 
 /**
@@ -69,7 +71,10 @@ export const test = base.extend<MyFixtures>({
     setLoggerForScenario(testInfo.title);
     logger.info(`Starting test: ${testInfo.title}`);
     initializeFramework(page);
+    const commonPage = new CommonPageAction(page);
+    const stopPopupHandler = commonPage.startAnnouncementPopupHandler();
     await use(page);
+    stopPopupHandler();
   },
 
   loginPage: async ({ page }, use) => {
@@ -156,6 +161,9 @@ export const test = base.extend<MyFixtures>({
   },
   utilityButtonsActions: async ({ page }, use) => {
     await use(new UtilityButtonsActions(page));
+  },
+  utilityUpdateAction: async ({ page }, use) => {
+    await use(new UpdateUtilityAction(page));
   }
 });
 

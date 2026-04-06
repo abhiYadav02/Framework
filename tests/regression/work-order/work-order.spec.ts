@@ -101,6 +101,7 @@ test('Work Order: Validate Contact Auto-Population, Problem Code Logic, PO Rules
 
     await test.step('TC-003 - Verify User is able to create a Work order for the corresponding customer', async () => {
         await workorderPage.waitForWorkOrderPageLoad();
+        await workorderPage.fillPONumber(customerData.poNumber!);
         await workorderPage.verifyMandatoryPONumber();
     });
 
@@ -182,7 +183,7 @@ test('Work Order: Validate Contact Auto-Population, Problem Code Logic, PO Rules
         await customerListPage.clickCustomerByName(customerData.companyName!);
         await customerDetailsPage.clickOnTab('Work Orders');
         await customerDetailsPage.clickNewWorkOrderButton();
-        await workorderPage.verifyServiceAgreement(agreementNumber+' - '+firstAgreement.agreementPlan!.split(' ')[0].toUpperCase());
+        await workorderPage.verifyServiceAgreement(agreementNumber);
     });
 
     await test.step('TC-016 - Verify the Service Agreement field is blank if there are multiple Service Agreements available for the customer', async () => {

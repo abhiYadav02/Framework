@@ -65,6 +65,7 @@ export class InvoicePageAction {
      * Clicks the "Save" button on the Invoice page.
      */
     public async clickSaveButton(): Promise<void> {
+        await this.actions.waitForElementReady(this.commonPageLocator.linkTextLocator("Save"));
         await this.actions.click(this.commonPageLocator.linkTextLocator("Save"));
     }
 
@@ -113,6 +114,7 @@ export class InvoicePageAction {
      */
     public async clickChangeStatusButton(): Promise<void> {
         const locator = this.commonPageLocator.linkTextLocator("Change Status");
+        await this.actions.waitForElementReady(locator);
         await this.actions.click(locator);
     }
 
@@ -130,6 +132,7 @@ export class InvoicePageAction {
      */
     public async selectStatus(statusOption: string): Promise<void> {
         const locator = this.commonPageLocator.spanTextLocator(statusOption);
+        await this.actions.waitForElementReady(locator);
         await this.actions.click(locator);
     }
 
@@ -138,6 +141,7 @@ export class InvoicePageAction {
      * @param statusOption  The text of the button element representing the status option to click on in the change status modal.
      */
     public async clickOnChangeStatusButton(statusOption: string): Promise<void> {
+        await this.actions.waitForElementReady(this.commonPageLocator.buttonContainsTextLocator(statusOption));
         await this.actions.click(this.commonPageLocator.buttonContainsTextLocator(statusOption));
         await this.actions.waitForPageLoad();
     }
@@ -167,6 +171,7 @@ export class InvoicePageAction {
      * @return The rate of the invoice item as a string, which is displayed on the Invoice page and can be used to verify that the rate update has been applied correctly and that the total amount is updated accordingly.
      */
     public async getRate(): Promise<string> {
+        await this.actions.waitForElementReady(this.locators.invoiceRate);
         const rate = await this.actions.getText(this.locators.invoiceRate);
         return rate.trim();
     }
@@ -400,9 +405,9 @@ export class InvoicePageAction {
 
     /**
      * Verifies that the subtotal amount displayed on the Invoice page is updated correctly after appl
-     * @param subtotalAmount 
-     * @param laborAmount 
-     * @param itemTotal 
+     * @param subtotalAmount The subtotal amount displayed on the Invoice page after applying labour.
+     * @param laborAmount The labor amount that has been applied to the invoice, which is used to calculate the expected subtotal amount after applying labor.
+     * @param itemTotal The item total amount displayed on the Invoice page after applying labor.
      */
     public async verifySubTotalAfterCalculateLaborApplied(subtotalAmount: string, laborAmount: string, itemTotal: string): Promise<void> {
         const actualSubtotal = await this.convertCurrencyToNumber(itemTotal);

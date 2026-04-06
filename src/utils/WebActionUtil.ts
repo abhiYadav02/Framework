@@ -141,8 +141,41 @@ export class WebActionUtil {
         try {
             await step(`Wait for element to be visible: ${locator}`, async () => {
                 logger.info(`Waiting for element to be visible: ${locator}`);
+                await locator.waitFor({ state: 'attached', timeout: timeouts.largest });
                 await locator.waitFor({ state: 'visible', timeout: timeouts.largest });
+                await locator.scrollIntoViewIfNeeded();
                 logger.info(`Element is now visible: ${locator}`);
+            });
+        } catch (error) {
+            await step(`Element did not become visible: ${locator}. Error: ${error}`, async () => {
+                logger.error(`Element did not become visible: ${locator}. Error: ${error}`);
+                const isAttached = await locator.count() > 0;
+                const isVisible = isAttached ? await locator.isVisible() : false;
+                logger.error(`Element attached: ${isAttached}, Element visible: ${isVisible} for ${locator}`);
+                throw error;
+            });
+        }
+    }
+
+    /**
+     * Waits for the given locator to be visible and stable on the page, ensuring that any animations have completed before proceeding.
+     * @param locator The locator of the element to wait for.
+     */
+    public async waitForElementReady(locator: Locator) {
+        try {
+            await step(`Wait for element to be visible: ${locator}`, async () => {
+                logger.info(`Waiting for element to be visible: ${locator}`);
+                await locator.waitFor({ state: 'visible', timeout: timeouts.largest });
+                await expect(locator).toBeVisible({ timeout: timeouts.largest });
+                await locator.scrollIntoViewIfNeeded();
+                await locator.evaluate((el) => {
+                    return new Promise<void>((resolve) => {
+                        const animations = el.getAnimations?.() ?? [];
+                        if (animations.length === 0) return resolve();
+                        Promise.allSettled(animations.map((a) => a.finished)).then(() => resolve());
+                    });
+                });
+                logger.info(`Element is now visible and stable: ${locator}`);
             });
         } catch (error) {
             await step(`Element did not become visible: ${locator}. Error: ${error}`, async () => {
@@ -796,17 +829,22 @@ export class WebActionUtil {
     }
 
     /**
-     * Gets the input value of an element.
-     * @param locator The locator of the input element.
-     * @returns The input value.
-     */
-    public async getInputValue(locator: Locator): Promise<string> {
+    * Gets the input value of an element.
+    * @param locator The locator of the input element.
+    * @param waitForValue Whether to wait for the input to have a non-empty value before retrieving it. Defaults to true.
+    * @returns The input value.
+    */
+    public async getInputValue(locator: Locator, waitForValue: boolean = true): Promise<string> {
         try {
             return await step(`Getting input value from element: ${locator}`, async () => {
                 logger.info(`Getting input value from element: ${locator}`);
                 await this.waitForElementVisible(locator);
+                if (waitForValue) {
+                    await expect(locator).not.toHaveValue('', { timeout: timeouts.largest });
+                }
                 const value = await locator.inputValue();
                 logger.info(`Successfully got input value from element: ${locator}`);
+                logger.info(`Value: "${value}"`);
                 return value;
             });
         } catch (error) {

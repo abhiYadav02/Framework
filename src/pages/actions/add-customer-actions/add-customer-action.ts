@@ -227,9 +227,13 @@ export class AddCustomerPageAction {
         primaryPhone: string,
         primaryEmail: string
     ): Promise<void> {
+        await this.actions.waitForElementReady(this.locators.nameOrDescriptionInput);
         await this.actions.typeText(this.locators.nameOrDescriptionInput, nameOrDescription);
+        await this.actions.waitForElementReady(this.locators.primaryMobileInput);
         await this.actions.typeText(this.locators.primaryMobileInput, primaryMobile);
+        await this.actions.waitForElementReady(this.locators.primaryPhoneInput);
         await this.actions.typeText(this.locators.primaryPhoneInput, primaryPhone);
+        await this.actions.waitForElementReady(this.locators.primaryEmailInput);
         await this.actions.typeText(this.locators.primaryEmailInput, primaryEmail);
     }
 
@@ -254,9 +258,13 @@ export class AddCustomerPageAction {
         secondPrimaryPhone: string,
         secondPrimaryEmail: string
     ): Promise<void> {
+        await this.actions.waitForElementVisible(this.locators.nameOrDescriptionInput.nth(1));
         await this.actions.typeText(this.locators.nameOrDescriptionInput.nth(1), secondNameOrDescription);
+        await this.actions.waitForElementVisible(this.locators.primaryMobileInput.nth(1));
         await this.actions.typeText(this.locators.primaryMobileInput.nth(1), secondPrimaryMobile);
+        await this.actions.waitForElementVisible(this.locators.primaryPhoneInput.nth(1));
         await this.actions.typeText(this.locators.primaryPhoneInput.nth(1), secondPrimaryPhone);
+        await this.actions.waitForElementVisible(this.locators.primaryEmailInput.nth(1));
         await this.actions.typeText(this.locators.primaryEmailInput.nth(1), secondPrimaryEmail);
     }
 

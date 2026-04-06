@@ -123,4 +123,29 @@ export class CommonPageAction {
     await this.actions.expectUrlContains('/home');
     await this.actions.waitForPageLoad();
   }
+
+  /**
+   * Starts a background polling loop that dismisses the announcement popup ("Remind me later")
+   * whenever it appears during test execution — regardless of where in the test it occurs.
+   *
+   * @returns A stop function — call it after `use(page)` to end polling when the test finishes.
+   */
+  public startAnnouncementPopupHandler(): () => void {
+    let active = true;
+    const poll = async () => {
+      while (active) {
+        try {
+          const remindMeLaterBtn = this.locators.spanNormalizeTextLocator('Remind me later');
+          if (await remindMeLaterBtn.isVisible({ timeout: 300 }).catch(() => false)) {
+            await remindMeLaterBtn.click({ timeout: 2000 }).catch(() => { });
+          }
+        } catch {
+          // Ignore errors — page may be navigating or closed
+        }
+        await new Promise<void>(resolve => setTimeout(resolve, 1000));
+      }
+    };
+    poll();
+    return () => { active = false; };
+  }
 }

@@ -27,10 +27,10 @@ export async function getFutureDate(days: number): Promise<string> {
 
 /**
  * Utility function to get the current day of the month.
- * @returns Current day of the month in "DD" format.
+ * @returns Current day of the month as a string.
  */
 export async  function getCurrentDayOfMonth(): Promise<string> {
     const currentDate = new Date();
-    const day = String(currentDate.getDate()).padStart(2, '0');
+    const day = String(currentDate.getDate());
     return day;
 }

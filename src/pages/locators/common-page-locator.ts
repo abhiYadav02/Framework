@@ -49,7 +49,7 @@ export class CommonPageLocator {
         this.spanNormalizeTextLocator = (spanText: string) => locatorUtils.getLocator(page, `//span[normalize-space()="${spanText}"]`);
         this.backButton = locatorUtils.getLocator(page, '//a[contains(text(),"Back")]');
         this.labelLocator = (labelText: string) => locatorUtils.getLocator(page, `//label[text()="${labelText}"]`);
-        this.confirmationYesButton = locatorUtils.getLocator(page, '//button/child::span[text()="Yes"]');
+        this.confirmationYesButton = locatorUtils.getLocator(page, '//span[text()="Yes"]/parent::button');
         this.editButton = locatorUtils.getLocator(page, '//button[contains(@class,"edit-cstr-btn")]');
         this.closeButton = locatorUtils.getLocator(page, '//button[@aria-label="Close"]');
         this.h1titleLocator = (title: string) => locatorUtils.getLocator(page, `//h1[contains(text(),"${title}")]`);
