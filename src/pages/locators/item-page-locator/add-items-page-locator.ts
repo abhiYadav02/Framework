@@ -34,7 +34,7 @@ export class InventoryPageLocator {
         this.applySADiscountInput = (discountLabel: string) => locatorUtils.getLocator(page, `//span[text()="${discountLabel}"]/preceding::input[@formcontrolname="sales_discounts"]`);
         this.textAreaLocator = (textAreaLabel: string, formControlName: string) => locatorUtils.getLocator(page, `//label[text()="${textAreaLabel}"]/following::textarea[@formcontrolname="${formControlName}"]`);
         this.taxStatusInput = locatorUtils.getLocator(page, '//input[@formcontrolname="tax_status"]');
-        this.dropdownOptions = locatorUtils.getLocator(page, '//span[@class="ng-star-inserted"]');
+        this.dropdownOptions = locatorUtils.getLocator(page, '//ul[@aria-label="Option List"]/li');
         this.qtyAvailable = locatorUtils.getLocator(page, '//label[text()="Qty Available"]/preceding-sibling::span');
         this.saveButton = locatorUtils.getLocator(page, '//input[@value="Save"]');
         this.fileUploadInput = locatorUtils.getLocator(page, '//input[@class="file-upload ng-star-inserted"]');

@@ -3,6 +3,7 @@ import { WebActionUtil } from "../../../utils/WebActionUtil";
 import { ItemsListPageLocator } from "../../locators/item-page-locator/items-list-page-locator";
 import { CommonPageLocator } from "../../locators/common-page-locator";
 import { timeouts } from "../../../config/timeouts-config";
+import { InventoryPageLocator } from "../../locators/item-page-locator/add-items-page-locator";
 
 /**
  * Actions for the Items List page.
@@ -11,6 +12,7 @@ export class ItemsListPageAction {
     private readonly actions: WebActionUtil;
     private readonly locators: ItemsListPageLocator;
     private readonly commonPageLocators: CommonPageLocator;
+    private readonly inventoryPageLocator: InventoryPageLocator;
 
     /**
      * Constructor for ItemsListPageAction
@@ -20,6 +22,7 @@ export class ItemsListPageAction {
         this.actions = WebActionUtil.getInstance();
         this.locators = new ItemsListPageLocator(page);
         this.commonPageLocators = new CommonPageLocator(page);
+        this.inventoryPageLocator = new InventoryPageLocator(page);
     }
 
     /**
@@ -197,5 +200,61 @@ export class ItemsListPageAction {
         await this.actions.waitForElementVisible(visibleHeader);
         await this.actions.expectElementVisible(visibleHeader);
         await this.actions.expectElementHidden(hiddenHeader);
+    }
+
+    /**
+     * Verifies that the updated percentage value is correctly reflected in the item list after performing an update action on an item, by clicking on the item to navigate to its details page, retrieving the actual percentage value from the specified cost label input field, and asserting that it matches the expected percentage value.
+     * @param costLabel The label of the cost field to retrieve the updated percentage value from (e.g., "Cost").
+     * @param percentageValue The expected percentage value that should be reflected in the item list after the update action is performed.
+     * @param percentage The percentage increase to apply.
+     * @param increaseOrDecrease Whether the percentage is an increase or decrease.
+     */
+    public async verifyUpdatedPercentageValue(costLabel: string, percentageValue: string, percentage: string, increaseOrDecrease: string): Promise<void> {
+        await this.actions.waitForElementVisible(this.locators.itemNameLink);
+        await this.actions.click(this.locators.itemNameLink);
+        switch (increaseOrDecrease.toLowerCase()) {
+            case 'increase':
+                const expectedIncreasePercentageValue = parseFloat(percentageValue) + parseFloat(percentageValue) * parseFloat(percentage) / 100;
+                await this.actions.waitForTimeout(timeouts.medium);
+                const actualPercentageIncreaseValue = await this.actions.getInputValue(this.inventoryPageLocator.getItemInputLocator(costLabel).first());
+                await this.actions.expectToBe(actualPercentageIncreaseValue.trim(), expectedIncreasePercentageValue.toFixed(4));
+                break;
+            case 'decrease':
+                const expectedDecreasePercentageValue = parseFloat(percentageValue) - parseFloat(percentageValue) * parseFloat(percentage) / 100;
+                await this.actions.waitForTimeout(timeouts.medium);
+                const actualPercentageDecreaseValue = await this.actions.getInputValue(this.inventoryPageLocator.getItemInputLocator(costLabel).first());
+                await this.actions.expectToBe(actualPercentageDecreaseValue.trim(), expectedDecreasePercentageValue.toFixed(4));
+                break;
+            default:
+                throw new Error(`Invalid increaseOrDecrease value: ${increaseOrDecrease}`);
+        }
+    }
+
+    /**
+     * Verifies that the updated flat amount value is correctly reflected in the item list after performing an update action on an item, 
+     * by clicking on the item to navigate to its details page, retrieving the actual flat amount value from the specified cost label input field, 
+     * and asserting that it matches the expected flat amount value.
+     * @param costLabel The label of the cost field to retrieve the updated flat amount value from (e.g., "Cost").
+     * @param dollarAmountValue The original dollar amount value before the update action is performed.
+     * @param updatedDollerAmount The expected flat amount value that should be reflected in the item list after the update action is performed, calculated by adding the original dollar amount value and the flat amount increase.
+     * @param increaseOrDecrease Whether the flat amount is an increase or decrease.
+     */
+    public async verifyUpdatedDollerAmountValue(costLabel: string, dollarAmountValue: string, updatedDollerAmount: string, increaseOrDecrease: string): Promise<void> {
+        await this.actions.waitForElementVisible(this.locators.itemNameLink);
+        await this.actions.click(this.locators.itemNameLink);
+        let expectedFlatAmountValue;
+        switch (increaseOrDecrease.toLowerCase()) {
+            case 'increase':
+                expectedFlatAmountValue = parseFloat(updatedDollerAmount) + parseFloat(dollarAmountValue);
+                break;
+            case 'decrease':
+                expectedFlatAmountValue = parseFloat(dollarAmountValue) - parseFloat(updatedDollerAmount);
+                break;
+            default:
+                throw new Error(`Invalid increaseOrDecrease value: ${increaseOrDecrease}`);
+        }
+        await this.actions.waitForTimeout(timeouts.medium);
+        const actualFlatAmountValue = await this.actions.getInputValue(this.inventoryPageLocator.getItemInputLocator(costLabel).first());
+        await this.actions.expectToBe(actualFlatAmountValue.trim(), expectedFlatAmountValue.toFixed(4));
     }
 }

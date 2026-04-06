@@ -60,7 +60,7 @@ export class InventoryPageAction {
      * @returns A promise that resolves to the value of the category input field as a string.
      */
     public async getCategoryInputValue(categoryLabel: string): Promise<string> {
-        return await this.actions.getInputValue(this.locators.getItemInputLocator(categoryLabel));
+        return await this.actions.getInputValue(this.locators.getItemInputLocator(categoryLabel).first());
     }
 
     /**

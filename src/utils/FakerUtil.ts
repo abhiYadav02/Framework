@@ -225,7 +225,7 @@ export class FakerUtil {
      * @returns A fake cost as a string (e.g., "199.99").
      */
     public static getCost(): string {
-        const cost = faker.commerce.price({ min: 10, max: 1000, dec: 2 }).toString();
+        const cost = faker.commerce.price({ min: 10, max: 300, dec: 2 }).toString();
         return cost;
     }
 
