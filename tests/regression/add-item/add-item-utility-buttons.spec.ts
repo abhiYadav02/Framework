@@ -58,7 +58,7 @@ test("Verify Edit and View buttons on Item List Page", async ({ loginPage, homeP
     await utilityButtonsActions.verifyFieldsUpdated(itemData.cost, itemData.serviceCharge, itemData.description);
 });
 
-test("Verify Update Utility functionality on Item List Page for Inventory Items", async ({ loginPage, homePage, inventoryPageAction, itemsListPageAction, utilityUpdateAction, commonPage }) => {
+test("Verify Update Utility functionality on Item List Page for Inventory Items with cost and sell prices", async ({ loginPage, homePage, inventoryPageAction, itemsListPageAction, utilityUpdateAction, commonPage }) => {
 
     itemData = addItemData();
     image = RandomImageUtil.generateRandomImage();
@@ -117,7 +117,7 @@ test("Verify Update Utility functionality on Item List Page for Inventory Items"
         await commonPage.clickButtonByText('Update Utility');
         await utilityUpdateAction.verifyUpdateUtilitySectionVisible();
         await utilityUpdateAction.checkItemCheckbox('Non inventory items');// Unchecking Non Inventory items as by default it is checked
-        await utilityUpdateAction.updateItemWithPercentage('Inventory items', 'Increase', 'percent', itemData.percentage);
+        await utilityUpdateAction.updateItemWithPercentage('Inventory items', 'Increase', 'Cost', 'percent', itemData.percentage);
         await utilityUpdateAction.selectItemType('All');
         await utilityUpdateAction.selectVendor('All Vendors', ' ');
         await utilityUpdateAction.selectCategory(categoryValue);
@@ -136,7 +136,7 @@ test("Verify Update Utility functionality on Item List Page for Inventory Items"
         await commonPage.clickButtonByText('Update Utility');
         await utilityUpdateAction.verifyUpdateUtilitySectionVisible();
         await utilityUpdateAction.checkItemCheckbox('Non inventory items');// Unchecking Non Inventory items as by default it is checked
-        await utilityUpdateAction.updateItemWithFlatAmount('Inventory items', 'Increase', 'amount', itemData.cost);
+        await utilityUpdateAction.updateItemWithFlatAmount('Inventory items', 'Increase', 'Cost', 'amount', itemData.cost);
         await utilityUpdateAction.selectItemType('All');
         await utilityUpdateAction.selectVendor('All Vendors', ' ');
         await utilityUpdateAction.selectCategory(categoryValue);
@@ -155,7 +155,7 @@ test("Verify Update Utility functionality on Item List Page for Inventory Items"
         await commonPage.clickButtonByText('Update Utility');
         await utilityUpdateAction.verifyUpdateUtilitySectionVisible();
         await utilityUpdateAction.checkItemCheckbox('Non inventory items');// Unchecking Non Inventory items as by default it is checked
-        await utilityUpdateAction.updateItemWithPercentage('Inventory items', 'Decrease', 'percent', itemData.percentage);
+        await utilityUpdateAction.updateItemWithPercentage('Inventory items', 'Decrease', 'Cost', 'percent', itemData.percentage);
         await utilityUpdateAction.selectItemType('All');
         await utilityUpdateAction.selectVendor('All Vendors', ' ');
         await utilityUpdateAction.selectCategory(categoryValue);
@@ -174,7 +174,7 @@ test("Verify Update Utility functionality on Item List Page for Inventory Items"
         await commonPage.clickButtonByText('Update Utility');
         await utilityUpdateAction.verifyUpdateUtilitySectionVisible();
         await utilityUpdateAction.checkItemCheckbox('Non inventory items');// Unchecking Non Inventory items as by default it is checked
-        await utilityUpdateAction.updateItemWithFlatAmount('Inventory items', 'Decrease', 'amount', itemData.cost);
+        await utilityUpdateAction.updateItemWithFlatAmount('Inventory items', 'Decrease', 'Cost', 'amount', itemData.cost);
         await utilityUpdateAction.selectItemType('All');
         await utilityUpdateAction.selectVendor('All Vendors', ' ');
         await utilityUpdateAction.selectCategory(categoryValue);
@@ -186,9 +186,85 @@ test("Verify Update Utility functionality on Item List Page for Inventory Items"
         await itemsListPageAction.verifyItemPresentInList(itemData.itemName);
         await itemsListPageAction.verifyUpdatedDollerAmountValue('Cost', costValue, itemData.cost, 'Decrease');
     });
+
+    await test.step('TC005: Verify that the data is updated, a success toast message is displayed, and the increased Percent sell price is reflected correctly in the Inventory items.', async () => {
+        const sellPrice = await inventoryPageAction.getCategoryInputValue('Price/Rate');
+        await commonPage.backButtonClick();
+        await commonPage.clickButtonByText('Update Utility');
+        await utilityUpdateAction.verifyUpdateUtilitySectionVisible();
+        await utilityUpdateAction.checkItemCheckbox('Non inventory items');// Unchecking Non Inventory items as by default it is checked
+        await utilityUpdateAction.updateItemWithPercentage('Inventory items', 'Increase', 'Sell price', 'percent', itemData.percentage);
+        await utilityUpdateAction.selectItemType('All');
+        await utilityUpdateAction.selectVendor('All Vendors', ' ');
+        await utilityUpdateAction.selectCategory(categoryValue);
+        await utilityUpdateAction.verifyUpdatedValueInTable(categoryValue, 'percent', itemData.percentage);
+        await utilityUpdateAction.clickProcessButton();
+        await utilityUpdateAction.verifyItemUpdateSuccessfully();
+        await commonPage.backButtonClick();
+        await itemsListPageAction.searchItemByName(itemData.itemName);
+        await itemsListPageAction.verifyItemPresentInList(itemData.itemName);
+        await itemsListPageAction.verifyUpdatedPercentageValue('Price/Rate', sellPrice, itemData.percentage, 'Increase');
+    });
+
+    await test.step('TC006: Verify that the data is updated, a success toast message is displayed, and the increased dollar Amount sell price is reflected correctly in the Inventory items.', async () => {
+        const sellPrice = await inventoryPageAction.getCategoryInputValue('Price/Rate');
+        await commonPage.backButtonClick();
+        await commonPage.clickButtonByText('Update Utility');
+        await utilityUpdateAction.verifyUpdateUtilitySectionVisible();
+        await utilityUpdateAction.checkItemCheckbox('Non inventory items');// Unchecking Non Inventory items as by default it is checked
+        await utilityUpdateAction.updateItemWithFlatAmount('Inventory items', 'Increase', 'Sell price', 'amount', itemData.cost);
+        await utilityUpdateAction.selectItemType('All');
+        await utilityUpdateAction.selectVendor('All Vendors', ' ');
+        await utilityUpdateAction.selectCategory(categoryValue);
+        await utilityUpdateAction.verifyUpdatedValueInTable(categoryValue, 'amount', itemData.cost);
+        await utilityUpdateAction.clickProcessButton();
+        await utilityUpdateAction.verifyItemUpdateSuccessfully();
+        await commonPage.backButtonClick();
+        await itemsListPageAction.searchItemByName(itemData.itemName);
+        await itemsListPageAction.verifyItemPresentInList(itemData.itemName);
+        await itemsListPageAction.verifyUpdatedDollerAmountValue('Price/Rate', sellPrice, itemData.cost, 'Increase');
+    });
+
+    await test.step('TC007: Verify that the data is updated, a success toast message is displayed, and the decreased Percent sell price is reflected correctly in the Inventory items.', async () => {
+        const sellPrice = await inventoryPageAction.getCategoryInputValue('Price/Rate');
+        await commonPage.backButtonClick();
+        await commonPage.clickButtonByText('Update Utility');
+        await utilityUpdateAction.verifyUpdateUtilitySectionVisible();
+        await utilityUpdateAction.checkItemCheckbox('Non inventory items');// Unchecking Non Inventory items as by default it is checked
+        await utilityUpdateAction.updateItemWithPercentage('Inventory items', 'Decrease', 'Sell price', 'percent', itemData.percentage);
+        await utilityUpdateAction.selectItemType('All');
+        await utilityUpdateAction.selectVendor('All Vendors', ' ');
+        await utilityUpdateAction.selectCategory(categoryValue);
+        await utilityUpdateAction.verifyUpdatedValueInTable(categoryValue, 'percent', itemData.percentage);
+        await utilityUpdateAction.clickProcessButton();
+        await utilityUpdateAction.verifyItemUpdateSuccessfully();
+        await commonPage.backButtonClick();
+        await itemsListPageAction.searchItemByName(itemData.itemName);
+        await itemsListPageAction.verifyItemPresentInList(itemData.itemName);
+        await itemsListPageAction.verifyUpdatedPercentageValue('Price/Rate', sellPrice, itemData.percentage, 'Decrease');
+    });
+
+    await test.step('TC008: Verify that the data is updated, a success toast message is displayed, and the Decreased dollar Amount sell price is reflected correctly in the Inventory items.', async () => {
+        const sellPrice = await inventoryPageAction.getCategoryInputValue('Price/Rate');
+        await commonPage.backButtonClick();
+        await commonPage.clickButtonByText('Update Utility');
+        await utilityUpdateAction.verifyUpdateUtilitySectionVisible();
+        await utilityUpdateAction.checkItemCheckbox('Non inventory items');// Unchecking Non Inventory items as by default it is checked
+        await utilityUpdateAction.updateItemWithFlatAmount('Inventory items', 'Decrease', 'Sell price', 'amount', itemData.cost);
+        await utilityUpdateAction.selectItemType('All');
+        await utilityUpdateAction.selectVendor('All Vendors', ' ');
+        await utilityUpdateAction.selectCategory(categoryValue);
+        await utilityUpdateAction.verifyUpdatedValueInTable(categoryValue, 'amount', itemData.cost);
+        await utilityUpdateAction.clickProcessButton();
+        await utilityUpdateAction.verifyItemUpdateSuccessfully();
+        await commonPage.backButtonClick();
+        await itemsListPageAction.searchItemByName(itemData.itemName);
+        await itemsListPageAction.verifyItemPresentInList(itemData.itemName);
+        await itemsListPageAction.verifyUpdatedDollerAmountValue('Price/Rate', sellPrice, itemData.cost, 'Decrease');
+    });
 });
 
-test("Verify Update Utility functionality on Item List Page for Non - Inventory Items", async ({ loginPage, homePage, inventoryPageAction, nonInventoryPageAction, itemsListPageAction, utilityUpdateAction, commonPage }) => {
+test("Verify Update Utility functionality on Item List Page for Non - Inventory Items with cost and sell price", async ({ loginPage, homePage, inventoryPageAction, nonInventoryPageAction, itemsListPageAction, utilityUpdateAction, commonPage }) => {
 
     itemData = addItemData();
     image = RandomImageUtil.generateRandomImage();
@@ -238,7 +314,7 @@ test("Verify Update Utility functionality on Item List Page for Non - Inventory 
     await test.step('TC001: Verify that the data is updated, a success toast message is displayed, and the increased Percent cost is reflected correctly in the Non-Inventory items.', async () => {
         await commonPage.clickButtonByText('Update Utility');
         await utilityUpdateAction.verifyUpdateUtilitySectionVisible();
-        await utilityUpdateAction.updateItemWithPercentage('Inventory items', 'Increase', 'percent', itemData.percentage);
+        await utilityUpdateAction.updateItemWithPercentage('Inventory items', 'Increase', 'Cost', 'percent', itemData.percentage);
         await utilityUpdateAction.checkItemCheckbox('Inventory items');
         await utilityUpdateAction.selectItemType('All');
         await utilityUpdateAction.selectVendor('All Vendors', ' ');
@@ -257,7 +333,7 @@ test("Verify Update Utility functionality on Item List Page for Non - Inventory 
         await commonPage.backButtonClick();
         await commonPage.clickButtonByText('Update Utility');
         await utilityUpdateAction.verifyUpdateUtilitySectionVisible();
-        await utilityUpdateAction.updateItemWithFlatAmount('Inventory items', 'Increase', 'amount', itemData.cost);
+        await utilityUpdateAction.updateItemWithFlatAmount('Inventory items', 'Increase', 'Cost', 'amount', itemData.cost);
         await utilityUpdateAction.checkItemCheckbox('Inventory items');// Unchecking Inventory items as by default it is checked
         await utilityUpdateAction.selectItemType('All');
         await utilityUpdateAction.selectVendor('All Vendors', ' ');
@@ -276,7 +352,7 @@ test("Verify Update Utility functionality on Item List Page for Non - Inventory 
         await commonPage.backButtonClick();
         await commonPage.clickButtonByText('Update Utility');
         await utilityUpdateAction.verifyUpdateUtilitySectionVisible();
-        await utilityUpdateAction.updateItemWithPercentage('Inventory items', 'Decrease', 'percent', itemData.percentage);
+        await utilityUpdateAction.updateItemWithPercentage('Inventory items', 'Decrease', 'Cost', 'percent', itemData.percentage);
         await utilityUpdateAction.checkItemCheckbox('Inventory items');// Unchecking Non Inventory items as by default it is checked
         await utilityUpdateAction.selectItemType('All');
         await utilityUpdateAction.selectVendor('All Vendors', ' ');
@@ -295,7 +371,7 @@ test("Verify Update Utility functionality on Item List Page for Non - Inventory 
         await commonPage.backButtonClick();
         await commonPage.clickButtonByText('Update Utility');
         await utilityUpdateAction.verifyUpdateUtilitySectionVisible();
-        await utilityUpdateAction.updateItemWithFlatAmount('Inventory items', 'Decrease', 'amount', itemData.cost);
+        await utilityUpdateAction.updateItemWithFlatAmount('Inventory items', 'Decrease', 'Cost', 'amount', itemData.cost);
         await utilityUpdateAction.checkItemCheckbox('Inventory items');// Unchecking Inventory items as by default it is checked
         await utilityUpdateAction.selectItemType('All');
         await utilityUpdateAction.selectVendor('All Vendors', ' ');
@@ -307,5 +383,81 @@ test("Verify Update Utility functionality on Item List Page for Non - Inventory 
         await itemsListPageAction.searchItemByName(itemData.itemName);
         await itemsListPageAction.verifyItemPresentInList(itemData.itemName);
         await itemsListPageAction.verifyUpdatedDollerAmountValue('Cost', costValue, itemData.cost, 'Decrease');
+    });
+
+    await test.step('TC005: Verify that the data is updated, a success toast message is displayed, and the increased Percent sell price is reflected correctly in the Non-Inventory items.', async () => {
+        const sellPrice = await inventoryPageAction.getCategoryInputValue('Price/Rate');
+        await commonPage.backButtonClick();
+        await commonPage.clickButtonByText('Update Utility');
+        await utilityUpdateAction.verifyUpdateUtilitySectionVisible();
+        await utilityUpdateAction.updateItemWithPercentage('Inventory items', 'Increase', 'Sell price', 'percent', itemData.percentage);
+        await utilityUpdateAction.checkItemCheckbox('Inventory items');
+        await utilityUpdateAction.selectItemType('All');
+        await utilityUpdateAction.selectVendor('All Vendors', ' ');
+        await utilityUpdateAction.selectCategory(categoryValue);
+        await utilityUpdateAction.verifyUpdatedValueInTable(categoryValue, 'percent', itemData.percentage);
+        await utilityUpdateAction.clickProcessButton();
+        await utilityUpdateAction.verifyItemUpdateSuccessfully();
+        await commonPage.backButtonClick();
+        await itemsListPageAction.searchItemByName(itemData.itemName);
+        await itemsListPageAction.verifyItemPresentInList(itemData.itemName);
+        await itemsListPageAction.verifyUpdatedPercentageValue('Price/Rate', sellPrice, itemData.percentage, 'Increase');
+    });
+
+    await test.step('TC006: Verify that the data is updated, a success toast message is displayed, and the increased dollar Amount sell price is reflected correctly in the Non-Inventory items.', async () => {
+        const sellPrice = await inventoryPageAction.getCategoryInputValue('Price/Rate');
+        await commonPage.backButtonClick();
+        await commonPage.clickButtonByText('Update Utility');
+        await utilityUpdateAction.verifyUpdateUtilitySectionVisible();
+        await utilityUpdateAction.updateItemWithFlatAmount('Inventory items', 'Increase', 'Sell price', 'amount', itemData.cost);
+        await utilityUpdateAction.checkItemCheckbox('Inventory items');// Unchecking Inventory items as by default it is checked
+        await utilityUpdateAction.selectItemType('All');
+        await utilityUpdateAction.selectVendor('All Vendors', ' ');
+        await utilityUpdateAction.selectCategory(categoryValue);
+        await utilityUpdateAction.verifyUpdatedValueInTable(categoryValue, 'amount', itemData.cost);
+        await utilityUpdateAction.clickProcessButton();
+        await utilityUpdateAction.verifyItemUpdateSuccessfully();
+        await commonPage.backButtonClick();
+        await itemsListPageAction.searchItemByName(itemData.itemName);
+        await itemsListPageAction.verifyItemPresentInList(itemData.itemName);
+        await itemsListPageAction.verifyUpdatedDollerAmountValue('Price/Rate', sellPrice, itemData.cost, 'Increase');
+    });
+
+    await test.step('TC007: Verify that the data is updated, a success toast message is displayed, and the decreased Percent sell price is reflected correctly in the Non-Inventory items.', async () => {
+        const sellPrice = await inventoryPageAction.getCategoryInputValue('Price/Rate');
+        await commonPage.backButtonClick();
+        await commonPage.clickButtonByText('Update Utility');
+        await utilityUpdateAction.verifyUpdateUtilitySectionVisible();
+        await utilityUpdateAction.updateItemWithPercentage('Inventory items', 'Decrease', 'Sell price', 'percent', itemData.percentage);
+        await utilityUpdateAction.checkItemCheckbox('Inventory items');// Unchecking Non Inventory items as by default it is checked
+        await utilityUpdateAction.selectItemType('All');
+        await utilityUpdateAction.selectVendor('All Vendors', ' ');
+        await utilityUpdateAction.selectCategory(categoryValue);
+        await utilityUpdateAction.verifyUpdatedValueInTable(categoryValue, 'percent', itemData.percentage);
+        await utilityUpdateAction.clickProcessButton();
+        await utilityUpdateAction.verifyItemUpdateSuccessfully();
+        await commonPage.backButtonClick();
+        await itemsListPageAction.searchItemByName(itemData.itemName);
+        await itemsListPageAction.verifyItemPresentInList(itemData.itemName);
+        await itemsListPageAction.verifyUpdatedPercentageValue('Price/Rate', sellPrice, itemData.percentage, 'Decrease');
+    });
+
+    await test.step('TC008: Verify that the data is updated, a success toast message is displayed, and the Decreased dollar Amount sell price is reflected correctly in the Non-Inventory items.', async () => {
+        const sellPrice = await inventoryPageAction.getCategoryInputValue('Price/Rate');
+        await commonPage.backButtonClick();
+        await commonPage.clickButtonByText('Update Utility');
+        await utilityUpdateAction.verifyUpdateUtilitySectionVisible();
+        await utilityUpdateAction.updateItemWithFlatAmount('Inventory items', 'Decrease', 'Sell price', 'amount', itemData.cost);
+        await utilityUpdateAction.checkItemCheckbox('Inventory items');// Unchecking Inventory items as by default it is checked
+        await utilityUpdateAction.selectItemType('All');
+        await utilityUpdateAction.selectVendor('All Vendors', ' ');
+        await utilityUpdateAction.selectCategory(categoryValue);
+        await utilityUpdateAction.verifyUpdatedValueInTable(categoryValue, 'amount', itemData.cost);
+        await utilityUpdateAction.clickProcessButton();
+        await utilityUpdateAction.verifyItemUpdateSuccessfully();
+        await commonPage.backButtonClick();
+        await itemsListPageAction.searchItemByName(itemData.itemName);
+        await itemsListPageAction.verifyItemPresentInList(itemData.itemName);
+        await itemsListPageAction.verifyUpdatedDollerAmountValue('Price/Rate', sellPrice, itemData.cost, 'Decrease');
     });
 });

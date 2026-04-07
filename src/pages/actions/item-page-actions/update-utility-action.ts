@@ -45,14 +45,22 @@ export class UpdateUtilityAction {
      * Updates the item details using percentage values. It interacts with the checkboxes, dropdowns, and input fields to set the desired percentage for increasing or decreasing the item cost or service charge.
      * @param checkLabel The label of the checkbox to select for updating the item.
      * @param increaseOrDecreaseLabel The label of the option to select for increasing or decreasing the item details.
+     * @param costOrSellPrice The label of the option to select for choosing whether to update the cost or the sell price of the item.
      * @param percentageLabel The label of the input field where the percentage value will be entered.
      * @param percentageValue The percentage value to be entered for updating the item details.
      */
-    public async updateItemWithPercentage(checkLabel: string, increaseOrDecreaseLabel: string, percentageLabel: string, percentageValue: string): Promise<void> {
+    public async updateItemWithPercentage(
+        checkLabel: string,
+        increaseOrDecreaseLabel: string,
+        costOrSellPrice: string,
+        percentageLabel: string,
+        percentageValue: string): Promise<void> {
         await this.actions.waitForElementVisible(this.commonPageLocators.spanNormalizeTextLocator(checkLabel));
         await this.actions.click(this.commonPageLocators.spanNormalizeTextLocator(checkLabel));
         await this.actions.waitForElementVisible(this.commonPageLocators.spanNormalizeTextLocator(increaseOrDecreaseLabel));
         await this.actions.click(this.commonPageLocators.spanNormalizeTextLocator(increaseOrDecreaseLabel));
+        await this.actions.waitForElementReady(this.commonPageLocators.spanNormalizeTextLocator(costOrSellPrice));
+        await this.actions.click(this.commonPageLocators.spanNormalizeTextLocator(costOrSellPrice));
         await this.actions.waitForElementVisible(this.commonPageLocators.spanNormalizeTextLocator('Percent %'));
         await this.actions.click(this.commonPageLocators.spanNormalizeTextLocator('Percent %'));
         await this.actions.waitForElementVisible(this.updateUtilityLocators.updateUtilityInput(percentageLabel));
@@ -63,14 +71,22 @@ export class UpdateUtilityAction {
      * Updates the item details using flat amount values. It interacts with the checkboxes, dropdowns, and input fields to set the desired flat amount for increasing or decreasing the item cost or service charge.
      * @param checkLabel The label of the checkbox to select for updating the item.
      * @param increaseOrDecreaseLabel The label of the option to select for increasing or decreasing the item details.
+     * @param costOrSellPrice The label of the option to select for choosing whether to update the cost or the sell price of the item.
      * @param flatAmountLabel The label of the input field where the flat amount value will be entered.
      * @param flatAmountValue The flat amount value to be entered for updating the item details.
      */
-    public async updateItemWithFlatAmount(checkLabel: string, increaseOrDecreaseLabel: string, flatAmountLabel: string, flatAmountValue: string): Promise<void> {
+    public async updateItemWithFlatAmount(
+        checkLabel: string,
+        increaseOrDecreaseLabel: string,
+        costOrSellPrice: string,
+        flatAmountLabel: string,
+        flatAmountValue: string): Promise<void> {
         await this.actions.waitForElementVisible(this.commonPageLocators.spanNormalizeTextLocator(checkLabel));
         await this.actions.click(this.commonPageLocators.spanNormalizeTextLocator(checkLabel));
         await this.actions.waitForElementVisible(this.commonPageLocators.spanNormalizeTextLocator(increaseOrDecreaseLabel));
         await this.actions.click(this.commonPageLocators.spanNormalizeTextLocator(increaseOrDecreaseLabel));
+        await this.actions.waitForElementReady(this.commonPageLocators.spanNormalizeTextLocator(costOrSellPrice));
+        await this.actions.click(this.commonPageLocators.spanNormalizeTextLocator(costOrSellPrice));
         await this.actions.waitForElementVisible(this.commonPageLocators.spanNormalizeTextLocator('Dollar Amount $'));
         await this.actions.click(this.commonPageLocators.spanNormalizeTextLocator('Dollar Amount $'));
         await this.actions.waitForElementVisible(this.updateUtilityLocators.updateUtilityInput(flatAmountLabel));

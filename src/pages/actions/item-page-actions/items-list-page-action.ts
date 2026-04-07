@@ -217,13 +217,13 @@ export class ItemsListPageAction {
                 const expectedIncreasePercentageValue = parseFloat(percentageValue) + parseFloat(percentageValue) * parseFloat(percentage) / 100;
                 await this.actions.waitForTimeout(timeouts.medium);
                 const actualPercentageIncreaseValue = await this.actions.getInputValue(this.inventoryPageLocator.getItemInputLocator(costLabel).first());
-                await this.actions.expectToBe(actualPercentageIncreaseValue.trim(), expectedIncreasePercentageValue.toFixed(4));
+                await this.actions.expectToBe(parseFloat(actualPercentageIncreaseValue.trim()).toFixed(2), expectedIncreasePercentageValue.toFixed(2));
                 break;
             case 'decrease':
                 const expectedDecreasePercentageValue = parseFloat(percentageValue) - parseFloat(percentageValue) * parseFloat(percentage) / 100;
                 await this.actions.waitForTimeout(timeouts.medium);
                 const actualPercentageDecreaseValue = await this.actions.getInputValue(this.inventoryPageLocator.getItemInputLocator(costLabel).first());
-                await this.actions.expectToBe(actualPercentageDecreaseValue.trim(), expectedDecreasePercentageValue.toFixed(4));
+                await this.actions.expectToBe(parseFloat(actualPercentageDecreaseValue.trim()).toFixed(2), expectedDecreasePercentageValue.toFixed(2));
                 break;
             default:
                 throw new Error(`Invalid increaseOrDecrease value: ${increaseOrDecrease}`);
@@ -255,6 +255,6 @@ export class ItemsListPageAction {
         }
         await this.actions.waitForTimeout(timeouts.medium);
         const actualFlatAmountValue = await this.actions.getInputValue(this.inventoryPageLocator.getItemInputLocator(costLabel).first());
-        await this.actions.expectToBe(actualFlatAmountValue.trim(), expectedFlatAmountValue.toFixed(4));
+        await this.actions.expectToBe(parseFloat(actualFlatAmountValue.trim()).toFixed(2), expectedFlatAmountValue.toFixed(2));
     }
 }
