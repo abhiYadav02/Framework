@@ -66,7 +66,9 @@ export class AssemblyPageAction {
         itemToAdd: string
     ): Promise<void> {
         await this.waitForAssemblyPageLoad();
+        await this.actions.waitForElementReady(this.locators.searchSelectAssemblyInputLocator);
         await this.actions.typeText(this.locators.searchSelectAssemblyInputLocator, itemToAdd);
-        await this.actions.click(this.locators.assemblyOptionList.first());
+        await this.actions.waitForElementReady(this.locators.dropdownOptions.first());
+        await this.actions.click(this.locators.dropdownOptions.first());
     }
 }
