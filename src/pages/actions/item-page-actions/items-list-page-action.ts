@@ -203,6 +203,14 @@ export class ItemsListPageAction {
     }
 
     /**
+     * Clicks on the item name link in the items list to navigate to the item details page, and waits for the item details page to load by checking for the presence of the item name header text.
+     */
+    public async clickItemNameLink(): Promise<void> {
+        await this.actions.waitForElementReady(this.locators.itemNameLink);
+        await this.actions.click(this.locators.itemNameLink);
+    }
+
+    /**
      * Verifies that the updated percentage value is correctly reflected in the item list after performing an update action on an item, by clicking on the item to navigate to its details page, retrieving the actual percentage value from the specified cost label input field, and asserting that it matches the expected percentage value.
      * @param costLabel The label of the cost field to retrieve the updated percentage value from (e.g., "Cost").
      * @param percentageValue The expected percentage value that should be reflected in the item list after the update action is performed.
@@ -210,8 +218,6 @@ export class ItemsListPageAction {
      * @param increaseOrDecrease Whether the percentage is an increase or decrease.
      */
     public async verifyUpdatedPercentageValue(costLabel: string, percentageValue: string, percentage: string, increaseOrDecrease: string): Promise<void> {
-        await this.actions.waitForElementVisible(this.locators.itemNameLink);
-        await this.actions.click(this.locators.itemNameLink);
         switch (increaseOrDecrease.toLowerCase()) {
             case 'increase':
                 const expectedIncreasePercentageValue = parseFloat(percentageValue) + parseFloat(percentageValue) * parseFloat(percentage) / 100;
@@ -240,8 +246,6 @@ export class ItemsListPageAction {
      * @param increaseOrDecrease Whether the flat amount is an increase or decrease.
      */
     public async verifyUpdatedDollerAmountValue(costLabel: string, dollarAmountValue: string, updatedDollerAmount: string, increaseOrDecrease: string): Promise<void> {
-        await this.actions.waitForElementVisible(this.locators.itemNameLink);
-        await this.actions.click(this.locators.itemNameLink);
         let expectedFlatAmountValue;
         switch (increaseOrDecrease.toLowerCase()) {
             case 'increase':

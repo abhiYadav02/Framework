@@ -2,6 +2,7 @@ import { Page } from '@playwright/test';
 import { WebActionUtil } from '../../../utils/WebActionUtil';
 import { LoginPageLocators } from '../../locators/login-page-locator';
 import { timeouts } from '../../../config/timeouts-config';
+import logger from '../../../config/looger-config';
 
 export class LoginPageAction {
   private actions: WebActionUtil;
@@ -42,7 +43,9 @@ export class LoginPageAction {
     try {
       await this.locators.errorMsg.waitFor({ state: 'visible', timeout: timeouts.large });
       popupAppeared = true;
-    } catch { }
+    } catch {
+      logger.warn('Error message popup did not appear within the expected time.');
+    }
     if (popupAppeared) {
       await this.actions.waitForElementHidden(this.locators.errorMsg);
       await this.actions.click(this.locators.loginBtn);
@@ -67,7 +70,7 @@ export class LoginPageAction {
         await this.actions.click(this.locators.chatWidgetMinimize);
       }
     } catch (error) {
-      console.error('Error minimizing chat widget:', error);
+      logger.error('Error minimizing chat widget:', error);
     }
   }
 }

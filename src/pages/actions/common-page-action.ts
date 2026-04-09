@@ -17,6 +17,7 @@ export class CommonPageAction {
    */
   public async clickElementByTitle(title: string): Promise<void> {
     const locator = this.locators.titleLocator(title);
+    await this.actions.waitForElementReady(locator);
     await this.actions.click(locator);
   }
 
@@ -26,6 +27,7 @@ export class CommonPageAction {
    */
   public async clickElementByContainsText(text: string): Promise<void> {
     const locator = this.locators.containsTextLocator(text);
+    await this.actions.waitForElementReady(locator);
     await this.actions.click(locator);
   }
 
@@ -35,6 +37,7 @@ export class CommonPageAction {
    */
   public async clickElementByDivText(text: string): Promise<void> {
     const locator = this.locators.divTextLocator(text);
+    await this.actions.waitForElementReady(locator);
     await this.actions.click(locator);
   }
 
@@ -54,6 +57,7 @@ export class CommonPageAction {
    */
   public async clickSpanByText(spanText: string): Promise<void> {
     const locator = this.locators.spanTextLocator(spanText);
+    await this.actions.waitForElementReady(locator);
     await this.actions.click(locator);
   }
 
@@ -63,6 +67,7 @@ export class CommonPageAction {
    */
   public async clickLabelByText(labelText: string): Promise<void> {
     const locator = this.locators.labelLocator(labelText);
+    await this.actions.waitForElementReady(locator);
     await this.actions.click(locator);
   }
 
@@ -72,6 +77,7 @@ export class CommonPageAction {
    */
   public async clickLinkByText(linkText: string): Promise<void> {
     const locator = this.locators.linkTextLocator(linkText);
+    await this.actions.waitForElementReady(locator);
     await this.actions.click(locator);
   }
 
@@ -79,6 +85,7 @@ export class CommonPageAction {
    * Clicks the back button on the page.
    */
   public async backButtonClick(): Promise<void> {
+    await this.actions.waitForElementReady(this.locators.backButton);
     await this.actions.click(this.locators.backButton);
   }
 
@@ -104,6 +111,7 @@ export class CommonPageAction {
     * Clicks on the Close button to close the customer type edit form.
     */
   public async clickOnCloseButton(): Promise<void> {
+    await this.actions.waitForElementClickable(this.locators.closeButton);
     await this.actions.click(this.locators.closeButton);
   }
 
@@ -111,6 +119,7 @@ export class CommonPageAction {
      * Clicks on the Master menu and verifies that the URL contains 'master/company/global-settings'.
      */
   public async clickOnMasterMenu(): Promise<void> {
+    await this.actions.waitForElementReady(this.locators.sidebarMenu('Master'));
     await this.actions.click(this.locators.sidebarMenu('Master'));
     await this.actions.expectUrlContains('master/company/global-settings');
   }
@@ -119,6 +128,7 @@ export class CommonPageAction {
    * Clicks on the Home menu and verifies that the URL contains '/home'.
    */
   public async clickOnHomeMenu(): Promise<void> {
+    await this.actions.waitForElementReady(this.locators.sidebarMenu('Home'));
     await this.actions.click(this.locators.sidebarMenu('Home'));
     await this.actions.expectUrlContains('/home');
     await this.actions.waitForPageLoad();
@@ -140,7 +150,7 @@ export class CommonPageAction {
             await remindMeLaterBtn.click({ timeout: 2000 }).catch(() => { });
           }
         } catch {
-          // Ignore errors — page may be navigating or closed
+          console.warn('Error while handling announcement popup, but ignoring to avoid test failure.');
         }
         await new Promise<void>(resolve => setTimeout(resolve, 1000));
       }

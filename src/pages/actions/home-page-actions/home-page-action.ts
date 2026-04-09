@@ -59,11 +59,10 @@ export class HomePageActions {
         await this.actions.click(this.locators.web_user_block);
         await this.actions.click(this.locators.logout);
         const confirmationBtn = this.commonPageLocators.confirmationYesButton;
-        try {
-            await this.actions.waitForElementVisible(confirmationBtn);
+        if (await this.actions.isVisible(confirmationBtn)) {
             await this.actions.waitForElementClickable(confirmationBtn);
             await this.actions.click(confirmationBtn);
-        } catch {
+        } else {
             logger.info('Confirmation dialog did not appear, skipping');
         }
     }

@@ -209,7 +209,7 @@ export class InventoryPageAction {
      * Verifies that the item has been saved successfully by checking for the presence of a success toast message with the text "Saved successfully" after clicking the "Save" button on the Inventory page.
      */
     public async verifyItemSavedSuccessfully(): Promise<void> {
-        await this.actions.waitForElementVisible(this.commonPageLocators.successToastMessage);
+        await this.actions.waitForElementReady(this.commonPageLocators.successToastMessage);
         await this.actions.expectElementVisible(this.commonPageLocators.successToastMessage);
         await this.actions.click(this.commonPageLocators.successToastCloseButton);
         await this.actions.waitForElementHidden(this.commonPageLocators.successToastMessage);

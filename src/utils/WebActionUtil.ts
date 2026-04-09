@@ -723,6 +723,30 @@ export class WebActionUtil {
     }
 
     /**
+     * Returns the text content of every element matching the locator without
+     * scrolling into view or waiting for visibility. Intended for bulk-reading
+     * table cell data where individual scroll-wait cycles cause DOM detachment.
+     * @param locator A locator that may match multiple elements.
+     * @returns An array of trimmed text strings, one per matched element.
+     */
+    public async getAllTextContents(locator: Locator): Promise<string[]> {
+        try {
+            return await step(`Getting all text contents for: ${locator}`, async () => {
+                logger.info(`Getting all text contents for: ${locator}`);
+                const texts = await locator.allTextContents();
+                logger.info(`Got ${texts.length} text contents for: ${locator}`);
+                return texts.map(t => t.trim());
+            });
+        } catch (error) {
+            await step(`Failed to get all text contents for: ${locator}. Error: ${error}`, async () => {
+                logger.error(`Failed to get all text contents for: ${locator}. Error: ${error}`);
+                throw error;
+            });
+            throw error;
+        }
+    }
+
+    /**
      * Uploads a file to a file input element.
      * @param locator The locator of the file input element.
      * @param filePath The path to the file to upload.
@@ -898,15 +922,21 @@ export class WebActionUtil {
         try {
             return await step(`Getting selected option text from element`, async () => {
                 logger.info(`Getting selected option text from element`);
-                const selectedOption = locator.locator('option:checked');
-                const text = (await selectedOption.textContent())?.trim() || '';
+                const text = await locator.evaluate((el: HTMLElement) => {
+                    if (el.tagName === 'SELECT') {
+                        const select = el as HTMLSelectElement;
+                        return select.selectedIndex >= 0
+                            ? select.options[select.selectedIndex]?.text?.trim() ?? ''
+                            : '';
+                    }
+                    return el.textContent?.trim() ?? '';
+                });
                 logger.info(`Successfully got selected option text: ${text}`);
                 return text;
             });
         } catch (error) {
             await step(`Failed to get selected option text from element: ${locator}. Error: ${error}`, async () => {
                 logger.error(`Failed to get selected option text from element: ${locator}. Error: ${error}`);
-                throw error;
             });
             throw error;
         }

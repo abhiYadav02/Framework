@@ -47,7 +47,7 @@ export class CommonPageLocator {
         this.divTitleLocator = (title: string) => locatorUtils.getLocator(page, `//div[@title="${title}"]`);
         this.spanTextLocator = (spanText: string) => locatorUtils.getLocator(page, `//span[text()="${spanText}"]`);
         this.spanNormalizeTextLocator = (spanText: string) => locatorUtils.getLocator(page, `//span[normalize-space()="${spanText}"]`);
-        this.backButton = locatorUtils.getLocator(page, '//a[contains(text(),"Back")]');
+        this.backButton = locatorUtils.getLocator(page, '//i[contains(@class,"icon icon-arrow")]/parent::a[normalize-space()="Back"]');
         this.labelLocator = (labelText: string) => locatorUtils.getLocator(page, `//label[text()="${labelText}"]`);
         this.confirmationYesButton = locatorUtils.getLocator(page, '//span[text()="Yes"]/parent::button');
         this.editButton = locatorUtils.getLocator(page, '//button[contains(@class,"edit-cstr-btn")]');

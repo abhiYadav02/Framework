@@ -42,7 +42,9 @@ export class WorkOrderSettingsPageAction {
      * @param index The index of the active problem code to edit (0-based index).
      */
     public async clickOnActiveEditButton(index: number): Promise<void> {
+        await this.actions.waitForElementReady(this.locators.activeEditButton.nth(index));
         await this.actions.click(this.locators.activeEditButton.nth(index));
+        await this.actions.waitForPageLoad();
     }
 
     /**
@@ -59,10 +61,10 @@ export class WorkOrderSettingsPageAction {
     }> {
         return {
             problemCode: await this.actions.getInputValue(this.locators.problemCodeNameInput),
-            skills: await this.actions.getText(this.locators.skillsDropdownSelected),
-            dispatchPriority: await this.actions.getText(this.locators.dispatchPriorityDropdownSelected),
+            skills: await this.actions.getSelectedOptionText(this.locators.skillsDropdownSelected),
+            dispatchPriority: await this.actions.getSelectedOptionText(this.locators.dispatchPriorityDropdownSelected),
             duration: await this.actions.getInputValue(this.locators.durationInput),
-            class: await this.actions.getText(this.locators.classDropdownSelected),
+            class: await this.actions.getSelectedOptionText(this.locators.classDropdownSelected),
             problemReported: await this.actions.getTextAreaInputValue(this.locators.descriptionInput)
         }
     }

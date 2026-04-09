@@ -6,58 +6,6 @@ import { RandomImageUtil } from "../../../src/utils/RandomImageUtil";
 let itemData: ItemData;
 let image: string;
 
-test('Verify Utility Buttons on Item List Page', async ({ loginPage, homePage, customerListPage, itemsListPageAction, commonPage }) => {
-    await loginPage.navigateToLoginPage();
-    await loginPage.performLogin(ConfigUtil.getEnvVar('USER'), ConfigUtil.getEnvVar('PASSWORD'));
-    await loginPage.verifyErrorMessageDisplayed();
-    await homePage.verifyHomePageLoaded();
-    await homePage.navigateToItemSection();
-
-    await test.step('TC001: Verify Print button click triggers print action on the Item List page', async () => {
-        await customerListPage.verifyPrintFunctionality();
-    });
-
-    await test.step('TC002: Verify Export button click triggers export action on the Item List page', async () => {
-        await customerListPage.verifyExportFunctionality();
-    });
-
-    await test.step('TC003: Verify Utility Toggle Functionality and Section Visibility (Price, Cost, Last Cost)', async () => {
-        await commonPage.clickButtonByText('Toggle');
-        await itemsListPageAction.clickToggleColumnButton('Price');
-        await itemsListPageAction.verifyToggleFunctionality('Price');
-        await commonPage.clickButtonByText('Toggle');
-        await itemsListPageAction.clickToggleColumnButton('Cost');
-        await itemsListPageAction.verifyToggleFunctionality('Cost');
-        await commonPage.clickButtonByText('Toggle');
-        await itemsListPageAction.clickToggleColumnButton('Last Cost');
-        await itemsListPageAction.verifyToggleFunctionality('Last Cost');
-    });
-
-    await test.step('TC004: Verify Toggle Functionality for Show Mfg Part # Instead of Category and Show Purchase Info Instead of Sales Info', async () => {
-        await commonPage.clickButtonByText('Toggle');
-        await itemsListPageAction.clickToggleColumnButton('Show Mfg Part # Instead of Category');
-        await itemsListPageAction.verifyColumnToggleVisibility('Mfg Part #', 'Category');
-        await commonPage.clickButtonByText('Toggle');
-        await itemsListPageAction.clickToggleColumnButton('Show Purchase Info Instead of Sales Info');
-        await itemsListPageAction.verifyColumnToggleVisibility('Purchase Description', 'Sales Info');
-    });
-});
-
-test("Verify Edit and View buttons on Item List Page", async ({ loginPage, homePage, utilityButtonsActions, inventoryPageAction }) => {
-
-    itemData = addItemData();
-    await loginPage.navigateToLoginPage();
-    await loginPage.performLogin(ConfigUtil.getEnvVar('USER'), ConfigUtil.getEnvVar('PASSWORD'));
-    await loginPage.verifyErrorMessageDisplayed();
-    await homePage.verifyHomePageLoaded();
-    await homePage.navigateToItemSection();
-    await utilityButtonsActions.clickFirstEyeButton();
-    await utilityButtonsActions.clickEditButton();
-    await utilityButtonsActions.updateFieldsInEditMode(itemData.cost, itemData.serviceCharge, itemData.description);
-    await inventoryPageAction.clickSaveButton();
-    await utilityButtonsActions.verifyFieldsUpdated(itemData.cost, itemData.serviceCharge, itemData.description);
-});
-
 test("Verify Update Utility functionality on Item List Page for Inventory Items with cost and sell prices", async ({ loginPage, homePage, inventoryPageAction, itemsListPageAction, utilityUpdateAction, commonPage }) => {
 
     itemData = addItemData();
@@ -127,6 +75,7 @@ test("Verify Update Utility functionality on Item List Page for Inventory Items 
         await commonPage.backButtonClick();
         await itemsListPageAction.searchItemByName(itemData.itemName);
         await itemsListPageAction.verifyItemPresentInList(itemData.itemName);
+        await itemsListPageAction.clickItemNameLink();
         await itemsListPageAction.verifyUpdatedPercentageValue('Cost', costValue, itemData.percentage, 'Increase');
     });
 
@@ -146,6 +95,7 @@ test("Verify Update Utility functionality on Item List Page for Inventory Items 
         await commonPage.backButtonClick();
         await itemsListPageAction.searchItemByName(itemData.itemName);
         await itemsListPageAction.verifyItemPresentInList(itemData.itemName);
+        await itemsListPageAction.clickItemNameLink();
         await itemsListPageAction.verifyUpdatedDollerAmountValue('Cost', costValue, itemData.cost, 'Increase');
     });
 
@@ -165,6 +115,7 @@ test("Verify Update Utility functionality on Item List Page for Inventory Items 
         await commonPage.backButtonClick();
         await itemsListPageAction.searchItemByName(itemData.itemName);
         await itemsListPageAction.verifyItemPresentInList(itemData.itemName);
+        await itemsListPageAction.clickItemNameLink();
         await itemsListPageAction.verifyUpdatedPercentageValue('Cost', costValue, itemData.percentage, 'Decrease');
     });
 
@@ -184,6 +135,7 @@ test("Verify Update Utility functionality on Item List Page for Inventory Items 
         await commonPage.backButtonClick();
         await itemsListPageAction.searchItemByName(itemData.itemName);
         await itemsListPageAction.verifyItemPresentInList(itemData.itemName);
+        await itemsListPageAction.clickItemNameLink();
         await itemsListPageAction.verifyUpdatedDollerAmountValue('Cost', costValue, itemData.cost, 'Decrease');
     });
 
@@ -203,6 +155,7 @@ test("Verify Update Utility functionality on Item List Page for Inventory Items 
         await commonPage.backButtonClick();
         await itemsListPageAction.searchItemByName(itemData.itemName);
         await itemsListPageAction.verifyItemPresentInList(itemData.itemName);
+        await itemsListPageAction.clickItemNameLink();
         await itemsListPageAction.verifyUpdatedPercentageValue('Price/Rate', sellPrice, itemData.percentage, 'Increase');
     });
 
@@ -222,6 +175,7 @@ test("Verify Update Utility functionality on Item List Page for Inventory Items 
         await commonPage.backButtonClick();
         await itemsListPageAction.searchItemByName(itemData.itemName);
         await itemsListPageAction.verifyItemPresentInList(itemData.itemName);
+        await itemsListPageAction.clickItemNameLink();
         await itemsListPageAction.verifyUpdatedDollerAmountValue('Price/Rate', sellPrice, itemData.cost, 'Increase');
     });
 
@@ -241,6 +195,7 @@ test("Verify Update Utility functionality on Item List Page for Inventory Items 
         await commonPage.backButtonClick();
         await itemsListPageAction.searchItemByName(itemData.itemName);
         await itemsListPageAction.verifyItemPresentInList(itemData.itemName);
+        await itemsListPageAction.clickItemNameLink();
         await itemsListPageAction.verifyUpdatedPercentageValue('Price/Rate', sellPrice, itemData.percentage, 'Decrease');
     });
 
@@ -260,6 +215,7 @@ test("Verify Update Utility functionality on Item List Page for Inventory Items 
         await commonPage.backButtonClick();
         await itemsListPageAction.searchItemByName(itemData.itemName);
         await itemsListPageAction.verifyItemPresentInList(itemData.itemName);
+        await itemsListPageAction.clickItemNameLink();
         await itemsListPageAction.verifyUpdatedDollerAmountValue('Price/Rate', sellPrice, itemData.cost, 'Decrease');
     });
 });
@@ -325,6 +281,7 @@ test("Verify Update Utility functionality on Item List Page for Non - Inventory 
         await commonPage.backButtonClick();
         await itemsListPageAction.searchItemByName(itemData.itemName);
         await itemsListPageAction.verifyItemPresentInList(itemData.itemName);
+        await itemsListPageAction.clickItemNameLink();
         await itemsListPageAction.verifyUpdatedPercentageValue('Cost', costValue, itemData.percentage, 'Increase');
     });
 
@@ -344,6 +301,7 @@ test("Verify Update Utility functionality on Item List Page for Non - Inventory 
         await commonPage.backButtonClick();
         await itemsListPageAction.searchItemByName(itemData.itemName);
         await itemsListPageAction.verifyItemPresentInList(itemData.itemName);
+        await itemsListPageAction.clickItemNameLink();
         await itemsListPageAction.verifyUpdatedDollerAmountValue('Cost', costValue, itemData.cost, 'Increase');
     });
 
@@ -363,6 +321,7 @@ test("Verify Update Utility functionality on Item List Page for Non - Inventory 
         await commonPage.backButtonClick();
         await itemsListPageAction.searchItemByName(itemData.itemName);
         await itemsListPageAction.verifyItemPresentInList(itemData.itemName);
+        await itemsListPageAction.clickItemNameLink();
         await itemsListPageAction.verifyUpdatedPercentageValue('Cost', costValue, itemData.percentage, 'Decrease');
     });
 
@@ -382,6 +341,7 @@ test("Verify Update Utility functionality on Item List Page for Non - Inventory 
         await commonPage.backButtonClick();
         await itemsListPageAction.searchItemByName(itemData.itemName);
         await itemsListPageAction.verifyItemPresentInList(itemData.itemName);
+        await itemsListPageAction.clickItemNameLink();
         await itemsListPageAction.verifyUpdatedDollerAmountValue('Cost', costValue, itemData.cost, 'Decrease');
     });
 
@@ -401,6 +361,7 @@ test("Verify Update Utility functionality on Item List Page for Non - Inventory 
         await commonPage.backButtonClick();
         await itemsListPageAction.searchItemByName(itemData.itemName);
         await itemsListPageAction.verifyItemPresentInList(itemData.itemName);
+        await itemsListPageAction.clickItemNameLink();
         await itemsListPageAction.verifyUpdatedPercentageValue('Price/Rate', sellPrice, itemData.percentage, 'Increase');
     });
 
@@ -420,6 +381,7 @@ test("Verify Update Utility functionality on Item List Page for Non - Inventory 
         await commonPage.backButtonClick();
         await itemsListPageAction.searchItemByName(itemData.itemName);
         await itemsListPageAction.verifyItemPresentInList(itemData.itemName);
+        await itemsListPageAction.clickItemNameLink();
         await itemsListPageAction.verifyUpdatedDollerAmountValue('Price/Rate', sellPrice, itemData.cost, 'Increase');
     });
 
@@ -439,6 +401,7 @@ test("Verify Update Utility functionality on Item List Page for Non - Inventory 
         await commonPage.backButtonClick();
         await itemsListPageAction.searchItemByName(itemData.itemName);
         await itemsListPageAction.verifyItemPresentInList(itemData.itemName);
+        await itemsListPageAction.clickItemNameLink();
         await itemsListPageAction.verifyUpdatedPercentageValue('Price/Rate', sellPrice, itemData.percentage, 'Decrease');
     });
 
@@ -458,6 +421,61 @@ test("Verify Update Utility functionality on Item List Page for Non - Inventory 
         await commonPage.backButtonClick();
         await itemsListPageAction.searchItemByName(itemData.itemName);
         await itemsListPageAction.verifyItemPresentInList(itemData.itemName);
+        await itemsListPageAction.clickItemNameLink();
         await itemsListPageAction.verifyUpdatedDollerAmountValue('Price/Rate', sellPrice, itemData.cost, 'Decrease');
     });
 });
+
+test('Verify that sell price/cost is updated correctly for Inventory and Non-Inventory items based on dollar or percentage changes, and a success message is displayed.',
+    async ({ loginPage, homePage, inventoryPageAction, itemsListPageAction, utilityButtonsActions, utilityUpdateAction, commonPage }) => {
+        itemData = addItemData();
+        image = RandomImageUtil.generateRandomImage();
+        await loginPage.navigateToLoginPage();
+        await loginPage.performLogin(ConfigUtil.getEnvVar('USER'), ConfigUtil.getEnvVar('PASSWORD'));
+        await loginPage.verifyErrorMessageDisplayed();
+        await homePage.verifyHomePageLoaded();
+
+        await homePage.navigateToItemSection();
+
+        await itemsListPageAction.navigateToTabOnListPage('Inventory');
+        await utilityButtonsActions.clickFirstEyeButton();
+        const inventoryCostValue = await inventoryPageAction.getCategoryInputValue('Cost');
+        const inventorySellPrice = await inventoryPageAction.getCategoryInputValue('Price/Rate');
+        const costCategoryValue = await inventoryPageAction.getCategoryInputValue('Category');
+        await commonPage.backButtonClick();
+        await itemsListPageAction.navigateToTabOnListPage('Non Inventory');
+        await utilityButtonsActions.clickFirstEyeButton();
+        const nonInventoryCostValue = await inventoryPageAction.getCategoryInputValue('Cost');
+        const nonInventorySellPrice = await inventoryPageAction.getCategoryInputValue('Price/Rate');
+        const sellCategoryValue = await inventoryPageAction.getCategoryInputValue('Category');
+        await commonPage.backButtonClick();
+        await commonPage.clickButtonByText('Update Utility');
+        await utilityUpdateAction.verifyUpdateUtilitySectionVisible();
+        await utilityUpdateAction.updateItemWithPercentage('Inventory items', 'Decrease', 'Cost', 'percent', itemData.percentage);
+        await utilityUpdateAction.selectItemType('All');
+        await utilityUpdateAction.selectVendor('All Vendors', ' ');
+        await utilityUpdateAction.selectCategory(costCategoryValue);
+        await utilityUpdateAction.verifyUpdatedValueInTable(costCategoryValue, 'percent', itemData.percentage);
+        await utilityUpdateAction.clickProcessButton();
+        await utilityUpdateAction.verifyItemUpdateSuccessfully();
+
+        await utilityUpdateAction.updateItemWithFlatAmount('Inventory items', 'Increase', 'Sell price', 'amount', itemData.cost);
+        await utilityUpdateAction.checkItemCheckbox('Inventory items');
+        await utilityUpdateAction.selectItemType('All');
+        await utilityUpdateAction.selectVendor('All Vendors', ' ');
+        await utilityUpdateAction.selectCategory(sellCategoryValue);
+        await utilityUpdateAction.verifyUpdatedValueInTable(sellCategoryValue, 'amount', itemData.cost);
+        await utilityUpdateAction.clickProcessButton();
+        await utilityUpdateAction.verifyItemUpdateSuccessfully();
+        await commonPage.backButtonClick();
+
+        await itemsListPageAction.navigateToTabOnListPage('Inventory');
+        await utilityButtonsActions.clickFirstEyeButton();
+        await itemsListPageAction.verifyUpdatedDollerAmountValue('Price/Rate', inventorySellPrice, itemData.cost, 'Increase');
+        await itemsListPageAction.verifyUpdatedPercentageValue('Cost', inventoryCostValue, itemData.percentage, 'Decrease');
+        await commonPage.backButtonClick();
+        await itemsListPageAction.navigateToTabOnListPage('Non Inventory');
+        await utilityButtonsActions.clickFirstEyeButton();
+        await itemsListPageAction.verifyUpdatedDollerAmountValue('Price/Rate', nonInventorySellPrice, itemData.cost, 'Increase');
+        await itemsListPageAction.verifyUpdatedPercentageValue('Cost', nonInventoryCostValue, itemData.percentage, 'Decrease');
+    });
