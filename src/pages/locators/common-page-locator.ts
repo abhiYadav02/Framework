@@ -28,10 +28,13 @@ export class CommonPageLocator {
     public readonly h2TextLocator: (text: string) => Locator;
     public readonly h3TextLocator: (text: string) => Locator;
     public readonly h4TextLocator: (text: string) => Locator;
+    public readonly h5TextLocator: (text: string) => Locator;
     public readonly dayOfMonth: (day: string) => Locator;
     public readonly successToastMessage: Locator;
     public readonly successToastCloseButton: Locator;
     public readonly tdNormalizeTextLocator: (text: string) => Locator;
+    public readonly inputPlaceholderLocator: (text: string) => Locator;
+    public readonly toastDetailLocator: Locator;
 
     /**
      * Initializes common locators used across multiple pages.
@@ -61,9 +64,12 @@ export class CommonPageLocator {
         this.h2TextLocator = (text: string) => locatorUtils.getLocator(page, `//h2[normalize-space()="${text}"]`);
         this.h3TextLocator = (text: string) => locatorUtils.getLocator(page, `//h3[normalize-space()="${text}"]`);
         this.h4TextLocator = (text: string) => locatorUtils.getLocator(page, `//h4[normalize-space()="${text}"]`);
+        this.h5TextLocator = (text: string) => locatorUtils.getLocator(page, `//h5[normalize-space()="${text}"]`);
         this.dayOfMonth = (day: string) => locatorUtils.getLocator(page, `//table[contains(@class,'p-datepicker-calendar')]//td[@aria-label='${day}' and not(contains(@class,'other-month'))]`);
         this.successToastMessage = locatorUtils.getLocator(page, '//div[text()="Success"]/following-sibling::div[text()="Saved successfully"]');
         this.successToastCloseButton = locatorUtils.getLocator(page, '//div[text()="Success"]/ancestor::div[contains(@class,"p-toast-message")]//button');
         this.tdNormalizeTextLocator = (text: string) => locatorUtils.getLocator(page, `//td[normalize-space()="${text}"]`);
+        this.inputPlaceholderLocator = (text: string) => locatorUtils.getLocator(page, `//label[contains(text(),"${text}")]/parent::*//input`);
+        this.toastDetailLocator = locatorUtils.getLocator(page, '//div[contains(@class,"p-toast-detail")]');
     }
 }

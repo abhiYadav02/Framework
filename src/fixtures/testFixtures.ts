@@ -31,6 +31,7 @@ import { SubtotalPageAction } from '../pages/actions/item-page-actions/subtotal-
 import { PackageItemPageAction } from '../pages/actions/item-page-actions/package-page-action';
 import { UtilityButtonsActions } from '../pages/actions/item-page-actions/utility-buttons.actions';
 import { UpdateUtilityAction } from '../pages/actions/item-page-actions/update-utility-action';
+import { QuotePageAction } from '../pages/actions/quote-page-action/quote-page-action';
 
 type CoreFixtures = {
   config: ConfigUtil;
@@ -60,6 +61,10 @@ type AgreementFixtures = {
   listAgreementPageAction: ListAgreementPageAction;
 };
 
+type QuoteFixtures = {
+  quotePageAction: QuotePageAction;
+};
+
 type ItemFixtures = {
   inventoryPageAction: InventoryPageAction;
   itemsListPageAction: ItemsListPageAction;
@@ -80,6 +85,7 @@ type MyFixtures =
   CustomerFixtures &
   WorkorderFixtures &
   AgreementFixtures &
+  QuoteFixtures &
   ItemFixtures;
 
 type PageActionConstructor<T> = new (page: any) => T;
@@ -130,6 +136,7 @@ export const test = base.extend<MyFixtures>({
   invoicePageAction: pageFixture(InvoicePageAction),
   timesheetPageAction: pageFixture(TimesheetPageActions),
   dispatchBoardPage: pageFixture(DispatchBoardPageActions),
+  quotePageAction: pageFixture(QuotePageAction),
 
   // ── Agreement fixtures ────────────────────────────────────
   addAgreementPageAction: pageFixture(AddAgreementPageAction),

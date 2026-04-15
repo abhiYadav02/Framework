@@ -233,12 +233,19 @@ export class AddCustomerPageAction {
         primaryEmail: string
     ): Promise<void> {
         await this.actions.waitForElementReady(this.locators.nameOrDescriptionInput);
+        await this.actions.click(this.locators.nameOrDescriptionInput);
         await this.actions.typeText(this.locators.nameOrDescriptionInput, nameOrDescription);
+
         await this.actions.waitForElementReady(this.locators.primaryMobileInput);
-        await this.actions.typeText(this.locators.primaryMobileInput, primaryMobile);
+        await this.actions.click(this.locators.primaryMobileInput);
+        await this.actions.clearAndTypeText(this.locators.primaryMobileInput, primaryMobile);
+
         await this.actions.waitForElementReady(this.locators.primaryPhoneInput);
-        await this.actions.typeText(this.locators.primaryPhoneInput, primaryPhone);
+        await this.actions.click(this.locators.primaryPhoneInput);
+        await this.actions.clearAndTypeText(this.locators.primaryPhoneInput, primaryPhone);
+
         await this.actions.waitForElementReady(this.locators.primaryEmailInput);
+        await this.actions.click(this.locators.primaryEmailInput);
         await this.actions.typeText(this.locators.primaryEmailInput, primaryEmail);
     }
 

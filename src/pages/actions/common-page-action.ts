@@ -137,7 +137,6 @@ export class CommonPageAction {
   /**
    * Starts a background polling loop that dismisses the announcement popup ("Remind me later")
    * whenever it appears during test execution — regardless of where in the test it occurs.
-   *
    * @returns A stop function — call it after `use(page)` to end polling when the test finishes.
    */
   public startAnnouncementPopupHandler(): () => void {
@@ -158,4 +157,24 @@ export class CommonPageAction {
     poll();
     return () => { active = false; };
   }
+
+  /**
+   * Retrieves the text of the toast message displayed on the page. 
+   * It waits for the toast message to be ready before getting the text.
+   * @returns The text of the toast message displayed on the page.
+   */
+  public async getToastMessage(): Promise<string> {
+    await this.actions.waitForElementReady(this.locators.toastDetailLocator);
+    return await this.actions.getText(this.locators.toastDetailLocator);
+  }
+
+  /**
+   * Verifies that the success toast message displayed on the page matches the expected text.
+   * @param expectedText The expected text of the success toast message to compare with the actual message displayed on the page.
+   */
+  public async verifySuccessToastMessage(expectedText: string): Promise<void> {
+    await this.actions.waitForElementReady(this.locators.toastDetailLocator);
+    await this.actions.expectTextEquals(this.locators.toastDetailLocator, expectedText);
+  }
 }
+

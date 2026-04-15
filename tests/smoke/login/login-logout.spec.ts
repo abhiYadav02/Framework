@@ -1,11 +1,13 @@
 import { ConfigUtil } from "../../../src/config/config";
 import { test } from "../../../src/fixtures/testFixtures";
 
-test("Login and Logout Test", async ({ loginPage, homePage }) => {
-  await loginPage.navigateToLoginPage();
-  await loginPage.performLogin(ConfigUtil.getEnvVar("USER"), ConfigUtil.getEnvVar("PASSWORD"));
-  await loginPage.verifyErrorMessageDisplayed();
-  await homePage.verifyHomePageLoaded();
-  await homePage.performLogout();
-  await loginPage.verifyLoginPageLoaded();
+test.describe("Login and Logout Smoke Tests", () => {
+  test("Login and Logout Test", async ({ loginPage, homePage }) => {
+    await loginPage.navigateToLoginPage();
+    await loginPage.performLogin(ConfigUtil.getEnvVar("USER"), ConfigUtil.getEnvVar("PASSWORD"));
+    await loginPage.verifyErrorMessageDisplayed();
+    await homePage.verifyHomePageLoaded();
+    await homePage.performLogout();
+    await loginPage.verifyLoginPageLoaded();
+  });
 });

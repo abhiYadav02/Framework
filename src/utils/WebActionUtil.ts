@@ -552,7 +552,31 @@ export class WebActionUtil {
     }
 
     /**
-     * Presses a specified key on the given locator. 
+     * Types text into the given locator by simulating real keyboard events (keydown/keyup/input),
+     * without pre-clearing the field with fill(). Use this for Angular components whose search
+     * handlers are bound to keyboard events rather than the programmatic input event.
+     * @param locator The locator of the element to type into.
+     * @param value The text to type via keyboard simulation.
+     */
+    public async typeByKeyboard(locator: Locator, value: string) {
+        try {
+            await step(`Typing "${value}" via keyboard into element: ${locator}`, async () => {
+                logger.info(`Typing "${value}" via keyboard into element: ${locator}`);
+                await this.waitForElementVisible(locator);
+                await locator.click();
+                await locator.pressSequentially(value);
+                logger.info(`Successfully typed "${value}" via keyboard into element: ${locator}`);
+            });
+        } catch (error) {
+            await step(`Failed to type via keyboard into element: ${locator}. Error: ${error}`, async () => {
+                logger.error(`Failed to type via keyboard into element: ${locator}. Error: ${error}`);
+                throw error;
+            });
+        }
+    }
+
+    /**
+     * Presses a specified key on the given locator.
      * @param locator The locator of the element to press the key on. 
      * @param key The key to press (e.g., 'Enter', 'Tab'). 
      */
@@ -694,6 +718,32 @@ export class WebActionUtil {
         } catch (error) {
             await step(`Failed to check checked status for element: ${locator}. Error: ${error}`, async () => {
                 logger.error(`Failed to check checked status for element: ${locator}. Error: ${error}`);
+                throw error;
+            });
+            throw error;
+        }
+    }
+
+    /**
+     * Gets the computed CSS property value of an element.
+     * @param locator The locator of the element.
+     * @param property The CSS property name (e.g. 'background-color').
+     * @returns The computed CSS property value as a string.
+     */
+    public async getCssProperty(locator: Locator, property: string): Promise<string> {
+        try {
+            return await step(`Getting CSS property "${property}" from element: ${locator}`, async () => {
+                logger.info(`Attempting to get CSS property "${property}" from element: ${locator}`);
+                const value = await locator.evaluate(
+                    (el, prop) => window.getComputedStyle(el).getPropertyValue(prop),
+                    property
+                );
+                logger.info(`CSS property "${property}" value: ${value}`);
+                return value;
+            });
+        } catch (error) {
+            await step(`Failed to get CSS property "${property}" from element: ${locator}. Error: ${error}`, async () => {
+                logger.error(`Failed to get CSS property "${property}" from element: ${locator}. Error: ${error}`);
                 throw error;
             });
             throw error;
