@@ -1,5 +1,5 @@
 import { Page, Locator, expect } from '@playwright/test';
-import logger from '../config/looger-config';
+import logger from '../config/logger-config';
 import { timeouts } from '../config/timeouts-config';
 import { step } from 'allure-js-commons';
 

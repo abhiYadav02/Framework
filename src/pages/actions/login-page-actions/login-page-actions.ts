@@ -2,7 +2,7 @@ import { Page } from '@playwright/test';
 import { WebActionUtil } from '../../../utils/WebActionUtil';
 import { LoginPageLocators } from '../../locators/login-page-locator';
 import { timeouts } from '../../../config/timeouts-config';
-import logger from '../../../config/looger-config';
+import logger from '../../../config/logger-config';
 
 export class LoginPageAction {
   private actions: WebActionUtil;

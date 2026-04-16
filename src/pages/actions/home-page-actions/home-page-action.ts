@@ -1,5 +1,5 @@
 import { Page } from "@playwright/test";
-import logger from "../../../config/looger-config";
+import logger from "../../../config/logger-config";
 import { WebActionUtil } from "../../../utils/WebActionUtil";
 import { HomePageLocators } from "../../locators/home-page-locator";
 import { CommonPageAction } from "../common-page-action";

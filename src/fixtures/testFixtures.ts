@@ -1,9 +1,9 @@
 import { test as base, expect } from '@playwright/test';
 import { suite, story, epic, feature } from 'allure-js-commons';
 import { ConfigUtil } from '../config/config';
-import logger, { setLoggerForScenario } from '../config/looger-config';
 import { CommonPageAction } from '../pages/actions/common-page-action';
 import { initializeFramework } from '../utils/FrameworkBootstrapUtil';
+import logger, { setLoggerForScenario } from '../config/logger-config';
 
 // ── Page Actions ──────────────────────────────────────────────
 import { LoginPageAction } from '../pages/actions/login-page-actions/login-page-actions';

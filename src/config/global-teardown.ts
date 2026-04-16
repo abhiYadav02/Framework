@@ -1,7 +1,8 @@
-import { writeEnviromentInfoToHtml } from "./report-config";
+import { writeEnvironmentInfoToHtml } from "./report-config";
+
 
 async function globalTeardown() {
-    writeEnviromentInfoToHtml();
+    writeEnvironmentInfoToHtml();
 }
 
 export default globalTeardown;

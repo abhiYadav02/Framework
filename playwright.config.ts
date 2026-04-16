@@ -15,6 +15,7 @@ const timestamp = new Date().toISOString().replace(/[:.]/g, '-').replace('T', '_
 const allProjects = [
   { name: 'chromium', use: desktopBrowsers.chromium },
   { name: 'chrome', use: desktopBrowsers.chrome },
+  { name: 'edge', use: desktopBrowsers.edge },
   { name: 'firefox', use: desktopBrowsers.firefox },
   { name: 'webkit', use: desktopBrowsers.webkit },
 

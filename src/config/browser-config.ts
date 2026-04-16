@@ -58,6 +58,17 @@ export const desktopBrowsers = {
     },
   },
 
+  edge: {
+    ...commonUse,
+    browserName: 'chromium' as const,
+    channel: 'msedge',
+    viewport: process.env.CI ? { width: 1920, height: 920 } : null,
+    launchOptions: {
+      args: chromiumArgs,
+      slowMo: 100,
+    },
+  },
+
   firefox: {
     ...commonUse,
     browserName: 'firefox' as const,

@@ -11,8 +11,7 @@ let customerData: CustomerData;
 test.describe("Quote Page Regression Tests", () => {
 
     test("Verify New Quote Creation with Lead Source in Single Tab with Line Items and Save Functionality",
-        async ({ loginPage, homePage, commonPage, customerDetailsPage, quotePageAction, addCustomerPage,
-                 itemsListPageAction, servicePageAction, inventoryPageAction }) => {
+        async ({ loginPage, homePage, commonPage, customerDetailsPage, quotePageAction, addCustomerPage }) => {
 
             customerData = createCustomerData();
             testData = await readExcelFile('src/test-data/Add Customer Data.xlsx', 'Add Customer');

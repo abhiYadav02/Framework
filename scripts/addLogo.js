@@ -36,7 +36,7 @@ const logoHTML = `
        align-items:center;
      ">
     <img
-      src="https://inapp.com/wp-content/uploads/2021/08/InApp@25-Logo.svg"
+      src="./logo.png"
       alt="InApp Logo"
       style="height:40px; width:auto; display:block;"
     />
