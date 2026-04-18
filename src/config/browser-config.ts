@@ -14,7 +14,7 @@ const commonUse: PlaywrightTestConfig['use'] = {
     mode: 'on',
     size: { width: 1920, height: 920 }
   },
-  trace: 'on-first-retry',
+  trace: 'retain-on-failure',
 };
 
 /**

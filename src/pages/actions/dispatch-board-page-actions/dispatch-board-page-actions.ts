@@ -45,8 +45,8 @@ export class DispatchBoardPageActions {
      */
     public async changeWorkOrderStatusToCompleted(): Promise<void> {
         await this.waitForDispatchBoardPageToLoad();
-        await this.actions.waitForElementVisible(this.locators.changeStatusPendingIcon);
-        await this.actions.click(this.locators.changeStatusPendingIcon);
+        await this.actions.waitForElementVisible(this.locators.changeStatusPendingIcon.first());
+        await this.actions.click(this.locators.changeStatusPendingIcon.first());
         await this.actions.waitForElementVisible(this.locators.calendarIcon);
         await this.actions.waitForElementClickable(this.locators.completedStatusIcon);
         await this.actions.click(this.locators.completedStatusIcon);

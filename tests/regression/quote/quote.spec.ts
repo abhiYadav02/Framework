@@ -1,17 +1,18 @@
 import { ConfigUtil } from "../../../src/config/config";
 import { TEXT_CONFIG } from "../../../src/config/text-config";
 import { test } from "../../../src/fixtures/testFixtures";
-import { addItemData, createCustomerData, CustomerData, ItemData } from "../../../src/test-data/customer.data";
+import { createCustomerData, CustomerData } from "../../../src/test-data/customer.data";
 import { FakerUtil } from "../../../src/utils/FakerUtil";
 import { readExcelFile } from "../../../src/utils/ReadExcelFile";
 
 let testData: Record<string, any>[];
 let customerData: CustomerData;
+let quoteNumber: string;
 
 test.describe("Quote Page Regression Tests", () => {
 
     test("Verify New Quote Creation with Lead Source in Single Tab with Line Items and Save Functionality",
-        async ({ loginPage, homePage, commonPage, customerDetailsPage, quotePageAction, addCustomerPage }) => {
+        async ({ loginPage, homePage, commonPage, customerDetailsPage, quotePageAction, addCustomerPage, workorderPage, dispatchBoardPage }) => {
 
             customerData = createCustomerData();
             testData = await readExcelFile('src/test-data/Add Customer Data.xlsx', 'Add Customer');
@@ -61,9 +62,8 @@ test.describe("Quote Page Regression Tests", () => {
                 await quotePageAction.fillQuoteDetails(testData[0]["Lead_Source"], customerData.poNumber!);
                 await quotePageAction.clickOnCreateQuoteButton();
                 await quotePageAction.verifyQuoteCreationSuccess();
-                const quoteNumber = await quotePageAction.getQuoteNumber();
+                quoteNumber = await quotePageAction.getQuoteNumber();
                 await quotePageAction.verifyCreatedQuote();
-                console.log(`Quote Number ${quoteNumber} is created successfully with Lead Source: ${testData[0]["Lead_Source"]}`);
             });
 
             await test.step("TC002: Verify Single Tab mode is opened (no multiple tabs or duplication).", async () => {
@@ -78,23 +78,53 @@ test.describe("Quote Page Regression Tests", () => {
                     'Markup',
                     testData[0]["Markup"]
                 );
+                await quotePageAction.selectFirstItem(' ');
+                await commonPage.verifySuccessToastMessage(TEXT_CONFIG.en.item_added_to_quote_text);
             });
 
             await test.step("TC004: Verify the Primary quote should be in a different colour.)", async () => {
                 await quotePageAction.verifyPrimaryQuoteColor();
             });
 
-            await test.step("TC005: Verify that the 'Create Work Order' button is visible when the status is changed to 'Accepted'.", async () => {
+            await test.step("TC005: Verify user can create multiple quotes for the same customer.", async () => {
+                await quotePageAction.addQuoteTab('Proposal 2');
+                await quotePageAction.verifyMultipleQuoteTabs();
                 await quotePageAction.selectFirstItem(' ');
                 await commonPage.verifySuccessToastMessage(TEXT_CONFIG.en.item_added_to_quote_text);
+            });
+
+            await test.step("TC006: Verify user can switch between multiple quote tabs.", async () => {
+                await quotePageAction.selectQuoteTab('Proposal 1');
+                await quotePageAction.verifyQuoteTabSelected('Proposal 1');
+                await quotePageAction.selectQuoteTab('Proposal 2');
+                await quotePageAction.verifyQuoteTabSelected('Proposal 2');
+
+            });
+
+            await test.step("TC007: Verify user can set a quote as Primary ensuring visibility of ‘Make Primary’ option and enforcing only one Primary quote at a time.", async () => {
+                await quotePageAction.makeTabPrimary('Proposal 2');
+                await quotePageAction.verifyQuoteTabSelected('Proposal 2');
+                await quotePageAction.verifyPrimaryQuoteColor();
+            });
+
+            await test.step("TC008: Verify that the 'Create Work Order' button is visible when the status is changed to 'Accepted'.", async () => {
                 await quotePageAction.changeQuoteStatus('Accepted');
                 await quotePageAction.verifyCreateWorkOrderButtonVisible();
             });
 
-            await test.step("TC006: Verify that clicking the 'Create Work Order' button opens the Create Work Order popup.", async () => {
+            await test.step("TC009: Verify that clicking the 'Create Work Order' button opens the Create Work Order popup.", async () => {
                 await quotePageAction.verifyCreateWorkOrderButtonVisible();
                 await quotePageAction.clickOnCreateWorkOrderButton();
                 await quotePageAction.verifyCreateWorkOrderPopup();
+            });
+
+            await test.step("TC010: Verify Schedule button visibility, Quote Number display, and successful Work Order creation on Accept", async () => {
+                await quotePageAction.verifyQuoteNumberInWorkOrder(quoteNumber);
+                await quotePageAction.fillWorkOrderDetails(' ');
+                await quotePageAction.verifyScheduleNowButtonVisible();
+                await quotePageAction.scheduleWorkOrder();
+                await dispatchBoardPage.assignedTechnician(customerData.companyName!);
+                await dispatchBoardPage.changeWorkOrderStatusToCompleted();
             });
         });
 });

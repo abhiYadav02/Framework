@@ -76,6 +76,8 @@ export class QuotePageAction {
         const expectedMessage = TEXT_CONFIG.en.quote_success_text;
         const actualMessage = await this.commonActionPageAction.getToastMessage();
         await this.actions.expectToBe(actualMessage.trim(), expectedMessage);
+        await this.actions.click(this.commonLocators.successToastCloseButton);
+        await this.actions.waitForPageLoad();
     }
 
     /**
@@ -102,8 +104,8 @@ export class QuotePageAction {
      * It checks for the presence of the primary quote tab and verifies that only one quote tab is open.
      */
     public async verifySingleTabMode(): Promise<void> {
-        await this.actions.waitForElementReady(this.locators.primaryQuoteTab);
         await this.actions.expectElementVisible(this.locators.primaryQuoteTab);
+        await this.actions.waitForElementReady(this.locators.allQuoteTabs);
         const tabCount = await this.actions.getElementCount(this.locators.allQuoteTabs);
         await this.actions.expectToBe(tabCount, 1);
         const bgColor = await this.actions.getCssProperty(this.locators.primaryQuoteTab, 'background-color');
@@ -151,8 +153,8 @@ export class QuotePageAction {
      * @param status The new status to be selected from the status dropdown for the quote.
      */
     public async changeQuoteStatus(status: string): Promise<void> {
-        await this.actions.waitForElementReady(this.locators.statusDropdown);
-        await this.actions.selectOption(this.locators.statusDropdown, status);
+        await this.actions.waitForElementReady(this.locators.statusDropdown.filter({ visible: true }));
+        await this.actions.selectOption(this.locators.statusDropdown.filter({ visible: true }), status);
         await this.actions.waitForPageLoad();
     }
 
@@ -171,10 +173,10 @@ export class QuotePageAction {
      * It waits for the link to be ready before clicking and then waits for the page to load after the click action.
      */
     public async selectFirstItem(itemName: string): Promise<void> {
-        await this.actions.waitForElementReady(this.locators.addItemLink);
-        await this.actions.click(this.locators.addItemLink);
+        await this.actions.waitForElementReady(this.locators.addItemLink.filter({ visible: true }));
+        await this.actions.click(this.locators.addItemLink.filter({ visible: true }));
         await this.actions.waitForTimeout(timeouts.medium);
-        await this.actions.click(this.locators.addItemLink);
+        await this.actions.click(this.locators.addItemLink.filter({ visible: true }));
         await this.actions.waitForTimeout(timeouts.medium);
         await this.actions.waitForElementReady(this.commonLocators.h5TextLocator('Item Search'));
         await this.actions.expectElementVisible(this.commonLocators.h5TextLocator('Item Search'));
@@ -199,7 +201,128 @@ export class QuotePageAction {
      * Verifies that the Create Work Order popup is displayed by checking for the presence of the dialog title element on the page.
      */
     public async verifyCreateWorkOrderPopup(): Promise<void> {
+        await this.actions.waitForTimeout(timeouts.medium);
         await this.actions.waitForElementReady(this.locators.dialogTitle);
         await this.actions.expectElementVisible(this.locators.dialogTitle);
+        await this.actions.waitForTimeout(timeouts.medium);
+    }
+
+    /**
+     * Verifies that the "Schedule Now" button is visible on the screen after clicking the "Create Work Order" button and opening the Create Work Order popup.
+     * It waits for the "Schedule Now" button to be ready before checking its visibility on the page.
+     */
+    public async verifyScheduleNowButtonVisible(): Promise<void> {
+        await this.actions.waitForElementReady(this.commonLocators.buttonContainsTextLocator("Schedule"));
+        await this.actions.expectElementVisible(this.commonLocators.buttonContainsTextLocator("Schedule"));
+    }
+
+    /**
+     * Fills in the work order details on the Create Work Order popup, including selecting a problem code for the work order.
+     * @param problemCode The problem code to be selected for the work order, which is entered into the input field with the placeholder "Problem Code" and then selected from the dropdown list that appears after typing. 
+     */
+    public async fillWorkOrderDetails(problemCode: string): Promise<void> {
+        await this.actions.waitForElementReady(this.commonLocators.inputPlaceholderLocator("Problem Code").nth(1));
+        await this.actions.typeText(this.commonLocators.inputPlaceholderLocator("Problem Code").nth(1), problemCode);
+        await this.actions.waitForElementReady(this.commonLocators.dropdownOptionLocator.first());
+        await this.actions.click(this.commonLocators.dropdownOptionLocator.first());
+    }
+
+    /**
+     * Verifies that the quote number from the quote details page is correctly displayed in the Create Work Order popup after clicking the "Create Work Order" button.
+     * @param quoteNumber The quote number to be verified in the Create Work Order popup, which is retrieved from the quote details page and compared with the quote number displayed in the dialog title of the Create Work Order popup.
+     */
+    public async verifyQuoteNumberInWorkOrder(quoteNumber: string): Promise<void> {
+        await this.actions.waitForTimeout(timeouts.medium);
+        await this.actions.waitForElementReady(this.locators.dialogTitle);
+        await this.actions.expectTextContains(this.locators.dialogTitle, quoteNumber);
+    }
+
+    /**
+     * Clicks the "Schedule" button on the Work Order page to schedule the work order.
+     */
+    public async clickScheduleButton(): Promise<void> {
+        await this.actions.waitForElementVisible(this.commonLocators.buttonLocator("Schedule"));
+        await this.actions.click(this.commonLocators.buttonLocator("Schedule"));
+    }
+
+    /**
+     * Schedules the work order by clicking the "Schedule" button, waiting for the Booking Availability page to load, 
+     * selecting a time slot, and clicking the "Schedule" button again to confirm the scheduling of the work order.
+     */
+    public async scheduleWorkOrder(): Promise<void> {
+        await this.clickScheduleButton();
+        await this.actions.waitForPageLoad();
+        await this.actions.waitForElementVisible(this.commonLocators.h4TextLocator("Booking Availability"));
+        await this.actions.click(this.locators.bookingAvilability.nth(0));
+        await this.actions.waitForElementReady(this.locators.scheduleButton);
+        await this.actions.click(this.locators.scheduleButton);
+    }
+
+    /**
+     * Adds a new quote tab by clicking the "Add Quote Tab" button on the quote details page. 
+     * It waits for the button to be ready before clicking and then waits for the page to load after the click action.
+     */
+    public async addQuoteTab(tabTitle: string): Promise<void> {
+        await this.actions.waitForElementReady(this.locators.addQuoteTab);
+        await this.actions.click(this.locators.addQuoteTab);
+        await this.actions.waitForPageLoad();
+        await this.actions.waitForElementReady(this.commonLocators.inputPlaceholderLocator("Tab Title"));
+        await this.actions.typeText(this.commonLocators.inputPlaceholderLocator("Tab Title"), tabTitle);
+        await this.actions.waitForPageLoad();
+        await this.actions.waitForElementReady(this.commonLocators.buttonContainsTextLocator("Save"));
+        await this.actions.click(this.commonLocators.buttonContainsTextLocator("Save"));
+        await this.actions.waitForPageLoad();
+    }
+
+    /*
+    * Verifies that multiple quote tabs are displayed on the quote details page after adding a new quote tab.
+    */
+    public async verifyMultipleQuoteTabs(): Promise<void> {
+        await this.actions.waitForPageLoad();
+        const tabCount = await this.actions.getElementCount(this.locators.allQuoteTabs);
+        await this.actions.expectToBe(tabCount, 2);
+    }
+
+    /**
+     * Toggles the "Clone Quote" option on the quote details page by clicking the corresponding toggle switch.
+     */
+    public async toggleCloneQuote(): Promise<void> {
+        await this.actions.waitForElementReady(this.locators.toggle("Clone Tab"));
+        await this.actions.click(this.locators.toggle("Clone Tab"));
+    }
+
+    /**
+     * Makes a quote tab primary by clicking the edit icon on the specified quote tab, toggling the "Set as Primary" option, and saving the changes.
+     * @param tabName The name of the quote tab to be made primary, which is used to locate the edit icon for that specific tab and perform the necessary actions to set it as primary.
+     */
+    public async makeTabPrimary(tabName: string): Promise<void> {
+        await this.actions.waitForElementReady(this.locators.editTabIcon(tabName));
+        await this.actions.click(this.locators.editTabIcon(tabName));
+        await this.actions.waitForElementReady(this.locators.toggle("Set as Primary"));
+        await this.actions.click(this.locators.toggle("Set as Primary"));
+        await this.commonActionPageAction.clickButtonByText("Save");
+        await this.actions.waitForPageLoad();
+    }
+
+    /**
+     * Selects a quote tab by clicking on the tab with the specified name and waits for the page to load after the click action.
+     * @param tabName The name of the quote tab to be selected, which is used to locate the active tab element for that specific tab and perform the click action to select it.
+     */
+    public async selectQuoteTab(tabName: string): Promise<void> {
+        await this.actions.waitForElementReady(this.locators.quoteName(tabName));
+        await this.actions.click(this.locators.quoteName(tabName));
+        await this.actions.waitForPageLoad();
+    }
+
+    /**
+     * Verifies that the specified quote tab is selected by checking for the presence of the active tab element with the given name and ensuring it is visible on the page.
+     * @param tabName The name of the quote tab to be verified as selected.
+     */
+    public async verifyQuoteTabSelected(tabName: string): Promise<void> {
+        await this.actions.waitForElementReady(this.locators.activeTab(tabName));
+        await this.actions.expectElementVisible(this.locators.activeTab(tabName));
+        const activeTabs = await this.actions.getElementCount(this.locators.allActiveTabs);
+        await this.actions.expectToBe(activeTabs, 1);
+
     }
 }

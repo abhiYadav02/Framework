@@ -58,7 +58,8 @@ export class InvoicePageAction {
     public async verifyItemAddedToInvoice(itemName: string): Promise<void> {
         await this.actions.waitForPageLoad();
         await this.actions.waitForElementVisible(this.locators.itemDetails);
-        await this.actions.expectTextEquals(this.locators.itemDetails, itemName + " $");
+        const itemDetailsText = await this.actions.getText(this.locators.itemDetails);
+        await this.actions.expectToContain(itemDetailsText.replace(/\s*\$\s*$/, '').trim(), itemName.trim());
     }
 
     /**

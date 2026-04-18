@@ -3,6 +3,7 @@ import { WebActionUtil } from "../../../utils/WebActionUtil";
 import { AddCustomerPageLocators } from "../../locators/customer-page-locator/add-customer-page-locator";
 import { CommonPageAction } from "../common-page-action";
 import { CommonPageLocator } from "../../locators/common-page-locator";
+import { TEXT_CONFIG } from "../../../config/text-config";
 
 /**
  * Actions for the Add Customer page.
@@ -323,9 +324,10 @@ export class AddCustomerPageAction {
      * Verifies that the "Data saved successfully" message is displayed.
      */
     public async verifyDataSavedSuccessfullyMessageDisplayed(): Promise<void> {
-        await this.actions.expectElementVisible(this.locators.dataSavedSuccessfullyMessage);
+        const expectedMessage = TEXT_CONFIG.en.data_saved_successfully_text;
+        const actualMessage = await this.commonPageAction.getToastMessage();
+        await this.actions.expectToBe(actualMessage.trim(), expectedMessage);
         await this.actions.click(this.commonPageLocators.successToastCloseButton);
-        await this.actions.waitForElementHidden(this.locators.dataSavedSuccessfullyMessage);
         await this.actions.waitForPageLoad();
     }
 

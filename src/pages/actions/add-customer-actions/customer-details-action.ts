@@ -29,6 +29,7 @@ export class CustomerDetailsPageAction {
      */
     public async verifyCustomerDetailsPageLoaded(displayTitle: string): Promise<void> {
         await this.actions.expectUrlContains("detail");
+        await this.actions.waitForElementReady(this.locators.newWorkOrderButton);
         await this.actions.expectElementVisible(this.locators.newWorkOrderButton);
         await this.actions.waitForLocator(this.locators.displayNameTitle(displayTitle));
         await this.actions.expectElementVisible(this.locators.displayNameTitle(displayTitle));
@@ -108,6 +109,7 @@ export class CustomerDetailsPageAction {
      * Clicks the "New Agreement" button on the customer details page to initiate the creation of a new agreement for the customer.
      */
     public async clickNewAgreementButton(): Promise<void> {
+        await this.actions.waitForElementReady(this.locators.newAgreementButton);
         await this.actions.click(this.locators.newAgreementButton);
     }
 

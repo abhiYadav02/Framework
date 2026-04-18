@@ -35,6 +35,7 @@ export class CommonPageLocator {
     public readonly tdNormalizeTextLocator: (text: string) => Locator;
     public readonly inputPlaceholderLocator: (text: string) => Locator;
     public readonly toastDetailLocator: Locator;
+    public readonly dropdownOptionLocator: Locator;
 
     /**
      * Initializes common locators used across multiple pages.
@@ -71,5 +72,6 @@ export class CommonPageLocator {
         this.tdNormalizeTextLocator = (text: string) => locatorUtils.getLocator(page, `//td[normalize-space()="${text}"]`);
         this.inputPlaceholderLocator = (text: string) => locatorUtils.getLocator(page, `//label[contains(text(),"${text}")]/parent::*//input`);
         this.toastDetailLocator = locatorUtils.getLocator(page, '//div[contains(@class,"p-toast-detail")]');
+        this.dropdownOptionLocator = locatorUtils.getLocator(page, '//li[@role="option"]/span');
     }
 }

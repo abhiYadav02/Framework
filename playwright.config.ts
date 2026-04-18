@@ -49,7 +49,6 @@ export default defineConfig({
   timeout: timeouts.huge,
   /* Global setup file to perform any necessary setup before running the tests, such as environment variable initialization or test data preparation. */
   globalSetup: require.resolve('./src/config/global-config'),
-  globalTeardown: require.resolve('./src/config/global-teardown'),
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
   reporter: [
     ['list'],
