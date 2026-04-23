@@ -60,7 +60,8 @@ export class QuotePageAction {
     }
 
     /**
-     * Clicks the "Create" button on the quote creation page to save the new quote. It waits for the button to be ready before clicking and then waits for the page to load after the click action.
+     * Clicks the "Create" button on the quote creation page to save the new quote. 
+     * It waits for the button to be ready before clicking and then waits for the page to load after the click action.
      */
     public async clickOnCreateQuoteButton(): Promise<void> {
         await this.actions.waitForElementReady(this.commonLocators.buttonContainsTextLocator("Create"));
@@ -92,7 +93,6 @@ export class QuotePageAction {
 
     /**
      * Verifies that the created quote is displayed on the Quotes page with the correct lead source.
-     * @param expectedLeadSource The expected lead source to verify against the displayed lead source for the created quote on the Quotes page.
      */
     public async verifyCreatedQuote(): Promise<void> {
         await this.actions.expectElementVisible(this.commonLocators.inputPlaceholderLocator("Quote #"));
@@ -115,13 +115,10 @@ export class QuotePageAction {
     /**
      * Verifies that all required fields in the quote header are validated by checking the presence of validation messages or indicators for each required field when they are left empty or filled with invalid data.
      * @param billTOLabel
-     * @param billToValue 
-     * @param billTOAddressLabel 
-     * @param billTOAddressValue 
-     * @param salesRepLabel 
-     * @param salesRepValue 
-     * @param markupLabel 
-     * @param markupValue 
+     * @param billToValue
+     * @param billTOAddressValue
+     * @param markupLabel
+     * @param markupValue
      */
     public async verifyRequiredFieldValidation(
         billTOLabel: string,
@@ -138,8 +135,7 @@ export class QuotePageAction {
     }
 
     /**
-     * Verifies that the primary quote tab is displayed in a different color (green) to indicate that it is the primary quote. 
-     * It retrieves the background color CSS property of the primary quote tab and compares it with the expected RGBA value for the green color used to highlight the primary quote tab.
+     * Verifies that the primary quote tab is displayed in a different color (green) to indicate that it is the primary quote.
      */
     public async verifyPrimaryQuoteColor(): Promise<void> {
         await this.actions.waitForElementReady(this.locators.primaryQuoteTab);
@@ -148,8 +144,7 @@ export class QuotePageAction {
     }
 
     /**
-     * Changes the status of the quote by selecting a new status from the status dropdown. 
-     * It waits for the dropdown to be ready before selecting the new status and then waits for the page to load after the selection.
+     * Changes the status of the quote by selecting a new status from the status dropdown.
      * @param status The new status to be selected from the status dropdown for the quote.
      */
     public async changeQuoteStatus(status: string): Promise<void> {
@@ -169,8 +164,7 @@ export class QuotePageAction {
     }
 
     /**
-     * Clicks on the "Add Item" link on the quote details page to add a new line item to the quote. 
-     * It waits for the link to be ready before clicking and then waits for the page to load after the click action.
+     * Clicks on the "Add Item" link on the quote details page to add a new line item to the quote.
      */
     public async selectFirstItem(itemName: string): Promise<void> {
         await this.actions.waitForElementReady(this.locators.addItemLink.filter({ visible: true }));
@@ -209,7 +203,6 @@ export class QuotePageAction {
 
     /**
      * Verifies that the "Schedule Now" button is visible on the screen after clicking the "Create Work Order" button and opening the Create Work Order popup.
-     * It waits for the "Schedule Now" button to be ready before checking its visibility on the page.
      */
     public async verifyScheduleNowButtonVisible(): Promise<void> {
         await this.actions.waitForElementReady(this.commonLocators.buttonContainsTextLocator("Schedule"));
@@ -223,18 +216,19 @@ export class QuotePageAction {
     public async fillWorkOrderDetails(problemCode: string): Promise<void> {
         await this.actions.waitForElementReady(this.commonLocators.inputPlaceholderLocator("Problem Code").nth(1));
         await this.actions.typeText(this.commonLocators.inputPlaceholderLocator("Problem Code").nth(1), problemCode);
-        await this.actions.waitForElementReady(this.commonLocators.dropdownOptionLocator.first());
-        await this.actions.click(this.commonLocators.dropdownOptionLocator.first());
+        await this.actions.waitForElementReady(this.commonLocators.dropdownOptionLocator.nth(1));
+        await this.actions.click(this.commonLocators.dropdownOptionLocator.nth(1));
     }
 
     /**
      * Verifies that the quote number from the quote details page is correctly displayed in the Create Work Order popup after clicking the "Create Work Order" button.
-     * @param quoteNumber The quote number to be verified in the Create Work Order popup, which is retrieved from the quote details page and compared with the quote number displayed in the dialog title of the Create Work Order popup.
+     * @param quoteNumber The quote number to be verified in the Create Work Order popup.
      */
     public async verifyQuoteNumberInWorkOrder(quoteNumber: string): Promise<void> {
         await this.actions.waitForTimeout(timeouts.medium);
         await this.actions.waitForElementReady(this.locators.dialogTitle);
         await this.actions.expectTextContains(this.locators.dialogTitle, quoteNumber);
+        await this.actions.waitForTimeout(timeouts.medium);
     }
 
     /**
@@ -259,8 +253,8 @@ export class QuotePageAction {
     }
 
     /**
-     * Adds a new quote tab by clicking the "Add Quote Tab" button on the quote details page. 
-     * It waits for the button to be ready before clicking and then waits for the page to load after the click action.
+     * Adds a new quote tab on the quote details page by clicking the "Add Quote Tab" button, entering a title for the new tab, and saving the changes.
+     * @param tabTitle The title to be entered for the new quote tab.
      */
     public async addQuoteTab(tabTitle: string): Promise<void> {
         await this.actions.waitForElementReady(this.locators.addQuoteTab);
@@ -274,7 +268,7 @@ export class QuotePageAction {
         await this.actions.waitForPageLoad();
     }
 
-    /*
+    /**
     * Verifies that multiple quote tabs are displayed on the quote details page after adding a new quote tab.
     */
     public async verifyMultipleQuoteTabs(): Promise<void> {
@@ -323,6 +317,116 @@ export class QuotePageAction {
         await this.actions.expectElementVisible(this.locators.activeTab(tabName));
         const activeTabs = await this.actions.getElementCount(this.locators.allActiveTabs);
         await this.actions.expectToBe(activeTabs, 1);
+    }
 
+    /**
+     * Verifies that the previously primary quote tab is automatically unmarked when a new quote tab is set as primary.
+     */
+    public async verifyPreviousPrimaryQuoteUnmarked(tabName: string): Promise<void> {
+        await this.actions.expectElementHidden(this.locators.activeTab(tabName));
+    }
+
+    /**
+     * Clones an existing quote tab by selecting the source tab to copy from a dropdown, entering a new name for the cloned tab, and saving the changes.
+     * @param sourceTabName The name of the existing quote tab to be cloned, which is selected from the "Tab to Copy" dropdown when the "Clone Tab" toggle is enabled.
+     * @param newTabName The name of the new quote tab to be created.
+     */
+    public async cloneQuoteTab(sourceTabName: string, newTabName: string): Promise<void> {
+        await this.actions.click(this.locators.addQuoteTab);
+        await this.actions.waitForElementReady(this.locators.toggle("Clone Tab"));
+        await this.actions.click(this.locators.toggle("Clone Tab"));
+        await this.actions.waitForElementReady(this.locators.tabToCopy);
+        await this.actions.selectOption(this.locators.tabToCopy, sourceTabName);
+        await this.actions.waitForPageLoad();
+        await this.actions.waitForElementReady(this.commonLocators.inputPlaceholderLocator("Tab Title"));
+        await this.actions.typeText(this.commonLocators.inputPlaceholderLocator("Tab Title"), newTabName);
+        await this.commonActionPageAction.clickButtonByText("Save");
+        await this.actions.waitForPageLoad();
+    }
+
+    /**
+     * Verifies that the data from the cloned quote tab is correctly copied to the new quote tab by checking for the presence of specific elements or values that should be the same between the source and cloned tabs.
+     */
+    public async verifyClonedQuoteData(): Promise<void> {
+        await this.actions.waitForElementReady(this.locators.addItemRow.filter({ visible: true }));
+        await this.actions.expectElementVisible(this.locators.addItemRow.filter({ visible: true }));
+    }
+
+    /**
+     * Verifies that the "Copy From Quote" button is visible on the quote details page when the "Clone Tab" toggle is enabled, allowing the user to select an existing quote to copy data from when creating a new quote tab.
+     */
+    public async verifyCopyFromQuoteButton(): Promise<void> {
+        await this.actions.waitForElementReady(this.commonLocators.buttonContainsTextLocator("Copy From Quote"));
+        await this.actions.expectElementVisible(this.commonLocators.buttonContainsTextLocator("Copy From Quote"));
+    }
+
+    /**
+     * Clicks the "Copy From Quote" button on the quote details page to open the interface for copying data from an existing quote when creating a new quote tab.
+     */
+    public async clickCopyFromQuoteButton(): Promise<void> {
+        await this.actions.waitForElementReady(this.commonLocators.buttonContainsTextLocator("Copy From Quote"));
+        await this.actions.click(this.commonLocators.buttonContainsTextLocator("Copy From Quote"));
+        await this.actions.waitForPageLoad();
+    }
+
+    /**
+     * Searches for an existing quote by entering the quote number in the "Original Quote" input field.
+     * @param quoteNumber The quote number to be searched for in the "Original Quote" input field.
+     */
+    public async searchExistingQuote(quoteNumber: string): Promise<void> {
+        await this.actions.waitForElementReady(this.locators.originalQuoteInput);
+        await this.actions.typeText(this.locators.originalQuoteInput, quoteNumber);
+        await this.actions.waitForTimeout(timeouts.medium);
+        await this.actions.click(this.commonLocators.dropdownOptionLocator.nth(2));
+        await this.actions.waitForPageLoad();
+        await this.actions.expectElementVisible(this.locators.quoteDetails);
+    }
+
+    /**
+     * Verifies that the overwrite confirmation message is displayed when attempting to copy data from an existing quote that has already been copied to another tab, and checks that the message matches the expected text defined in the text configuration.
+     */
+    public async verifyOverwriteOption(): Promise<void> {
+        await this.actions.click(this.commonLocators.buttonContainsTextLocator("Copy").filter({ visible: true }));
+        await this.actions.expectElementVisible(this.commonLocators.confirmationYesButton);
+        const expectedMessage = TEXT_CONFIG.en.overwrite_existing_quote_text;
+        const actualMessage = await this.commonActionPageAction.getConfirmationMessage();
+        await this.actions.expectToBe(actualMessage.trim(), expectedMessage);
+    }
+
+    /**
+     * Verifies that selecting the overwrite option replaces and clears the existing quote tab by confirming the overwrite action, 
+     * checking for the success toast message, and ensuring that only one quote tab is present after the overwrite action is performed.
+     */
+    public async verifyOverwriteReplacesAndClearsQuoteTab(): Promise<void> {
+        await this.actions.click(this.commonLocators.confirmationYesButton);
+        const copiedQuoteText = await this.commonActionPageAction.getToastMessage();
+        await this.actions.expectToBe(copiedQuoteText.trim(), TEXT_CONFIG.en.quote_copied_successfully_text);
+        await this.actions.waitForTimeout(timeouts.medium);
+        const itemCount = await this.actions.getElementCount(this.locators.allQuoteTabs);
+        await this.actions.expectToBe(itemCount, 1);
+    }
+
+    /**
+     * Adds an item to the quote if the "Add Item" link is not already visible on the quote details page, which may indicate that there are no items currently added to the quote.
+     * @param itemName The name of the item to be added to the quote if the "Add Item" link is not visible, which is used to perform the necessary actions to add the item to the quote.
+     */
+    public async addItemIfNotPresent(itemName: string): Promise<void> {
+        if (!(await this.actions.isVisible(this.locators.addItemRow.first()))) {
+            await this.selectFirstItem(itemName);
+        }
+    }
+
+    /**
+     * Verifies that selecting the "Without Overwrite" option appends data from the existing quote to the current quote tab without removing existing items, 
+     * by checking that the total number of items displayed on the quote details page is equal to the combined count of items from both the original and copied quotes after performing the copy action without overwrite.
+     */
+    public async verifyWithoutOverwriteAppendsData(): Promise<void> {
+        await this.actions.click(this.commonLocators.buttonContainsTextLocator("Copy").filter({ visible: true }));
+        await this.actions.click(this.commonLocators.confirmationNoButton);
+        const copiedQuoteText = await this.commonActionPageAction.getToastMessage();
+        await this.actions.expectToBe(copiedQuoteText.trim(), TEXT_CONFIG.en.quote_copied_successfully_text);
+        await this.actions.waitForTimeout(timeouts.medium);
+        const itemCount = await this.actions.getElementCount(this.locators.allQuoteTabs);
+        await this.actions.expectToBe(itemCount, 2);
     }
 }

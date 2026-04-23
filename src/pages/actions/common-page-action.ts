@@ -169,6 +169,16 @@ export class CommonPageAction {
   }
 
   /**
+   * Retrieves the text of the confirmation message displayed on the page.
+   * It waits for the confirmation message to be ready before getting the text.
+   * @returns The text of the confirmation message displayed on the page.
+   */
+  public async getConfirmationMessage(): Promise<string> {
+    await this.actions.waitForElementReady(this.locators.confirmationMessageLocator);
+    return await this.actions.getText(this.locators.confirmationMessageLocator);
+  }
+
+  /**
    * Verifies that the success toast message displayed on the page matches the expected text.
    * @param expectedText The expected text of the success toast message to compare with the actual message displayed on the page.
    */

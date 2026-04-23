@@ -2,6 +2,8 @@ export const TEXT_CONFIG = {
     en: {
         data_saved_successfully_text: 'Data saved successfully',
         quote_success_text: 'Customer quote has been created successfully!',
-        item_added_to_quote_text: 'Item added to quote.'
+        item_added_to_quote_text: 'Item added to quote.',
+        overwrite_existing_quote_text: 'Do you wish to overwrite the current tabs ?',
+        quote_copied_successfully_text: 'Quote copied successfully',
     },
 };

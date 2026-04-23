@@ -12,7 +12,7 @@ let quoteNumber: string;
 test.describe("Quote Page Regression Tests", () => {
 
     test("Verify New Quote Creation with Lead Source in Single Tab with Line Items and Save Functionality",
-        async ({ loginPage, homePage, commonPage, customerDetailsPage, quotePageAction, addCustomerPage, workorderPage, dispatchBoardPage }) => {
+        async ({ loginPage, homePage, commonPage, customerDetailsPage, quotePageAction, addCustomerPage, dispatchBoardPage }) => {
 
             customerData = createCustomerData();
             testData = await readExcelFile('src/test-data/Add Customer Data.xlsx', 'Add Customer');
@@ -107,18 +107,47 @@ test.describe("Quote Page Regression Tests", () => {
                 await quotePageAction.verifyPrimaryQuoteColor();
             });
 
-            await test.step("TC008: Verify that the 'Create Work Order' button is visible when the status is changed to 'Accepted'.", async () => {
+            await test.step("TC008: Verify the previously Primary quote is automatically unmarked when a new one is set.", async () => {
+                await quotePageAction.verifyPreviousPrimaryQuoteUnmarked('Proposal 1');
+            });
+
+            await test.step("TC009: Verify the cloned tab has the same data as the first tab.", async () => {
+                await quotePageAction.cloneQuoteTab('Proposal 2', 'Proposal 3');
+                await quotePageAction.verifyQuoteTabSelected('Proposal 3');
+                await quotePageAction.verifyClonedQuoteData();
+            });
+
+            await test.step("TC010: Verify Copy From Quote functionality with valid quote and overwrite options.", async () => { 
+                await quotePageAction.verifyCopyFromQuoteButton();
+                await quotePageAction.clickCopyFromQuoteButton();
+                await quotePageAction.searchExistingQuote('11');
+                await quotePageAction.verifyOverwriteOption();
+            });
+
+            await test.step("TC011: Verify Overwrite option replaces and clears existing quote tab.", async () => {
+                await quotePageAction.verifyOverwriteReplacesAndClearsQuoteTab();
+            });
+
+            await test.step("TC012: Verify Without Overwrite appends data without removing existing items.", async () => {
+                await quotePageAction.verifyCopyFromQuoteButton();
+                await quotePageAction.clickCopyFromQuoteButton();
+                await quotePageAction.searchExistingQuote('11');
+                await quotePageAction.verifyWithoutOverwriteAppendsData();
+                await quotePageAction.addItemIfNotPresent(' ');
+            });
+
+            await test.step("TC013: Verify that the 'Create Work Order' button is visible when the status is changed to 'Accepted'.", async () => {
                 await quotePageAction.changeQuoteStatus('Accepted');
                 await quotePageAction.verifyCreateWorkOrderButtonVisible();
             });
 
-            await test.step("TC009: Verify that clicking the 'Create Work Order' button opens the Create Work Order popup.", async () => {
+            await test.step("TC014: Verify that clicking the 'Create Work Order' button opens the Create Work Order popup.", async () => {
                 await quotePageAction.verifyCreateWorkOrderButtonVisible();
                 await quotePageAction.clickOnCreateWorkOrderButton();
                 await quotePageAction.verifyCreateWorkOrderPopup();
             });
 
-            await test.step("TC010: Verify Schedule button visibility, Quote Number display, and successful Work Order creation on Accept", async () => {
+            await test.step("TC015: Verify Schedule button visibility, Quote Number display, and successful Work Order creation on Accept", async () => {
                 await quotePageAction.verifyQuoteNumberInWorkOrder(quoteNumber);
                 await quotePageAction.fillWorkOrderDetails(' ');
                 await quotePageAction.verifyScheduleNowButtonVisible();

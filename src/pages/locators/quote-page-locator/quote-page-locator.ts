@@ -1,5 +1,6 @@
 import { Locator, Page } from "@playwright/test";
 import { locatorUtils } from "../../../utils/LocatorUtils";
+import { get } from "http";
 
 export class QuotePageLocator {
     public readonly quoteNumber: Locator;
@@ -18,6 +19,10 @@ export class QuotePageLocator {
     public readonly editTabIcon: (tabName: string) => Locator;
     public readonly activeTab: (tabName: string) => Locator;
     public readonly allActiveTabs: Locator;
+    public readonly tabToCopy: Locator;
+    public readonly addItemRow: Locator;
+    public readonly originalQuoteInput: Locator;
+    public readonly quoteDetails: Locator;
 
     constructor(page: Page) {
         this.quoteNumber = locatorUtils.getLocator(page, '//a[contains(@href,"quotes") and @class="table-action-link"]');
@@ -36,5 +41,9 @@ export class QuotePageLocator {
         this.editTabIcon = (tabName: string) => locatorUtils.getLocator(page, `//span[normalize-space()="${tabName}"]/following::span[@class="icon-pencil"]`);
         this.activeTab = (tabName: string) => locatorUtils.getLocator(page, `//li[contains(@class,"active") and contains(@class,"nav-item")]//span[normalize-space()="${tabName}"]`);
         this.allActiveTabs = locatorUtils.getLocator(page, "//li[contains(@class,'active') and contains(@class,'nav-item')]");
+        this.tabToCopy = locatorUtils.getLocator(page, '//select[@formcontrolname="tabToCopy"]');
+        this.addItemRow = locatorUtils.getLocator(page, '//tr[@class="cdk-drag ng-star-inserted"]');
+        this.originalQuoteInput = locatorUtils.getLocator(page, '//h5[contains(text(),"Original Quote")]/parent::*//input');
+        this.quoteDetails = locatorUtils.getLocator(page, '//div[@class="panel-body"]');
     }
 }

@@ -18,6 +18,7 @@ export class CommonPageLocator {
     public readonly backButton: Locator;
     public readonly labelLocator: (labelText: string) => Locator;
     public readonly confirmationYesButton: Locator;
+    public readonly confirmationNoButton: Locator;
     public readonly editButton: Locator;
     public readonly closeButton: Locator;
     public readonly sidebarMenu: (sidebarMenu: string) => Locator;
@@ -36,6 +37,7 @@ export class CommonPageLocator {
     public readonly inputPlaceholderLocator: (text: string) => Locator;
     public readonly toastDetailLocator: Locator;
     public readonly dropdownOptionLocator: Locator;
+    public readonly confirmationMessageLocator: Locator;
 
     /**
      * Initializes common locators used across multiple pages.
@@ -54,6 +56,7 @@ export class CommonPageLocator {
         this.backButton = locatorUtils.getLocator(page, '//i[contains(@class,"icon icon-arrow")]/parent::a[normalize-space()="Back"]');
         this.labelLocator = (labelText: string) => locatorUtils.getLocator(page, `//label[text()="${labelText}"]`);
         this.confirmationYesButton = locatorUtils.getLocator(page, '//span[text()="Yes"]/parent::button');
+        this.confirmationNoButton = locatorUtils.getLocator(page, '//span[text()="No"]/parent::button');
         this.editButton = locatorUtils.getLocator(page, '//button[contains(@class,"edit-cstr-btn")]');
         this.closeButton = locatorUtils.getLocator(page, '//button[@aria-label="Close"]');
         this.h1titleLocator = (title: string) => locatorUtils.getLocator(page, `//h1[contains(text(),"${title}")]`);
@@ -72,6 +75,7 @@ export class CommonPageLocator {
         this.tdNormalizeTextLocator = (text: string) => locatorUtils.getLocator(page, `//td[normalize-space()="${text}"]`);
         this.inputPlaceholderLocator = (text: string) => locatorUtils.getLocator(page, `//label[contains(text(),"${text}")]/parent::*//input`);
         this.toastDetailLocator = locatorUtils.getLocator(page, '//div[contains(@class,"p-toast-detail")]');
-        this.dropdownOptionLocator = locatorUtils.getLocator(page, '//li[@role="option"]/span');
+        this.dropdownOptionLocator = locatorUtils.getLocator(page, '//ul[@role="listbox"]/li[@role="option"]');
+        this.confirmationMessageLocator = locatorUtils.getLocator(page, '//span[contains(@class,"p-confirm-dialog-message")]');
     }
 }
