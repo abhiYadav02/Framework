@@ -199,7 +199,7 @@ test.describe("Invoice Page Regression Tests", () => {
             await workorderPage.verifyScheduleNowButtonEnabled();
             await workorderPage.scheduleWorkOrder();
             await dispatchBoardPage.assignedTechnician(customerData.companyName!);
-            await dispatchBoardPage.changeWorkOrderStatusToCompleted();
+            await dispatchBoardPage.changeWorkOrderStatusToCompleted(customerData.companyName!);
             await commonPage.clickOnHomeMenu();
             await homePage.navigateToCustomersSection();
             await customerListPage.searchAndSelectCustomer(customerData.companyName!);

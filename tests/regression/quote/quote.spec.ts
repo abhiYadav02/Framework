@@ -136,24 +136,34 @@ test.describe("Quote Page Regression Tests", () => {
                 await quotePageAction.addItemIfNotPresent(' ');
             });
 
-            await test.step("TC013: Verify that the 'Create Work Order' button is visible when the status is changed to 'Accepted'.", async () => {
+            await test.step("TC013: Verify Quote defaults to Pending, Status dropdown is visible, and the Quote remains editable in Pending state.", async () => {
+                await quotePageAction.verifyStatusDropdownVisible();
+                await quotePageAction.verifyQuoteDefaultsToPending();
+                await quotePageAction.verifyQuoteEditableInPendingState();
+            });
+
+            await test.step("TC014: Verify user can successfully change Quote status to Pending, Accepted, Lost, Void, and Manually Handled.", async () => {
+                await quotePageAction.verifyAllQuoteStatuses('Pending, Lost, Void, Manually Handled');
+            });
+
+            await test.step("TC015: Verify that the 'Create Work Order' button is visible when the status is changed to 'Accepted'.", async () => {
                 await quotePageAction.changeQuoteStatus('Accepted');
                 await quotePageAction.verifyCreateWorkOrderButtonVisible();
             });
 
-            await test.step("TC014: Verify that clicking the 'Create Work Order' button opens the Create Work Order popup.", async () => {
+            await test.step("TC016: Verify that clicking the 'Create Work Order' button opens the Create Work Order popup.", async () => {
                 await quotePageAction.verifyCreateWorkOrderButtonVisible();
                 await quotePageAction.clickOnCreateWorkOrderButton();
                 await quotePageAction.verifyCreateWorkOrderPopup();
             });
 
-            await test.step("TC015: Verify Schedule button visibility, Quote Number display, and successful Work Order creation on Accept", async () => {
+            await test.step("TC017: Verify Schedule button visibility, Quote Number display, and successful Work Order creation on Accept", async () => {
                 await quotePageAction.verifyQuoteNumberInWorkOrder(quoteNumber);
                 await quotePageAction.fillWorkOrderDetails(' ');
                 await quotePageAction.verifyScheduleNowButtonVisible();
                 await quotePageAction.scheduleWorkOrder();
                 await dispatchBoardPage.assignedTechnician(customerData.companyName!);
-                await dispatchBoardPage.changeWorkOrderStatusToCompleted();
+                await dispatchBoardPage.changeWorkOrderStatusToCompleted(customerData.companyName!);
             });
         });
 });

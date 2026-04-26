@@ -105,7 +105,6 @@ export class QuotePageAction {
      */
     public async verifySingleTabMode(): Promise<void> {
         await this.actions.expectElementVisible(this.locators.primaryQuoteTab);
-        await this.actions.waitForElementReady(this.locators.allQuoteTabs);
         const tabCount = await this.actions.getElementCount(this.locators.allQuoteTabs);
         await this.actions.expectToBe(tabCount, 1);
         const bgColor = await this.actions.getCssProperty(this.locators.primaryQuoteTab, 'background-color');
@@ -144,12 +143,20 @@ export class QuotePageAction {
     }
 
     /**
+     * Verifies that a success toast message is displayed with the expected text after updating the quote details.
+     */
+    public async verifyUpdatedQuoteToastMessage(): Promise<void> {
+        await this.commonActionPageAction.verifySuccessToastMessage(TEXT_CONFIG.en.data_has_been_saved_successfully_text);
+    }
+
+    /**
      * Changes the status of the quote by selecting a new status from the status dropdown.
      * @param status The new status to be selected from the status dropdown for the quote.
      */
     public async changeQuoteStatus(status: string): Promise<void> {
         await this.actions.waitForElementReady(this.locators.statusDropdown.filter({ visible: true }));
         await this.actions.selectOption(this.locators.statusDropdown.filter({ visible: true }), status);
+        await this.verifyUpdatedQuoteToastMessage();
         await this.actions.waitForPageLoad();
     }
 
@@ -428,5 +435,59 @@ export class QuotePageAction {
         await this.actions.waitForTimeout(timeouts.medium);
         const itemCount = await this.actions.getElementCount(this.locators.allQuoteTabs);
         await this.actions.expectToBe(itemCount, 2);
+    }
+
+    /**
+     * Verifies that a newly created quote defaults to the "Pending" status by checking the selected option in the status dropdown on the quote details page
+     *  and ensuring it matches the expected default status of "Pending".
+     */
+    public async verifyQuoteDefaultsToPending(): Promise<void> {
+        await this.actions.waitForElementReady(this.locators.statusDropdown.filter({ visible: true }));
+        const selectedStatus = await this.actions.getSelectedOptionText(this.locators.statusDropdown.filter({ visible: true }));
+        await this.actions.expectToBe(selectedStatus, "Pending");
+    }
+
+    /**
+     * Verifies that the status dropdown is visible and ready for interaction on the quote details page.
+     */
+    public async verifyStatusDropdownVisible(): Promise<void> {
+        await this.actions.waitForElementReady(this.locators.statusDropdown.filter({ visible: true }));
+        await this.actions.expectElementVisible(this.locators.statusDropdown.filter({ visible: true }));
+    }
+
+    /**
+     * Verifies that the quote remains editable in the "Pending" state by checking that key interactive elements on the quote details page, 
+     * such as the "Add Item" link and the "Copy From Quote" button, are enabled and accessible for user interaction when the quote status is set to "Pending".
+     */
+    public async verifyQuoteEditableInPendingState(): Promise<void> {
+        await this.actions.waitForPageLoad();
+        await this.actions.waitForElementReady(this.locators.addItemLink.filter({ visible: true }));
+        await this.actions.expectElementEnabled(this.locators.addItemLink.filter({ visible: true }));
+        await this.actions.waitForElementReady(this.commonLocators.buttonContainsTextLocator("Copy From Quote").filter({ visible: true }));
+        await this.actions.expectElementEnabled(this.commonLocators.buttonContainsTextLocator("Copy From Quote").filter({ visible: true }));
+    }
+
+    /**
+     * Verifies that the user can successfully change the quote status to various options such as "Pending", "Accepted", "Lost", "Void", and "Manually Handled" by iterating through the expected statuses, 
+     * changing the quote status for each one, and verifying that the status change is reflected correctly on the quote details page.
+     * @param expectedStatuses A comma-separated string of expected quote statuses to be verified, which is split into an array and iterated through to perform the necessary actions for changing the quote status and verifying the changes on the page.
+     */
+    public async verifyAllQuoteStatuses(expectedStatuses: string): Promise<void> {
+        const statuses = expectedStatuses.split(', ');
+        for (const status of statuses) {
+            await this.changeQuoteStatus(status);
+            await this.actions.waitForTimeout(timeouts.medium);
+            const quoteStatus = await this.actions.getText(this.locators.quoteStatus);
+            await this.actions.expectToBe(quoteStatus.trim(), status);
+            if (status === "Pending") {
+                await this.actions.waitForElementReady(this.locators.addItemLink.filter({ visible: true }));
+                await this.actions.expectElementEnabled(this.locators.addItemLink.filter({ visible: true }));
+                await this.actions.waitForElementReady(this.commonLocators.buttonContainsTextLocator("Copy From Quote").filter({ visible: true }));
+                await this.actions.expectElementEnabled(this.commonLocators.buttonContainsTextLocator("Copy From Quote").filter({ visible: true }));
+            } else {
+                await this.actions.expectElementHidden(this.locators.addItemLink);
+                await this.actions.expectElementDisabled(this.commonLocators.buttonContainsTextLocator("Copy From Quote"));
+            }
+        }
     }
 }

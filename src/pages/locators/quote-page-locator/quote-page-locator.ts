@@ -23,6 +23,7 @@ export class QuotePageLocator {
     public readonly addItemRow: Locator;
     public readonly originalQuoteInput: Locator;
     public readonly quoteDetails: Locator;
+    public readonly quoteStatus: Locator;
 
     constructor(page: Page) {
         this.quoteNumber = locatorUtils.getLocator(page, '//a[contains(@href,"quotes") and @class="table-action-link"]');
@@ -45,5 +46,6 @@ export class QuotePageLocator {
         this.addItemRow = locatorUtils.getLocator(page, '//tr[@class="cdk-drag ng-star-inserted"]');
         this.originalQuoteInput = locatorUtils.getLocator(page, '//h5[contains(text(),"Original Quote")]/parent::*//input');
         this.quoteDetails = locatorUtils.getLocator(page, '//div[@class="panel-body"]');
+        this.quoteStatus = locatorUtils.getLocator(page, '//span[contains(@class,"quote-status")]');
     }
 }

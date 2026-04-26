@@ -5,5 +5,6 @@ export const TEXT_CONFIG = {
         item_added_to_quote_text: 'Item added to quote.',
         overwrite_existing_quote_text: 'Do you wish to overwrite the current tabs ?',
         quote_copied_successfully_text: 'Quote copied successfully',
+        data_has_been_saved_successfully_text: 'Data has been saved successfully!'
     },
 };

@@ -43,10 +43,10 @@ export class DispatchBoardPageActions {
     /**
      * Changes the status of a work order to "Completed" by clicking the change status icon and selecting the completed status option on the Dispatch Board page.
      */
-    public async changeWorkOrderStatusToCompleted(): Promise<void> {
+    public async changeWorkOrderStatusToCompleted(companyName: string): Promise<void> {
         await this.waitForDispatchBoardPageToLoad();
-        await this.actions.waitForElementVisible(this.locators.changeStatusPendingIcon.first());
-        await this.actions.click(this.locators.changeStatusPendingIcon.first());
+        await this.actions.waitForElementVisible(this.locators.changeStatusPendingIcon(companyName));
+        await this.actions.click(this.locators.changeStatusPendingIcon(companyName));
         await this.actions.waitForElementVisible(this.locators.calendarIcon);
         await this.actions.waitForElementClickable(this.locators.completedStatusIcon);
         await this.actions.click(this.locators.completedStatusIcon);
