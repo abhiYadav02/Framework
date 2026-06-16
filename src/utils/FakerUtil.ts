@@ -145,7 +145,7 @@ export class FakerUtil {
      * @returns A fake company name.(eg: "Acme Corporation")
      */
     public static getCompanyName(): string {
-        const name = faker.company.name();
+        const name = faker.company.name().concat(' ', Date.now().toString());
         const safeName = name
             .replace(/,/g, '')
             .replace(/'/g, '')

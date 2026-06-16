@@ -2,6 +2,26 @@ import * as fs from 'fs';
 import * as path from 'path';
 import 'dotenv/config';
 
+// ================== Allure Cleanup ================== //
+
+/**
+ * Deletes allure-results and allure-report so each run starts clean
+ * and old results never bleed into new reports.
+ */
+export function cleanAllureDirectories(): void {
+  const dirs = [
+    path.join(process.cwd(), 'allure-results'),
+    path.join(process.cwd(), 'allure-report'),
+  ];
+
+  for (const dir of dirs) {
+    if (fs.existsSync(dir)) {
+      fs.rmSync(dir, { recursive: true, force: true });
+      console.log(`[Allure] Deleted: ${dir}`);
+    }
+  }
+}
+
 // ================== Allure Environment ================== //
 
 /**
@@ -52,6 +72,7 @@ export function writeEnvironmentInfoToHtml(): void {
 
   const latestReportFolder = fs
     .readdirSync(reportsRoot)
+    .filter(f => f.startsWith('playwright-report-'))
     .map(f => path.join(reportsRoot, f))
     .filter(f => fs.statSync(f).isDirectory())
     .sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs)[0];
